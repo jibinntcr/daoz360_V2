@@ -32,30 +32,28 @@ interface ServiceItem {
   resolvedCallbacks: Array<{ label: string; url: string }>;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  social: 'Social Networks (9)',
-  media_design: 'Media & Design (4)',
-  ai_assist: 'AI Assist (1)',
-  url_shortener: 'URL Shorteners (3)',
+const PLAN_LABELS: Record<string, string> = {
+  starter: 'Starter · 5 Accounts · 1 Seat',
+  growth: 'Growth · 15 Accounts · 3 Seats',
+  agency: 'Agency · 40 Accounts · 10 Seats',
+  custom: 'Custom Package',
 };
-
-type AdminViewMode = 'service' | 'quick_ref' | 'workspaces';
 
 export default function PlatformAdminConsole() {
   const router = useRouter();
   const [data, setData] = useState<any>(null);
-  const [viewMode, setViewMode] = useState<AdminViewMode>('workspaces');
-  const [selectedServiceId, setSelectedServiceId] = useState<string>('facebook');
+  const [activeTab, setActiveTab] = useState<'workspaces' | 'platforms'>('workspaces');
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+
+  // Service config form state
   const [formCreds, setFormCreds] = useState<Record<string, string>>({});
   const [formActive, setFormActive] = useState<boolean>(false);
   const [showSecrets, setShowSecrets] = useState<Record<string, boolean>>({});
-  const [loading, setLoading] = useState<boolean>(true);
-  const [saving, setSaving] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [toast, setToast] = useState<string>('');
-  const [copiedKey, setCopiedKey] = useState<string>('');
 
-  // Create Client Workspace form state
+  // Create Client Workspace state
   const [newWsName, setNewWsName] = useState<string>('');
   const [newOwnerName, setNewOwnerName] = useState<string>('');
   const [newOwnerEmail, setNewOwnerEmail] = useState<string>('');
@@ -67,8 +65,14 @@ export default function PlatformAdminConsole() {
   const [customUsers, setCustomUsers] = useState<number>(15);
   const [customDeliveries, setCustomDeliveries] = useState<number>(10000);
 
+  const [loading, setLoading] = useState<boolean>(true);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  const [toast, setToast] = useState<string>('');
+  const [copiedKey, setCopiedKey] = useState<string>('');
+
+  // Warm Ceramic & Sculptural Orange DAOZ360 Palette
   const bgPage = '#FFF9F5';
-  const bgSidebar = '#FFFFFF';
   const bgCard = '#FFFFFF';
   const bgSoft = '#FFF4EC';
   const borderCol = '#F2E5DC';
@@ -78,42 +82,33 @@ export default function PlatformAdminConsole() {
   const brandOrange = '#FF5A00';
   const brandDeep = '#B93D00';
 
-  const fetchAdminData = useCallback(async (keepSelectedId?: string) => {
+  const fetchAdminData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/admin');
       if (res.status === 401 || res.status === 403) {
-        setError('Platform Administrator authentication is required to access /admin.');
+        setError('Please sign in as an Administrator to access the Admin Console.');
         setLoading(false);
         return;
       }
       const json = await res.json();
       if (!json.ok) {
-        setError(json.error || 'Failed to load Admin Console');
+        setError(json.error || 'Could not load Admin Console');
       } else {
         setData(json);
         setError('');
-        const targetId = keepSelectedId || selectedServiceId;
-        const found = (json.services || []).find((s: ServiceItem) => s.id === targetId) || json.services?.[0];
-        if (found) {
-          setSelectedServiceId(found.id);
-          setFormCreds({ ...found.credentials });
-          setFormActive(Boolean(found.active));
-        }
       }
     } catch {
-      setError('Failed to connect to Admin API');
+      setError('Could not connect to server');
     }
     setLoading(false);
-  }, [selectedServiceId]);
-
-  useEffect(() => {
-    fetchAdminData('facebook');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function selectService(svc: ServiceItem) {
-    setViewMode('service');
+  useEffect(() => {
+    fetchAdminData();
+  }, [fetchAdminData]);
+
+  function openServiceDetail(svc: ServiceItem) {
     setSelectedServiceId(svc.id);
     setFormCreds({ ...svc.credentials });
     setFormActive(Boolean(svc.active));
@@ -123,7 +118,7 @@ export default function PlatformAdminConsole() {
 
   async function handleSaveService(e: React.FormEvent) {
     e.preventDefault();
-    if (!data) return;
+    if (!data || !selectedServiceId) return;
     setSaving(true);
     try {
       const res = await fetch('/api/admin', {
@@ -141,10 +136,10 @@ export default function PlatformAdminConsole() {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast(`Error: ${json.error || 'Could not save service configuration'}`);
+        setToast(`Error: ${json.error || 'Could not save'}`);
       } else {
-        setToast(`Saved ${selectedService?.name} configuration (${formActive ? 'Active' : 'Inactive'}).`);
-        await fetchAdminData(selectedServiceId);
+        setToast(`Saved! ${selectedService?.name} is now ${formActive ? 'Active' : 'Saved (Inactive)'}.`);
+        await fetchAdminData();
       }
     } catch {
       setToast('Network error while saving.');
@@ -154,22 +149,18 @@ export default function PlatformAdminConsole() {
 
   async function handleGenerateBlueskyKey() {
     if (!data) return;
-    try {
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': data.csrfToken || '',
-        },
-        body: JSON.stringify({ action: 'generate_bluesky_key' }),
-      });
-      const json = await res.json();
-      if (json.ok && json.privateKey) {
-        setFormCreds((prev) => ({ ...prev, private_key: json.privateKey }));
-        setToast('Generated new ES256 Private Key for Bluesky. Click Save to store it.');
-      }
-    } catch {
-      setToast('Failed to generate private key.');
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': data.csrfToken || '',
+      },
+      body: JSON.stringify({ action: 'generate_bluesky_key' }),
+    });
+    const json = await res.json();
+    if (json.ok && json.privateKey) {
+      setFormCreds((prev) => ({ ...prev, private_key: json.privateKey }));
+      setToast('Private key generated! Turn on Active and click Save.');
     }
   }
 
@@ -201,9 +192,10 @@ export default function PlatformAdminConsole() {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast(`Error: ${json.error || 'Could not create client workspace'}`);
+        setToast(`Error: ${json.error || 'Could not create workspace'}`);
       } else {
-        setToast(`Created client workspace "${newWsName}" on the ${newPlanId.toUpperCase()} plan!`);
+        setToast(`Workspace "${newWsName}" created on the ${newPlanId.toUpperCase()} plan!`);
+        setShowCreateModal(false);
         setNewWsName('');
         setNewOwnerName('');
         setNewOwnerEmail('');
@@ -217,36 +209,29 @@ export default function PlatformAdminConsole() {
 
   async function handleUpdateWorkspacePlan(
     workspaceId: string,
-    updates: { planId?: string; status?: string; billingInterval?: string; currency?: string }
+    updates: { planId?: string; status?: string }
   ) {
     if (!data) return;
-    try {
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': data.csrfToken || '',
-        },
-        body: JSON.stringify({
-          action: 'update_workspace_plan',
-          workspaceId,
-          ...updates,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setToast(`Error: ${json.error || 'Could not update workspace'}`);
-      } else {
-        setToast('Updated client workspace plan & entitlements.');
-        await fetchAdminData();
-      }
-    } catch {
-      setToast('Network error updating workspace.');
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': data.csrfToken || '',
+      },
+      body: JSON.stringify({
+        action: 'update_workspace_plan',
+        workspaceId,
+        ...updates,
+      }),
+    });
+    const json = await res.json();
+    if (res.ok && json.ok) {
+      setToast('Workspace updated successfully.');
+      await fetchAdminData();
     }
   }
 
   async function handleOpenClientWorkspace(workspaceId: string) {
-    // Ensure admin membership exists and switch session to this workspace
     await handleUpdateWorkspacePlan(workspaceId, {});
     await fetch('/api/auth', {
       method: 'POST',
@@ -266,8 +251,8 @@ export default function PlatformAdminConsole() {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: bgPage, color: textMain }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>Loading DAOZ360 Admin Console...</div>
-          <div style={{ fontSize: '13px', color: textSub }}>Loading Client Workspaces &amp; 17 Service Integrations</div>
+          <div style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>Loading DAOZ360 Admin...</div>
+          <div style={{ fontSize: '13px', color: textSub }}>Getting workspaces and platforms ready</div>
         </div>
       </div>
     );
@@ -276,20 +261,12 @@ export default function PlatformAdminConsole() {
   if (error) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: bgPage, padding: '24px' }}>
-        <div className="card-base" style={{ maxWidth: '460px', width: '100%', background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '20px', padding: '32px', textAlign: 'center' }}>
-          <div style={{ display: 'inline-block', padding: '5px 12px', borderRadius: '999px', background: bgSoft, color: brandDeep, fontSize: '12px', fontWeight: 700, marginBottom: '12px' }}>
-            DAOZ360 Admin Console
-          </div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 10px' }}>Administrator Sign-In Required</h1>
+        <div className="card-base" style={{ maxWidth: '420px', width: '100%', background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '20px', padding: '32px', textAlign: 'center' }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 10px' }}>Admin Sign-In Required</h1>
           <p style={{ fontSize: '14px', color: textSub, marginBottom: '22px' }}>{error}</p>
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-            <Link href="/login" className="btn-primary" style={{ textDecoration: 'none' }}>
-              <span>1-Click Admin Sign In</span>
-            </Link>
-            <Link href="/dashboard" className="btn-secondary" style={{ textDecoration: 'none' }}>
-              <span>Client Workspace</span>
-            </Link>
-          </div>
+          <Link href="/login" className="btn-primary" style={{ textDecoration: 'none', width: '100%', justifyContent: 'center' }}>
+            <span>Go to 1-Click Sign In</span>
+          </Link>
         </div>
       </div>
     );
@@ -297,141 +274,79 @@ export default function PlatformAdminConsole() {
 
   const services: ServiceItem[] = data.services || [];
   const workspaces: any[] = data.workspaces || [];
-  const selectedService = services.find((s) => s.id === selectedServiceId) || services[0];
-  const categories: Array<'social' | 'media_design' | 'ai_assist' | 'url_shortener'> = [
-    'social',
-    'media_design',
-    'ai_assist',
-    'url_shortener',
-  ];
+  const selectedService = selectedServiceId
+    ? services.find((s) => s.id === selectedServiceId) || null
+    : null;
+
+  const filteredServices = services.filter((svc) => {
+    const matchCat = categoryFilter === 'all' || svc.category === categoryFilter;
+    const matchSearch =
+      !searchQuery.trim() ||
+      svc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      svc.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCat && matchSearch;
+  });
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: bgPage, color: textMain, fontFamily: 'Inter, sans-serif' }}>
-      {/* Left Sidebar — Client Workspaces + Configuration → Services */}
-      <aside style={{ width: '290px', background: bgSidebar, borderRight: `1px solid ${borderCol}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '20px 14px', flexShrink: 0, overflowY: 'auto', maxHeight: '100vh', position: 'sticky', top: 0 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px 16px', borderBottom: `1px solid ${borderCol}`, marginBottom: '14px' }}>
-            <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
+    <div style={{ minHeight: '100vh', background: bgPage, color: textMain, fontFamily: 'Inter, sans-serif' }}>
+      {/* Simple, Clean Top Navigation Bar */}
+      <header style={{ background: bgCard, borderBottom: `1px solid ${borderCol}`, position: 'sticky', top: 0, zIndex: 40 }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto', padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/logo-daoz360-transparent.png" alt="DAOZ360" width={135} height={27} />
+              <img src="/assets/logo-daoz360-transparent.png" alt="DAOZ360" width={132} height={26} />
             </Link>
-            <span style={{ fontSize: '10px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: bgSoft, color: brandDeep, border: '1px solid #FFD8BE', textTransform: 'uppercase' }}>
-              Admin
+            <span style={{ fontSize: '11px', fontWeight: 800, padding: '3px 10px', borderRadius: '999px', background: bgSoft, color: brandDeep, border: '1px solid #FFD8BE' }}>
+              Admin Panel
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '16px' }}>
+          {/* Just 2 Clear Main Tabs */}
+          <nav style={{ display: 'flex', gap: '8px', background: bgPage, padding: '4px', borderRadius: '999px', border: `1px solid ${borderCol}` }}>
             <button
               type="button"
-              onClick={() => setViewMode('workspaces')}
+              onClick={() => {
+                setActiveTab('workspaces');
+                setSelectedServiceId(null);
+              }}
               style={{
-                width: '100%',
-                textAlign: 'left',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                border: viewMode === 'workspaces' ? `1px solid ${brandOrange}` : `1px solid ${borderCol}`,
-                background: viewMode === 'workspaces' ? bgSoft : bgPage,
-                color: viewMode === 'workspaces' ? brandDeep : textMain,
+                padding: '8px 18px',
+                borderRadius: '999px',
+                border: 'none',
+                background: activeTab === 'workspaces' ? brandOrange : 'transparent',
+                color: activeTab === 'workspaces' ? '#FFFFFF' : textSub,
                 fontWeight: 700,
-                fontSize: '12px',
+                fontSize: '13px',
                 cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
               }}
             >
-              <span>🏢 Client Workspaces &amp; Plans</span>
-              <span style={{ fontSize: '11px', color: brandDeep }}>{workspaces.length}</span>
+              1. Client Workspaces ({workspaces.length})
             </button>
-
             <button
               type="button"
-              onClick={() => setViewMode('quick_ref')}
+              onClick={() => {
+                setActiveTab('platforms');
+                setSelectedServiceId(null);
+              }}
               style={{
-                width: '100%',
-                textAlign: 'left',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                border: viewMode === 'quick_ref' ? `1px solid ${brandOrange}` : `1px solid ${borderCol}`,
-                background: viewMode === 'quick_ref' ? bgSoft : bgPage,
-                color: viewMode === 'quick_ref' ? brandDeep : textMain,
+                padding: '8px 18px',
+                borderRadius: '999px',
+                border: 'none',
+                background: activeTab === 'platforms' ? brandOrange : 'transparent',
+                color: activeTab === 'platforms' ? '#FFFFFF' : textSub,
                 fontWeight: 700,
-                fontSize: '12px',
+                fontSize: '13px',
                 cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
               }}
             >
-              <span>📋 All 17 Services Reference</span>
-              <span style={{ fontSize: '11px', color: brandDeep }}>{data.summary.activeCount}/{data.summary.totalServices}</span>
+              2. Platform Connections ({data.summary.activeCount}/{data.summary.totalServices})
             </button>
-          </div>
+          </nav>
 
-          <div style={{ fontSize: '11px', fontWeight: 800, color: textMain, padding: '0 8px 8px', borderBottom: `1px solid ${borderCol}`, marginBottom: '12px' }}>
-            Configuration &rarr; Services
-          </div>
-
-          {categories.map((cat) => {
-            const items = services.filter((s) => s.category === cat);
-            return (
-              <div key={cat} style={{ marginBottom: '14px' }}>
-                <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: textMuted, padding: '0 10px', marginBottom: '6px' }}>
-                  {CATEGORY_LABELS[cat]}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  {items.map((svc) => {
-                    const isSelected = viewMode === 'service' && selectedServiceId === svc.id;
-                    return (
-                      <button
-                        key={svc.id}
-                        type="button"
-                        onClick={() => selectService(svc)}
-                        style={{
-                          textAlign: 'left',
-                          padding: '9px 12px',
-                          borderRadius: '10px',
-                          border: isSelected ? '1px solid #FFD8BE' : '1px solid transparent',
-                          background: isSelected ? bgSoft : 'transparent',
-                          color: isSelected ? brandDeep : textSub,
-                          fontWeight: isSelected ? 700 : 500,
-                          fontSize: '13px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                        }}
-                      >
-                        <span>{svc.shortName}</span>
-                        <span
-                          title={svc.active ? 'Active' : svc.configured ? 'Configured (Inactive)' : 'Not configured'}
-                          style={{
-                            width: '8px',
-                            height: '8px',
-                            borderRadius: '50%',
-                            background: svc.active ? '#16A34A' : svc.configured ? '#F59E0B' : '#D4D4D8',
-                            display: 'inline-block',
-                          }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div style={{ borderTop: `1px solid ${borderCol}`, paddingTop: '14px', marginTop: '10px', fontSize: '12px' }}>
-          <div style={{ fontWeight: 700, color: textMain }}>{data.adminUser.name}</div>
-          <div style={{ color: textMuted, marginBottom: '10px' }}>{data.adminUser.email}</div>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <Link
-              href="/dashboard"
-              className="btn-primary"
-              style={{ flex: 1, textAlign: 'center', padding: '8px 10px', fontSize: '12px', textDecoration: 'none', justifyContent: 'center' }}
-            >
-              <span>Client Workspace</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Link href="/dashboard" className="btn-secondary" style={{ textDecoration: 'none', padding: '8px 14px', fontSize: '12px' }}>
+              <span>Client View &rarr;</span>
             </Link>
             <button
               type="button"
@@ -443,376 +358,296 @@ export default function PlatformAdminConsole() {
                 });
                 router.push('/login');
               }}
-              style={{ padding: '8px 10px', borderRadius: '999px', border: `1px solid ${borderCol}`, background: '#FFFFFF', color: '#DC2626', cursor: 'pointer', fontWeight: 600, fontSize: '12px' }}
+              style={{ padding: '8px 12px', borderRadius: '999px', border: `1px solid ${borderCol}`, background: '#FFFFFF', color: '#DC2626', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
             >
-              Exit
+              Sign Out
             </button>
           </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main Content Area */}
-      <div style={{ flex: 1, padding: '28px 36px', overflowY: 'auto' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '14px', background: bgCard, padding: '18px 24px', borderRadius: '18px', border: `1px solid ${borderCol}` }}>
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: brandDeep, marginBottom: '4px' }}>
-              {viewMode === 'workspaces'
-                ? 'Admin Console → Client Workspaces & Plan Management'
-                : 'Admin Console → Configuration → Services'}
-            </div>
-            <h1 style={{ fontSize: '23px', fontWeight: 800, margin: 0, color: textMain, fontFamily: 'Manrope, Inter, sans-serif' }}>
-              {viewMode === 'workspaces'
-                ? 'Create Client Workspaces & Assign Plans'
-                : viewMode === 'quick_ref'
-                ? 'Quick Reference — All 17 Platform & Third-Party Services'
-                : selectedService?.name}
-            </h1>
-          </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, padding: '6px 12px', borderRadius: '999px', background: bgSoft, color: brandDeep }}>
-              Workspaces: {workspaces.length} &bull; Active Services: {data.summary.activeCount}/{data.summary.totalServices}
-            </span>
-            <Link href="/dashboard" className="btn-secondary" style={{ textDecoration: 'none', padding: '9px 14px', fontSize: '13px' }}>
-              <span>Open Client Workspace &rarr;</span>
-            </Link>
-          </div>
-        </header>
-
+      {/* Main Centered Container */}
+      <main style={{ maxWidth: '1160px', margin: '0 auto', padding: '32px 24px 64px' }}>
         {toast && (
-          <div role="status" style={{ padding: '12px 16px', background: bgSoft, border: `1px solid ${brandOrange}`, borderRadius: '12px', color: brandDeep, fontSize: '13px', fontWeight: 600, marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>{toast}</span>
+          <div role="status" style={{ padding: '14px 18px', background: bgSoft, border: `1px solid ${brandOrange}`, borderRadius: '14px', color: brandDeep, fontSize: '14px', fontWeight: 600, marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>✓ {toast}</span>
             <button type="button" onClick={() => setToast('')} style={{ background: 'transparent', border: 'none', color: brandDeep, cursor: 'pointer', fontSize: '18px' }}>&times;</button>
           </div>
         )}
 
-        {/* VIEW 1: CLIENT WORKSPACES & PLAN ASSIGNMENT */}
-        {viewMode === 'workspaces' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            {/* Create Client Workspace Card */}
-            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '24px' }}>
-              <h2 style={{ fontSize: '17px', fontWeight: 800, margin: '0 0 6px', color: textMain }}>
-                + Create New Client Workspace
-              </h2>
-              <p style={{ fontSize: '13px', color: textSub, marginTop: 0, marginBottom: '18px' }}>
-                Provision an isolated client workspace, assign a subscription plan (Starter, Growth, Agency, or Custom), and jump straight into it to connect their social channels.
-              </p>
-
-              <form onSubmit={handleCreateClientWorkspace}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px', marginBottom: '14px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Client Workspace Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Horizon Media Agency"
-                      value={newWsName}
-                      onChange={(e) => setNewWsName(e.target.value)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Client Owner Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Priya Nair"
-                      value={newOwnerName}
-                      onChange={(e) => setNewOwnerName(e.target.value)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Client Owner Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="priya@horizonmedia.in"
-                      value={newOwnerEmail}
-                      onChange={(e) => setNewOwnerEmail(e.target.value)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Initial Client Password
-                    </label>
-                    <input
-                      type="text"
-                      value={newOwnerPassword}
-                      onChange={(e) => setNewOwnerPassword(e.target.value)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '16px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Assigned Plan Tier
-                    </label>
-                    <select
-                      value={newPlanId}
-                      onChange={(e) => setNewPlanId(e.target.value as any)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    >
-                      <option value="starter">Starter — 5 accounts, 1 seat, 300 deliveries/mo (₹999 / $19)</option>
-                      <option value="growth">Growth — 15 accounts, 3 seats, 1,500 deliveries/mo (₹2,499 / $49)</option>
-                      <option value="agency">Agency — 40 accounts, 10 seats, 5,000 deliveries/mo (₹5,999 / $99)</option>
-                      <option value="custom">Custom Package — Custom account/seat/delivery limits</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Billing Interval
-                    </label>
-                    <select
-                      value={newBilling}
-                      onChange={(e) => setNewBilling(e.target.value as any)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    >
-                      <option value="monthly">Monthly</option>
-                      <option value="yearly">Yearly (Save 2 months)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>
-                      Regional Currency
-                    </label>
-                    <select
-                      value={newCurrency}
-                      onChange={(e) => setNewCurrency(e.target.value as any)}
-                      className="form-input"
-                      style={{ width: '100%' }}
-                    >
-                      <option value="INR">INR (₹)</option>
-                      <option value="USD">USD ($)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {newPlanId === 'custom' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', padding: '14px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '16px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Custom Connected Accounts</label>
-                      <input type="number" min={1} value={customAccounts} onChange={(e) => setCustomAccounts(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Custom User Seats</label>
-                      <input type="number" min={1} value={customUsers} onChange={(e) => setCustomUsers(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Custom Monthly Deliveries</label>
-                      <input type="number" min={100} value={customDeliveries} onChange={(e) => setCustomDeliveries(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
-                    </div>
-                  </div>
-                )}
-
-                <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '11px 22px', fontSize: '14px' }}>
-                  <span>{saving ? 'Creating Workspace...' : '+ Create Client Workspace & Assign Plan'}</span>
-                </button>
-              </form>
-            </div>
-
-            {/* Existing Client Workspaces Table */}
-            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '24px' }}>
-              <h2 style={{ fontSize: '17px', fontWeight: 800, margin: '0 0 14px', color: textMain }}>
-                All Client Workspaces ({workspaces.length})
-              </h2>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                  <thead>
-                    <tr style={{ borderBottom: `1px solid ${borderCol}`, textAlign: 'left', color: textSub }}>
-                      <th style={{ padding: '12px 10px' }}>Workspace &amp; Owner</th>
-                      <th style={{ padding: '12px 10px' }}>Assigned Plan</th>
-                      <th style={{ padding: '12px 10px' }}>Plan Entitlements</th>
-                      <th style={{ padding: '12px 10px' }}>Connected Accounts</th>
-                      <th style={{ padding: '12px 10px' }}>Status</th>
-                      <th style={{ padding: '12px 10px' }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workspaces.map((ws: any) => (
-                      <tr key={ws._id} style={{ borderBottom: `1px solid ${borderCol}` }}>
-                        <td style={{ padding: '12px 10px' }}>
-                          <div style={{ fontWeight: 700, color: textMain }}>{ws.name}</div>
-                          <div style={{ fontSize: '12px', color: textSub }}>
-                            Owner: {ws.ownerName} ({ws.ownerEmail})
-                          </div>
-                          <div style={{ fontSize: '11px', color: textMuted }}>/{ws.slug} &bull; {ws.billingInterval} ({ws.currency})</div>
-                        </td>
-                        <td style={{ padding: '12px 10px' }}>
-                          <select
-                            value={ws.planId}
-                            onChange={(e) =>
-                              handleUpdateWorkspacePlan(ws._id, { planId: e.target.value })
-                            }
-                            className="form-input"
-                            style={{ padding: '6px 10px', fontSize: '12px', fontWeight: 700 }}
-                          >
-                            <option value="starter">Starter (5 acc / 1 seat)</option>
-                            <option value="growth">Growth (15 acc / 3 seats)</option>
-                            <option value="agency">Agency (40 acc / 10 seats)</option>
-                            <option value="custom">Custom Package</option>
-                          </select>
-                        </td>
-                        <td style={{ padding: '12px 10px', color: textSub, fontSize: '12px' }}>
-                          <strong>{ws.limits?.accounts}</strong> accounts &bull; <strong>{ws.limits?.users}</strong> seats<br />
-                          <strong>{ws.limits?.deliveriesPerMonth?.toLocaleString()}</strong> deliveries/mo
-                        </td>
-                        <td style={{ padding: '12px 10px', fontWeight: 700, color: brandDeep }}>
-                          {ws.connectedAccountsCount} / {ws.limits?.accounts}
-                        </td>
-                        <td style={{ padding: '12px 10px' }}>
-                          <span style={{
-                            padding: '4px 10px',
-                            borderRadius: '999px',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            background: ws.status === 'active' ? '#DCFCE7' : '#FEE2E2',
-                            color: ws.status === 'active' ? '#166534' : '#991B1B',
-                          }}>
-                            {ws.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '12px 10px' }}>
-                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenClientWorkspace(ws._id)}
-                              className="btn-primary"
-                              style={{ padding: '6px 12px', fontSize: '12px' }}
-                            >
-                              <span>Connect Accounts &rarr;</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateWorkspacePlan(ws._id, {
-                                  status: ws.status === 'active' ? 'suspended' : 'active',
-                                })
-                              }
-                              className="btn-secondary"
-                              style={{ padding: '6px 10px', fontSize: '12px' }}
-                            >
-                              <span>{ws.status === 'active' ? 'Suspend' : 'Activate'}</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        {/* ============================================================
+            TAB 1: CLIENT WORKSPACES & PLANS (Simple Card Grid)
+           ============================================================ */}
+        {activeTab === 'workspaces' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '14px' }}>
+              <div>
+                <h1 style={{ fontSize: '26px', fontWeight: 800, margin: '0 0 6px', fontFamily: 'Manrope, Inter, sans-serif' }}>
+                  Client Workspaces
+                </h1>
+                <p style={{ fontSize: '14px', color: textSub, margin: 0 }}>
+                  Create a workspace for each client, choose their plan, and click Connect Accounts to link their social pages.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(true)}
+                className="btn-primary"
+                style={{ padding: '12px 22px', fontSize: '14px' }}
+              >
+                <span>+ New Client Workspace</span>
+              </button>
             </div>
-          </div>
-        )}
 
-        {/* VIEW 2: QUICK REFERENCE TABLE */}
-        {viewMode === 'quick_ref' && (
-          <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '24px' }}>
-            <p style={{ fontSize: '13px', color: textSub, marginTop: 0, marginBottom: '18px' }}>
-              Click any service row to configure its credentials, copy its exact OAuth callback URL, and view step-by-step developer portal instructions.
-            </p>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                <thead>
-                  <tr style={{ borderBottom: `1px solid ${borderCol}`, textAlign: 'left', color: textSub }}>
-                    <th style={{ padding: '12px 10px' }}>Service</th>
-                    <th style={{ padding: '12px 10px' }}>Credentials Needed</th>
-                    <th style={{ padding: '12px 10px' }}>Developer Portal</th>
-                    <th style={{ padding: '12px 10px' }}>Status</th>
-                    <th style={{ padding: '12px 10px' }}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {services.map((svc) => (
-                    <tr key={svc.id} style={{ borderBottom: `1px solid ${borderCol}` }}>
-                      <td style={{ padding: '12px 10px', fontWeight: 700, color: textMain }}>{svc.name}</td>
-                      <td style={{ padding: '12px 10px', color: textSub }}>
-                        {svc.fields.map((f) => f.label).join(', ')}
-                      </td>
-                      <td style={{ padding: '12px 10px' }}>
-                        <a href={svc.portalUrl} target="_blank" rel="noopener noreferrer" style={{ color: brandOrange, fontWeight: 600, textDecoration: 'none' }}>
-                          {svc.portalLabel} &nearr;
-                        </a>
-                      </td>
-                      <td style={{ padding: '12px 10px' }}>
-                        <span style={{
+            {/* Clean Workspace Cards Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
+              {workspaces.map((ws: any) => (
+                <div
+                  key={ws._id}
+                  className="card-base"
+                  style={{
+                    background: bgCard,
+                    border: `1px solid ${borderCol}`,
+                    borderRadius: '18px',
+                    padding: '22px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '10px' }}>
+                      <div>
+                        <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 4px', color: textMain }}>
+                          {ws.name}
+                        </h2>
+                        <div style={{ fontSize: '13px', color: textSub }}>
+                          {ws.ownerName} &bull; {ws.ownerEmail}
+                        </div>
+                      </div>
+                      <span
+                        style={{
                           padding: '4px 10px',
                           borderRadius: '999px',
                           fontSize: '11px',
                           fontWeight: 700,
-                          background: svc.active ? '#DCFCE7' : svc.configured ? '#FEF3C7' : '#F4F4F5',
-                          color: svc.active ? '#166534' : svc.configured ? '#92400E' : textSub,
-                        }}>
-                          {svc.active ? 'Active' : svc.configured ? 'Saved (Inactive)' : 'Not Configured'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 10px' }}>
-                        <button
-                          type="button"
-                          onClick={() => selectService(svc)}
-                          className="btn-secondary"
-                          style={{ padding: '6px 12px', fontSize: '12px' }}
-                        >
-                          <span>Configure &amp; Guide</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          background: ws.status === 'active' ? '#DCFCE7' : '#FEE2E2',
+                          color: ws.status === 'active' ? '#166534' : '#991B1B',
+                        }}
+                      >
+                        {ws.status === 'active' ? 'Active' : 'Suspended'}
+                      </span>
+                    </div>
+
+                    {/* Simple Usage Strip */}
+                    <div style={{ display: 'flex', gap: '10px', marginBottom: '14px' }}>
+                      <div style={{ flex: 1, padding: '10px 12px', background: bgPage, borderRadius: '10px', border: `1px solid ${borderCol}` }}>
+                        <div style={{ fontSize: '11px', color: textMuted, fontWeight: 600 }}>Connected Accounts</div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: brandDeep }}>
+                          {ws.connectedAccountsCount} / {ws.limits?.accounts}
+                        </div>
+                      </div>
+                      <div style={{ flex: 1, padding: '10px 12px', background: bgPage, borderRadius: '10px', border: `1px solid ${borderCol}` }}>
+                        <div style={{ fontSize: '11px', color: textMuted, fontWeight: 600 }}>Team Seats</div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: textMain }}>
+                          {ws.memberCount} / {ws.limits?.users}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Simple Plan Dropdown */}
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: textSub, marginBottom: '6px' }}>
+                        Assigned Plan
+                      </label>
+                      <select
+                        value={ws.planId}
+                        onChange={(e) => handleUpdateWorkspacePlan(ws._id, { planId: e.target.value })}
+                        className="form-input"
+                        style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                      >
+                        <option value="starter">{PLAN_LABELS.starter}</option>
+                        <option value="growth">{PLAN_LABELS.growth}</option>
+                        <option value="agency">{PLAN_LABELS.agency}</option>
+                        <option value="custom">{PLAN_LABELS.custom}</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div style={{ display: 'flex', gap: '10px', paddingTop: '10px', borderTop: `1px solid ${borderCol}` }}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenClientWorkspace(ws._id)}
+                      className="btn-primary"
+                      style={{ flex: 1, justifyContent: 'center', padding: '10px 14px', fontSize: '13px' }}
+                    >
+                      <span>Open &amp; Connect Accounts &rarr;</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateWorkspacePlan(ws._id, {
+                          status: ws.status === 'active' ? 'suspended' : 'active',
+                        })
+                      }
+                      className="btn-secondary"
+                      style={{ padding: '10px 14px', fontSize: '12px' }}
+                    >
+                      <span>{ws.status === 'active' ? 'Pause' : 'Activate'}</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* VIEW 3: INDIVIDUAL SERVICE CONFIGURATION + DETAILED DEVELOPER GUIDE */}
-        {viewMode === 'service' && selectedService && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.05fr 1fr', gap: '22px', alignItems: 'start' }}>
-            {/* LEFT COLUMN: CREDENTIAL FORM & CALLBACK URLS */}
-            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <h2 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: textMain }}>
-                  Service Credentials
-                </h2>
-                <span style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  padding: '4px 10px',
-                  borderRadius: '999px',
-                  background: selectedService.active ? '#DCFCE7' : bgSoft,
-                  color: selectedService.active ? '#166534' : brandDeep,
-                }}>
-                  {selectedService.active ? '● Active' : '○ Inactive'}
-                </span>
-              </div>
-              <p style={{ fontSize: '13px', color: textSub, marginTop: 0, marginBottom: '18px' }}>
-                {selectedService.description}
+        {/* ============================================================
+            TAB 2: PLATFORM CONNECTIONS (17 SERVICES)
+           ============================================================ */}
+        {activeTab === 'platforms' && !selectedService && (
+          <div>
+            <div style={{ marginBottom: '22px' }}>
+              <h1 style={{ fontSize: '26px', fontWeight: 800, margin: '0 0 6px', fontFamily: 'Manrope, Inter, sans-serif' }}>
+                Platform Connections &amp; Setup Guides
+              </h1>
+              <p style={{ fontSize: '14px', color: textSub, margin: 0 }}>
+                Click any platform below to paste your API keys, copy the callback URL, and follow the step-by-step setup guide.
               </p>
+            </div>
 
-              {/* OAuth Callback URLs Box */}
-              {selectedService.resolvedCallbacks.length > 0 && (
-                <div style={{ padding: '14px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '20px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: brandDeep, marginBottom: '8px' }}>
-                    Exact OAuth Redirect / Callback URL(s)
+            {/* Filter Pills + Simple Search */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '22px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'all', label: 'All (17)' },
+                  { id: 'social', label: 'Social Networks (9)' },
+                  { id: 'media_design', label: 'Media & Design (4)' },
+                  { id: 'ai_assist', label: 'AI Assist (1)' },
+                  { id: 'url_shortener', label: 'URL Shorteners (3)' },
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.id)}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '999px',
+                      border: categoryFilter === cat.id ? `1px solid ${brandOrange}` : `1px solid ${borderCol}`,
+                      background: categoryFilter === cat.id ? bgSoft : bgCard,
+                      color: categoryFilter === cat.id ? brandDeep : textSub,
+                      fontWeight: 700,
+                      fontSize: '12px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="search"
+                placeholder="Search platforms (e.g. Facebook, TikTok, OpenAI)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="form-input"
+                style={{ minWidth: '260px', fontSize: '13px' }}
+              />
+            </div>
+
+            {/* Clean 3-Column Platform Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '16px' }}>
+              {filteredServices.map((svc) => (
+                <div
+                  key={svc.id}
+                  onClick={() => openServiceDetail(svc)}
+                  className="card-base"
+                  style={{
+                    background: bgCard,
+                    border: `1px solid ${svc.active ? '#BBF7D0' : borderCol}`,
+                    borderRadius: '16px',
+                    padding: '20px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '14px',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: textMain }}>
+                        {svc.name}
+                      </h3>
+                      <span
+                        style={{
+                          padding: '3px 10px',
+                          borderRadius: '999px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          background: svc.active ? '#DCFCE7' : svc.configured ? '#FEF3C7' : '#F4F4F5',
+                          color: svc.active ? '#166534' : svc.configured ? '#92400E' : textMuted,
+                        }}
+                      >
+                        {svc.active ? '● Active' : svc.configured ? 'Saved' : 'Not Set Up'}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '13px', color: textSub, margin: 0, lineHeight: 1.5 }}>
+                      {svc.description}
+                    </p>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: `1px solid ${borderCol}` }}>
+                    <span style={{ fontSize: '11px', color: textMuted }}>
+                      Needs: {svc.fields.filter((f) => f.required).map((f) => f.label.split(' ')[0]).join(', ')}
+                    </span>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: brandOrange }}>
+                      Configure &rarr;
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            FOCUSED SINGLE-PLATFORM SETUP VIEW (Clean 2-Step Screen)
+           ============================================================ */}
+        {activeTab === 'platforms' && selectedService && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setSelectedServiceId(null)}
+              className="btn-secondary"
+              style={{ marginBottom: '20px', padding: '8px 16px', fontSize: '13px' }}
+            >
+              <span>&larr; Back to All 17 Platforms</span>
+            </button>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', alignItems: 'start' }}>
+              {/* STEP 1: ENTER CREDENTIALS */}
+              <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '26px' }}>
+                <div style={{ fontSize: '11px', fontWeight: 800, color: brandOrange, textTransform: 'uppercase', marginBottom: '4px' }}>
+                  Step 1 of 2
+                </div>
+                <h2 style={{ fontSize: '21px', fontWeight: 800, margin: '0 0 6px' }}>
+                  Connect {selectedService.name}
+                </h2>
+                <p style={{ fontSize: '13px', color: textSub, margin: '0 0 20px' }}>
+                  {selectedService.description}
+                </p>
+
+                {selectedService.resolvedCallbacks.length > 0 && (
+                  <div style={{ padding: '14px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '20px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: brandDeep, marginBottom: '8px' }}>
+                      Copy this Callback URL into your {selectedService.shortName} Developer App:
+                    </div>
                     {selectedService.resolvedCallbacks.map((cb) => (
-                      <div key={cb.url} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#FFFFFF', padding: '8px 10px', borderRadius: '8px', border: `1px solid ${borderCol}` }}>
+                      <div key={cb.url} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#FFFFFF', padding: '8px 10px', borderRadius: '8px', border: `1px solid ${borderCol}`, marginBottom: '6px' }}>
                         <div style={{ overflow: 'hidden' }}>
                           <div style={{ fontSize: '11px', fontWeight: 700, color: textSub }}>{cb.label}</div>
                           <code style={{ fontSize: '11px', color: brandDeep, wordBreak: 'break-all' }}>{cb.url}</code>
@@ -820,178 +655,232 @@ export default function PlatformAdminConsole() {
                         <button
                           type="button"
                           onClick={() => copyText(cb.url, cb.url)}
-                          style={{ padding: '5px 10px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: bgSoft, color: brandDeep, fontSize: '11px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
+                          style={{ padding: '6px 12px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: bgSoft, color: brandDeep, fontSize: '12px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
                         >
                           {copiedKey === cb.url ? 'Copied ✓' : 'Copy'}
                         </button>
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                )}
 
-              <form onSubmit={handleSaveService}>
-                {selectedService.fields.map((field) => (
-                  <div key={field.key} style={{ marginBottom: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                      <label htmlFor={`svc-field-${field.key}`} style={{ fontSize: '13px', fontWeight: 700, color: textMain }}>
-                        {field.label} {field.required && <span style={{ color: brandOrange }}>*</span>}
-                      </label>
-                      {field.type === 'password' && (
-                        <button
-                          type="button"
-                          onClick={() => setShowSecrets((prev) => ({ ...prev, [field.key]: !prev[field.key] }))}
-                          style={{ background: 'transparent', border: 'none', color: brandDeep, fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+                <form onSubmit={handleSaveService}>
+                  {selectedService.fields.map((field) => (
+                    <div key={field.key} style={{ marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <label style={{ fontSize: '13px', fontWeight: 700, color: textMain }}>
+                          {field.label} {field.required && <span style={{ color: brandOrange }}>*</span>}
+                        </label>
+                        {field.type === 'password' && (
+                          <button
+                            type="button"
+                            onClick={() => setShowSecrets((prev) => ({ ...prev, [field.key]: !prev[field.key] }))}
+                            style={{ background: 'transparent', border: 'none', color: brandDeep, fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            {showSecrets[field.key] ? 'Hide' : 'Show'}
+                          </button>
+                        )}
+                        {field.canGenerateKey && (
+                          <button
+                            type="button"
+                            onClick={handleGenerateBlueskyKey}
+                            style={{ padding: '5px 10px', borderRadius: '8px', border: `1px solid ${brandOrange}`, background: bgSoft, color: brandDeep, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            ⚡ Generate Key Automatically
+                          </button>
+                        )}
+                      </div>
+
+                      {field.type === 'select' ? (
+                        <select
+                          value={formCreds[field.key] || ''}
+                          onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                          className="form-input"
+                          style={{ width: '100%' }}
                         >
-                          {showSecrets[field.key] ? 'Hide' : 'Show'}
-                        </button>
-                      )}
-                      {field.canGenerateKey && (
-                        <button
-                          type="button"
-                          onClick={handleGenerateBlueskyKey}
-                          style={{ padding: '4px 10px', borderRadius: '6px', border: `1px solid ${brandOrange}`, background: bgSoft, color: brandDeep, fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
-                        >
-                          ⚡ Generate New Private Key
-                        </button>
+                          {field.options?.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                          ))}
+                        </select>
+                      ) : field.type === 'textarea' ? (
+                        <textarea
+                          rows={3}
+                          value={formCreds[field.key] || ''}
+                          onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                          placeholder={field.placeholder}
+                          className="form-input"
+                          style={{ width: '100%', fontFamily: 'monospace', fontSize: '12px' }}
+                        />
+                      ) : (
+                        <input
+                          type={field.type === 'password' && !showSecrets[field.key] ? 'password' : 'text'}
+                          value={formCreds[field.key] || ''}
+                          onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                          placeholder={field.placeholder}
+                          className="form-input"
+                          style={{ width: '100%' }}
+                        />
                       )}
                     </div>
+                  ))}
 
-                    {field.type === 'select' ? (
-                      <select
-                        id={`svc-field-${field.key}`}
-                        value={formCreds[field.key] || ''}
-                        onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                        className="form-input"
-                        style={{ width: '100%' }}
-                      >
-                        {field.options?.map((opt) => (
-                          <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        ))}
-                      </select>
-                    ) : field.type === 'textarea' ? (
-                      <textarea
-                        id={`svc-field-${field.key}`}
-                        rows={4}
-                        value={formCreds[field.key] || ''}
-                        onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                        placeholder={field.placeholder}
-                        className="form-input"
-                        style={{ width: '100%', fontFamily: 'monospace', fontSize: '12px' }}
-                      />
-                    ) : (
-                      <input
-                        id={`svc-field-${field.key}`}
-                        type={field.type === 'password' && !showSecrets[field.key] ? 'password' : 'text'}
-                        value={formCreds[field.key] || ''}
-                        onChange={(e) => setFormCreds((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                        placeholder={field.placeholder}
-                        className="form-input"
-                        style={{ width: '100%' }}
-                      />
-                    )}
-                    <div style={{ fontSize: '11px', color: textMuted, marginTop: '4px' }}>
-                      {field.description}
-                    </div>
-                  </div>
-                ))}
-
-                <div style={{ padding: '14px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 700, fontSize: '14px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '18px', cursor: 'pointer', fontWeight: 700, fontSize: '14px' }}>
                     <input
                       type="checkbox"
                       checked={formActive}
                       onChange={(e) => setFormActive(e.target.checked)}
                       style={{ width: '18px', height: '18px', accentColor: brandOrange }}
                     />
-                    <span>Active (Enable this service for Client Workspaces)</span>
+                    <span>Enable {selectedService.shortName} for all Client Workspaces</span>
                   </label>
+
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="btn-primary"
+                    style={{ width: '100%', justifyContent: 'center', padding: '13px 18px', fontSize: '15px' }}
+                  >
+                    <span>{saving ? 'Saving...' : 'Save Settings'}</span>
+                  </button>
+                </form>
+              </div>
+
+              {/* STEP 2: SIMPLE STEP-BY-STEP GUIDE */}
+              <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '26px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 800, color: brandOrange, textTransform: 'uppercase', marginBottom: '4px' }}>
+                      Step 2 of 2
+                    </div>
+                    <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
+                      How to Get {selectedService.shortName} Keys
+                    </h2>
+                  </div>
+                  <a
+                    href={selectedService.portalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                    style={{ textDecoration: 'none', padding: '8px 14px', fontSize: '12px' }}
+                  >
+                    <span>Open Developer Portal &nearr;</span>
+                  </a>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="btn-primary"
-                  style={{ width: '100%', justifyContent: 'center', padding: '12px 18px', fontSize: '14px' }}
-                >
-                  <span>{saving ? 'Saving Configuration...' : `Save ${selectedService.shortName} Configuration`}</span>
-                </button>
-              </form>
-            </div>
-
-            {/* RIGHT COLUMN: DETAILED DEVELOPER ACCOUNT SETUP GUIDE */}
-            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                <h2 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: textMain }}>
-                  Detailed Setup Guide — How to Connect {selectedService.shortName}
-                </h2>
-                <a
-                  href={selectedService.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: '12px', fontWeight: 700, color: brandOrange, textDecoration: 'none', padding: '5px 10px', borderRadius: '8px', background: bgSoft }}
-                >
-                  Open Developer Portal &nearr;
-                </a>
-              </div>
-
-              <div style={{ marginBottom: '18px', border: `1px solid ${borderCol}`, borderRadius: '12px', overflow: 'hidden' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                  <thead>
-                    <tr style={{ background: bgPage, borderBottom: `1px solid ${borderCol}`, textAlign: 'left', color: textSub }}>
-                      <th style={{ padding: '9px 12px' }}>Credential</th>
-                      <th style={{ padding: '9px 12px' }}>Where Used in DAOZ360</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedService.fields.map((f) => (
-                      <tr key={f.key} style={{ borderBottom: `1px solid ${borderCol}` }}>
-                        <td style={{ padding: '9px 12px', fontWeight: 700, color: textMain }}>{f.label}</td>
-                        <td style={{ padding: '9px 12px', color: textSub }}>{f.description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div style={{ marginBottom: '18px' }}>
-                <h3 style={{ fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: brandDeep, margin: '0 0 10px' }}>
-                  Step-by-Step Developer Instructions
-                </h3>
-                <ol style={{ margin: 0, paddingLeft: '20px', fontSize: '13px', lineHeight: 1.7, color: textSub }}>
-                  {selectedService.setupSteps.map((step, idx) => (
-                    <li key={idx} style={{ marginBottom: '6px' }}>{step}</li>
+                <ol style={{ margin: '0 0 18px', paddingLeft: '20px', fontSize: '14px', lineHeight: 1.75, color: textSub }}>
+                  {selectedService.setupSteps.map((step, i) => (
+                    <li key={i} style={{ marginBottom: '8px' }}>{step}</li>
                   ))}
                 </ol>
+
+                {selectedService.notes && selectedService.notes.length > 0 && (
+                  <div style={{ padding: '14px 16px', background: bgSoft, borderRadius: '12px', border: '1px solid #FFD8BE', fontSize: '13px', color: brandDeep, lineHeight: 1.6 }}>
+                    <strong>Good to know:</strong>
+                    {selectedService.notes.map((n, i) => (
+                      <div key={i} style={{ marginTop: '4px' }}>&bull; {n}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* CLEAN MODAL: CREATE NEW CLIENT WORKSPACE */}
+      {showCreateModal && (
+        <div
+          onClick={() => setShowCreateModal(false)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(24, 24, 27, 0.45)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="card-base"
+            style={{ width: '100%', maxWidth: '540px', background: bgCard, borderRadius: '20px', padding: '28px', border: `1px solid ${borderCol}`, maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>Create Client Workspace</h2>
+              <button type="button" onClick={() => setShowCreateModal(false)} style={{ background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer', color: textSub }}>&times;</button>
+            </div>
+
+            <form onSubmit={handleCreateClientWorkspace}>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '5px' }}>Workspace / Brand Name *</label>
+                <input type="text" required placeholder="e.g. Horizon Media" value={newWsName} onChange={(e) => setNewWsName(e.target.value)} className="form-input" style={{ width: '100%' }} />
               </div>
 
-              {selectedService.scopes && selectedService.scopes.length > 0 && (
-                <div style={{ marginBottom: '18px' }}>
-                  <h3 style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: textSub, margin: '0 0 8px' }}>
-                    Required OAuth Scopes / Permissions
-                  </h3>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {selectedService.scopes.map((sc) => (
-                      <span key={sc} style={{ padding: '4px 9px', borderRadius: '6px', background: bgPage, border: `1px solid ${borderCol}`, fontFamily: 'monospace', fontSize: '11px', color: brandDeep }}>
-                        {sc}
-                      </span>
-                    ))}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '5px' }}>Client Name *</label>
+                  <input type="text" required placeholder="Priya Nair" value={newOwnerName} onChange={(e) => setNewOwnerName(e.target.value)} className="form-input" style={{ width: '100%' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '5px' }}>Client Email *</label>
+                  <input type="email" required placeholder="priya@company.com" value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} className="form-input" style={{ width: '100%' }} />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '5px' }}>Initial Login Password</label>
+                <input type="text" value={newOwnerPassword} onChange={(e) => setNewOwnerPassword(e.target.value)} className="form-input" style={{ width: '100%' }} />
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '5px' }}>Assign Plan</label>
+                <select value={newPlanId} onChange={(e) => setNewPlanId(e.target.value as any)} className="form-input" style={{ width: '100%' }}>
+                  <option value="starter">Starter — 5 accounts, 1 seat (₹999 / $19)</option>
+                  <option value="growth">Growth — 15 accounts, 3 seats (₹2,499 / $49)</option>
+                  <option value="agency">Agency — 40 accounts, 10 seats (₹5,999 / $99)</option>
+                  <option value="custom">Custom Package (Set your own limits)</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>Billing</label>
+                  <select value={newBilling} onChange={(e) => setNewBilling(e.target.value as any)} className="form-input" style={{ width: '100%' }}>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly (Save 2 months)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '5px' }}>Currency</label>
+                  <select value={newCurrency} onChange={(e) => setNewCurrency(e.target.value as any)} className="form-input" style={{ width: '100%' }}>
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+              </div>
+
+              {newPlanId === 'custom' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', padding: '12px', background: bgPage, borderRadius: '12px', border: `1px solid ${borderCol}`, marginBottom: '16px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Accounts</label>
+                    <input type="number" min={1} value={customAccounts} onChange={(e) => setCustomAccounts(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Seats</label>
+                    <input type="number" min={1} value={customUsers} onChange={(e) => setCustomUsers(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>Posts/mo</label>
+                    <input type="number" min={100} value={customDeliveries} onChange={(e) => setCustomDeliveries(Number(e.target.value))} className="form-input" style={{ width: '100%' }} />
                   </div>
                 </div>
               )}
 
-              {selectedService.notes && selectedService.notes.length > 0 && (
-                <div style={{ padding: '14px 16px', background: bgSoft, borderRadius: '12px', border: '1px solid #FFD8BE', fontSize: '12px', color: brandDeep, lineHeight: 1.6 }}>
-                  <div style={{ fontWeight: 800, marginBottom: '4px' }}>Important Notes:</div>
-                  {selectedService.notes.map((n, i) => (
-                    <div key={i} style={{ marginBottom: '4px' }}>&bull; {n}</div>
-                  ))}
-                </div>
-              )}
-            </div>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => setShowCreateModal(false)} className="btn-secondary">
+                  <span>Cancel</span>
+                </button>
+                <button type="submit" disabled={saving} className="btn-primary">
+                  <span>{saving ? 'Creating...' : 'Create Workspace'}</span>
+                </button>
+              </div>
+            </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
