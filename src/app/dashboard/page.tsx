@@ -3,6 +3,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import ContentCalendarView from '@/components/dashboard/ContentCalendarView';
+import SocialAnalyticsView from '@/components/dashboard/SocialAnalyticsView';
 
 type DashboardTab =
   | 'overview'
@@ -1522,85 +1524,16 @@ export default function CustomerDashboardPage() {
           </div>
         )}
 
-        {/* 4. PLANNER TAB */}
+        {/* 4. CONTENT CALENDAR TAB */}
         {activeTab === 'planner' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-            <div>
-              <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>
-                Visual Content Calendar, Recurring Queue Slots &amp; Best Times
-              </h1>
-              <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
-                Manage planned placeholders, recurring time slots, and data-backed best-time recommendations.
-              </p>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px' }}>
-              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 12px' }}>Configured Recurring Queue Slots</h2>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {(data.calendarSlots || []).map((slot: any) => (
-                    <div key={slot._id} style={{ padding: '12px', background: bgMain, borderRadius: '10px', border: `1px solid ${borderCol}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '14px' }}>
-                          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][slot.dayOfWeek]} at {slot.time24h} ({slot.timezone})
-                        </div>
-                        <div style={{ fontSize: '12px', color: textMuted }}>{slot.label}</div>
-                      </div>
-                      <span style={{ fontSize: '11px', padding: '3px 9px', borderRadius: '999px', background: '#DCFCE7', color: '#166534', fontWeight: 700 }}>
-                        Active Slot
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 12px' }}>Best Time to Post Recommendations</h2>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {(data.analytics?.bestTimeRecommendations || []).map((rec: any, idx: number) => (
-                    <div key={idx} style={{ padding: '12px', background: bgMain, borderRadius: '10px', border: `1px solid ${borderCol}` }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '14px', marginBottom: '4px' }}>
-                        <span>{rec.dayOfWeek} at {rec.time24h} ({rec.timezone})</span>
-                        <span style={{ color: '#FF5A00' }}>{rec.averageEngagementRate}% avg engagement</span>
-                      </div>
-                      <div style={{ fontSize: '12px', color: textMuted }}>
-                        Sample size: {rec.sampleSize} posts &bull; {rec.rationale}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Scheduled &amp; Planned Calendar Items</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
-                {data.drafts.map((d: any) => (
-                  <div key={d._id} style={{ padding: '16px', background: bgMain, borderRadius: '12px', border: `1px solid ${borderCol}` }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#FF5A00', color: '#FFFFFF' }}>
-                        {d.campaign || 'General'}
-                      </span>
-                      <span style={{ fontSize: '11px', color: textMuted }}>{d.status}</span>
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '6px' }}>{d.title}</div>
-                    <div style={{ fontSize: '12px', color: textMuted, marginBottom: '12px' }}>
-                      {d.scheduledAtUtc
-                        ? `Scheduled: ${new Date(d.scheduledAtUtc).toLocaleString()} (${d.scheduledTimezone || 'UTC'})`
-                        : 'Unscheduled Draft'}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => loadDraftIntoComposer(d)}
-                      style={{ padding: '6px 12px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: bgCard, color: textMain, fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
-                    >
-                      Open in Composer
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ContentCalendarView
+            drafts={data.drafts || []}
+            accounts={data.accounts || []}
+            calendarSlots={data.calendarSlots || []}
+            bestTimeRecommendations={data.analytics?.bestTimeRecommendations || []}
+            onRunAction={runDashboardAction}
+            onOpenInComposer={loadDraftIntoComposer}
+          />
         )}
 
         {/* 5. TEAM & APPROVALS TAB */}
@@ -1860,82 +1793,18 @@ export default function CustomerDashboardPage() {
           </div>
         )}
 
-        {/* 7. ANALYTICS TAB */}
+        {/* 7. SOCIAL ANALYTICS TAB */}
         {activeTab === 'analytics' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>
-                  Verified Performance Analytics &amp; CSV Export
-                </h1>
-                <p style={{ fontSize: '12px', color: textMuted, margin: 0, maxWidth: '720px' }}>
-                  {data.analytics?.disclaimer}
-                </p>
-              </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runDashboardAction(
-                      { action: 'sync_analytics' },
-                      'Synced latest account and post metrics'
-                    )
-                  }
-                  className="btn-secondary"
-                >
-                  <span>Refresh Metrics</span>
-                </button>
-                <a
-                  href={`/api/dashboard?workspaceId=${data.workspace._id}&export=analytics_csv`}
-                  className="btn-primary"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <span>Download RFC 4180 CSV</span>
-                </a>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
-              {Object.values(data.analytics?.totalsByProvider || {}).map((prov: any) => (
-                <div key={prov.provider} style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
-                      {prov.provider} Performance
-                    </h3>
-                    <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '999px', background: '#DCFCE7', color: '#166534', fontWeight: 700 }}>
-                      {prov.coverageStatus}
-                    </span>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '13px', marginBottom: '12px' }}>
-                    <div style={{ padding: '10px', background: bgMain, borderRadius: '8px' }}>
-                      <div style={{ fontSize: '11px', color: textMuted }}>Impressions</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800 }}>{prov.impressions.toLocaleString()}</div>
-                    </div>
-                    <div style={{ padding: '10px', background: bgMain, borderRadius: '8px' }}>
-                      <div style={{ fontSize: '11px', color: textMuted }}>Unique Reach</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800 }}>
-                        {prov.reach !== null ? prov.reach.toLocaleString() : 'N/A (Not exposed)'}
-                      </div>
-                    </div>
-                    <div style={{ padding: '10px', background: bgMain, borderRadius: '8px' }}>
-                      <div style={{ fontSize: '11px', color: textMuted }}>Engagements</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800 }}>{prov.engagements.toLocaleString()}</div>
-                    </div>
-                    <div style={{ padding: '10px', background: bgMain, borderRadius: '8px' }}>
-                      <div style={{ fontSize: '11px', color: textMuted }}>Engagement Rate</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: '#FF5A00' }}>
-                        {prov.averageEngagementRatePercent !== null ? `${prov.averageEngagementRatePercent}%` : 'N/A'}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '11px', color: textMuted, lineHeight: 1.5 }}>
-                    <strong>Formula:</strong> <code>{prov.engagementRateFormula}</code><br />
-                    <strong>Denominator:</strong> <code>{prov.engagementRateDenominator}</code>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <SocialAnalyticsView
+            workspaceId={data.workspace._id}
+            analytics={data.analytics}
+            onSyncAnalytics={() =>
+              runDashboardAction(
+                { action: 'sync_analytics' },
+                'Synced latest social platform metrics'
+              )
+            }
+          />
         )}
 
         {/* 8. INTEGRATIONS (REST API, ZAPIER, MCP) TAB */}

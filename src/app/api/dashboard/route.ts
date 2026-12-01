@@ -668,5 +668,92 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(res);
   }
 
+  // 16. Quick-Schedule a Post Directly onto the Content Calendar
+  if (action === 'quick_schedule_post') {
+    if (!hasWorkspacePermission(ctx.membership.role, 'workspace:edit_draft')) {
+      return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
+    }
+    const title = String(body.title || 'Scheduled Post').trim();
+    const content = String(body.content || '').trim();
+    const campaign = String(body.campaign || 'Campaign').trim();
+    const status = body.status === 'draft' ? 'draft' : 'scheduled';
+    const scheduledAt = body.scheduledAtIso ? new Date(body.scheduledAtIso) : new Date(now.getTime() + 3600 * 1000);
+    const timezone = String(body.timezone || 'Asia/Kolkata');
+    const targetAccountIds: string[] = Array.isArray(body.targetAccountIds) ? body.targetAccountIds : [];
+
+    const draftId = `drf_${Date.now().toString(36)}_${generateRandomState(5)}`;
+    const draftDoc = {
+      _id: draftId,
+      workspaceId,
+      authorId: ctx.user._id,
+      title,
+      campaign,
+      tags: Array.isArray(body.tags) ? body.tags : [campaign.toLowerCase()],
+      status: status as 'draft' | 'scheduled',
+      version: 1,
+      currentRevisionNumber: 1,
+      pinned: false,
+      isTemplate: false,
+      targetAccountIds,
+      masterSegments: [{ id: 'seg_1', text: content || title, mediaIds: [] }],
+      platformVariants: {},
+      automations: [],
+      assignedReviewerIds: [],
+      scheduledAtUtc: scheduledAt,
+      scheduledTimezone: timezone,
+      scheduleVersion: 1,
+      publishedOnSocialPage: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.collection('drafts').insertOne(draftDoc);
+    return NextResponse.json({ ok: true, draft: draftDoc });
+  }
+
+  // 17. Reschedule an Existing Calendar Post
+  if (action === 'reschedule_draft') {
+    if (!hasWorkspacePermission(ctx.membership.role, 'workspace:edit_draft')) {
+      return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
+    }
+    const draftId = String(body.draftId || '');
+    const scheduledAt = body.scheduledAtIso ? new Date(body.scheduledAtIso) : now;
+    const timezone = String(body.timezone || 'Asia/Kolkata');
+    const status = body.status || 'scheduled';
+    await db.collection('drafts').updateOne(
+      { _id: draftId, workspaceId },
+      { $set: { scheduledAtUtc: scheduledAt, scheduledTimezone: timezone, status, updatedAt: now } }
+    );
+    return NextResponse.json({ ok: true });
+  }
+
+  // 18. Create / Delete Recurring Calendar Time Slot
+  if (action === 'create_calendar_slot') {
+    if (!hasWorkspacePermission(ctx.membership.role, 'workspace:edit_draft')) {
+      return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
+    }
+    const slot = {
+      _id: `slot_${Date.now().toString(36)}_${generateRandomState(4)}`,
+      workspaceId,
+      dayOfWeek: Math.max(0, Math.min(6, Number(body.dayOfWeek ?? 1))),
+      time24h: String(body.time24h || '10:00'),
+      timezone: String(body.timezone || 'Asia/Kolkata'),
+      label: String(body.label || 'Weekly Post Slot').trim(),
+      accountGroupIds: Array.isArray(body.accountGroupIds) ? body.accountGroupIds : [],
+      enabled: true,
+      createdAt: now,
+    };
+    await db.collection('calendar_slots').insertOne(slot);
+    return NextResponse.json({ ok: true, slot });
+  }
+
+  if (action === 'delete_calendar_slot') {
+    if (!hasWorkspacePermission(ctx.membership.role, 'workspace:edit_draft')) {
+      return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
+    }
+    await db.collection('calendar_slots').deleteOne({ _id: String(body.slotId || ''), workspaceId });
+    return NextResponse.json({ ok: true });
+  }
+
   return NextResponse.json({ ok: false, error: 'Unknown dashboard action' }, { status: 400 });
 }
