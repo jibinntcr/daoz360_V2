@@ -15,6 +15,98 @@ type DashboardTab =
   | 'integrations'
   | 'social_page';
 
+type ChannelCategory = 'all' | 'meta' | 'video' | 'business' | 'microblog';
+
+const CHANNEL_UI_META: Record<
+  string,
+  { badge: string; bg: string; fg: string; category: ChannelCategory; simpleDesc: string }
+> = {
+  facebook: {
+    badge: 'FB',
+    bg: '#EFF6FF',
+    fg: '#1D4ED8',
+    category: 'meta',
+    simpleDesc: 'Publish posts, photos, and videos to your Facebook Pages.',
+  },
+  instagram: {
+    badge: 'IG',
+    bg: '#FDF2F8',
+    fg: '#BE185D',
+    category: 'meta',
+    simpleDesc: 'Share photos, carousels, Reels, and Stories to Business accounts.',
+  },
+  threads: {
+    badge: 'TH',
+    bg: '#F4F4F5',
+    fg: '#18181B',
+    category: 'meta',
+    simpleDesc: 'Post updates, replies, photos, and videos to Threads.',
+  },
+  youtube: {
+    badge: 'YT',
+    bg: '#FEF2F2',
+    fg: '#DC2626',
+    category: 'video',
+    simpleDesc: 'Upload videos and Shorts and track channel performance.',
+  },
+  tiktok: {
+    badge: 'TT',
+    bg: '#F4F4F5',
+    fg: '#18181B',
+    category: 'video',
+    simpleDesc: 'Schedule and publish short-form videos and photo carousels.',
+  },
+  pinterest: {
+    badge: 'PI',
+    bg: '#FEF2F2',
+    fg: '#B91C1C',
+    category: 'video',
+    simpleDesc: 'Publish image and video Pins directly to your boards.',
+  },
+  linkedin: {
+    badge: 'in',
+    bg: '#EFF6FF',
+    fg: '#0369A1',
+    category: 'business',
+    simpleDesc: 'Publish posts, images, and PDFs to your personal profile.',
+  },
+  linkedin_page: {
+    badge: 'in',
+    bg: '#E0F2FE',
+    fg: '#075985',
+    category: 'business',
+    simpleDesc: 'Publish updates and view analytics for your Company Page.',
+  },
+  google_business: {
+    badge: 'GB',
+    bg: '#ECFDF5',
+    fg: '#047857',
+    category: 'business',
+    simpleDesc: 'Share local updates, offers, and photos on Google Business.',
+  },
+  x: {
+    badge: 'X',
+    bg: '#F4F4F5',
+    fg: '#18181B',
+    category: 'microblog',
+    simpleDesc: 'Publish posts, multi-part threads, polls, and images.',
+  },
+  bluesky: {
+    badge: 'BS',
+    bg: '#EFF6FF',
+    fg: '#0284C7',
+    category: 'microblog',
+    simpleDesc: 'Share posts, threads, and images on Bluesky.',
+  },
+  telegram: {
+    badge: 'TG',
+    bg: '#E0F2FE',
+    fg: '#0284C7',
+    category: 'microblog',
+    simpleDesc: 'Send posts and media to public channels or private groups.',
+  },
+};
+
 function parseNaturalLanguageSchedule(input: string): { valid: boolean; date: Date; formatted: string } {
   const lower = (input || '').trim().toLowerCase();
   const now = new Date();
@@ -59,7 +151,8 @@ function parseNaturalLanguageSchedule(input: string): { valid: boolean; date: Da
 export default function CustomerDashboardPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<DashboardTab>('connections');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [channelCategory, setChannelCategory] = useState<ChannelCategory>('all');
+  const [promptChannel, setPromptChannel] = useState<'bluesky' | 'telegram' | null>(null);
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -133,6 +226,7 @@ export default function CustomerDashboardPage() {
         setCmdOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setCmdOpen(false);
+        setPromptChannel(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -217,10 +311,10 @@ export default function CustomerDashboardPage() {
 
   if (loading && !data) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FAFAFA', color: '#18181B' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FFF9F5', color: '#18181B' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>Loading DAOZ360 Workspace...</div>
-          <div style={{ fontSize: '13px', color: '#71717A' }}>Syncing drafts, connected channels, and calendar slots</div>
+          <div style={{ fontSize: '13px', color: '#71717A' }}>Syncing accounts, drafts, and schedule</div>
         </div>
       </div>
     );
@@ -228,8 +322,8 @@ export default function CustomerDashboardPage() {
 
   if (error) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FAFAFA', padding: '24px' }}>
-        <div className="card-base" style={{ maxWidth: '460px', width: '100%', padding: '32px', background: '#FFFFFF', borderRadius: '16px', textAlign: 'center' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FFF9F5', padding: '24px' }}>
+        <div className="card-base" style={{ maxWidth: '460px', width: '100%', padding: '32px', background: '#FFFFFF', borderRadius: '18px', border: '1px solid #F2E5DC', textAlign: 'center' }}>
           <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 10px' }}>Sign In to Your Workspace</h1>
           <p style={{ fontSize: '14px', color: '#52525B', marginBottom: '24px' }}>{error}</p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -245,44 +339,60 @@ export default function CustomerDashboardPage() {
     );
   }
 
-  const isDark = false;
   const bgMain = '#FFF9F5';
   const bgCard = '#FFFFFF';
-  const bgSidebar = '#FFFFFF';
   const borderCol = '#F2E5DC';
   const textMain = '#18181B';
   const textMuted = '#52525B';
 
   const parsedNaturalTime = parseNaturalLanguageSchedule(naturalScheduleText);
   const currentDraftObj = (data.drafts || []).find((d: any) => d._id === selectedDraftId);
+  const connectedCount = (data.accounts || []).filter((a: any) => a.healthState === 'connected').length;
+  const isAdminUser =
+    data.user?.platformRole === 'super_admin' || data.user?.platformRole === 'operations_admin';
+
+  const isCalendarSection = activeTab === 'planner' || activeTab === 'publishing_history';
+  const isSettingsSection =
+    activeTab === 'team_approvals' || activeTab === 'integrations' || activeTab === 'social_page';
+
+  const allChannels: any[] = data.connectableChannels || [];
+  const filteredChannels =
+    channelCategory === 'all'
+      ? allChannels
+      : allChannels.filter(
+          (ch) => (CHANNEL_UI_META[ch.providerKey]?.category || 'meta') === channelCategory
+        );
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: bgMain, color: textMain, fontFamily: 'Inter, sans-serif' }}>
-      {/* Command Palette Overlay (Cmd+K) */}
+    <div style={{ minHeight: '100vh', background: bgMain, color: textMain, fontFamily: 'Inter, sans-serif' }}>
+      {/* Quick Command Palette Overlay (Cmd+K) */}
       {cmdOpen && (
         <div
           onClick={() => setCmdOpen(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '90px' }}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(24,24,27,0.45)', zIndex: 9999, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '90px' }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '480px', maxWidth: '90vw', background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
+            style={{ width: '460px', maxWidth: '90vw', background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '18px', boxShadow: '0 24px 48px rgba(0,0,0,0.16)' }}
           >
             <div style={{ fontSize: '12px', fontWeight: 700, color: textMuted, marginBottom: '10px', textTransform: 'uppercase' }}>
-              DAOZ360 Quick Command Palette
+              Quick Jump
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {[
-                { label: 'New Blank Draft / Thread', tab: 'composer', action: () => {
-                  setSelectedDraftId(undefined);
-                  setDraftTitle('New Social Campaign Thread');
-                  setSegments([{ id: 'seg_1', text: '', mediaIds: [] }]);
-                }},
-                { label: 'Connect a Social Account (OAuth)', tab: 'connections' },
-                { label: 'Open Visual Content Planner & Slots', tab: 'planner' },
-                { label: 'Review Drafts Awaiting Approval', tab: 'team_approvals' },
-                { label: 'View Cross-Account Analytics & Export CSV', tab: 'analytics' },
-                { label: 'Toggle Light / Dark Theme', tab: activeTab, action: () => setTheme(isDark ? 'light' : 'dark') },
+                {
+                  label: '+ New Post / Thread',
+                  tab: 'composer',
+                  action: () => {
+                    setSelectedDraftId(undefined);
+                    setDraftTitle('New Social Campaign');
+                    setSegments([{ id: 'seg_1', text: '', mediaIds: [] }]);
+                  },
+                },
+                { label: 'Connect a Social Account', tab: 'connections' },
+                { label: 'Content Calendar & Queue', tab: 'planner' },
+                { label: 'Team & Approvals', tab: 'team_approvals' },
+                { label: 'Analytics & CSV Export', tab: 'analytics' },
               ].map((cmd) => (
                 <button
                   key={cmd.label}
@@ -292,7 +402,7 @@ export default function CustomerDashboardPage() {
                     setActiveTab(cmd.tab as DashboardTab);
                     setCmdOpen(false);
                   }}
-                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: '8px', border: `1px solid ${borderCol}`, background: bgMain, color: textMain, fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: '10px', border: `1px solid ${borderCol}`, background: bgMain, color: textMain, fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
                 >
                   {cmd.label}
                 </button>
@@ -302,101 +412,82 @@ export default function CustomerDashboardPage() {
         </div>
       )}
 
-      {/* Left Sidebar */}
-      <aside style={{ width: '260px', background: bgSidebar, borderRight: `1px solid ${borderCol}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '20px 14px', flexShrink: 0 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 16px', borderBottom: `1px solid ${borderCol}`, marginBottom: '14px' }}>
-            <Link href="/" style={{ textDecoration: 'none' }}>
+      {/* Clean Top Header Bar */}
+      <header style={{ background: bgCard, borderBottom: `1px solid ${borderCol}`, position: 'sticky', top: 0, zIndex: 40 }}>
+        <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/logo-daoz360-transparent.png" alt="DAOZ360" width={135} height={27} />
+              <img src="/assets/logo-daoz360-transparent.png" alt="DAOZ360" width={128} height={26} />
             </Link>
-            <button
-              type="button"
-              onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              title="Toggle Light / Dark Theme"
-              style={{ padding: '4px 8px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: 'transparent', color: textMain, fontSize: '11px', cursor: 'pointer' }}
-            >
-              {isDark ? '☀️ Light' : '🌙 Dark'}
-            </button>
-          </div>
 
-          {/* Workspace Switcher */}
-          <div style={{ marginBottom: '16px', padding: '10px', background: bgMain, borderRadius: '10px', border: `1px solid ${borderCol}` }}>
-            <label htmlFor="ws-switcher" style={{ display: 'block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: textMuted, marginBottom: '4px' }}>
-              Active Workspace ({data.role})
-            </label>
-            <select
-              id="ws-switcher"
-              value={data.workspace._id}
-              onChange={async (e) => {
-                await fetch('/api/auth', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ action: 'switch_workspace', workspaceId: e.target.value }),
-                });
-                fetchDashboard();
-              }}
-              style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: bgCard, color: textMain, fontWeight: 700, fontSize: '13px' }}
-            >
-              {data.allWorkspaces.map((w: any) => (
-                <option key={w._id} value={w._id}>
-                  {w.name} ({w.planId.toUpperCase()})
-                </option>
-              ))}
-            </select>
-            <div style={{ fontSize: '11px', color: textMuted, marginTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
-              <span>Deliveries: {data.workspace.usage.deliveriesUsed}/{data.workspace.limits.deliveriesPerMonth}</span>
-              <span>Accounts: {data.accounts.filter((a: any) => a.healthState === 'connected').length}/{data.workspace.limits.accounts}</span>
-            </div>
-          </div>
+            <div style={{ height: '22px', width: '1px', background: borderCol }} />
 
-          <nav aria-label="Workspace Navigation" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {[
-              { id: 'overview', label: '1. Overview & Shortcuts' },
-              { id: 'connections', label: `2. Connections (${data.accounts.length})` },
-              { id: 'composer', label: '3. Composer & AI Studio' },
-              { id: 'planner', label: '4. Planner & Time Slots' },
-              { id: 'team_approvals', label: '5. Team & Approvals' },
-              { id: 'publishing_history', label: '6. Publishing History' },
-              { id: 'analytics', label: '7. Analytics & CSV Export' },
-              { id: 'integrations', label: '8. API, Zapier & MCP' },
-              { id: 'social_page', label: '9. Public Social Page' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id as DashboardTab)}
+            {/* Compact Workspace Switcher */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <select
+                id="ws-switcher"
+                aria-label="Active Workspace"
+                value={data.workspace._id}
+                onChange={async (e) => {
+                  await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'switch_workspace', workspaceId: e.target.value }),
+                  });
+                  fetchDashboard();
+                }}
                 style={{
-                  textAlign: 'left',
-                  padding: '10px 12px',
+                  padding: '7px 12px',
                   borderRadius: '10px',
-                  border: 'none',
-                  background: activeTab === item.id ? '#FF5A00' : 'transparent',
-                  color: activeTab === item.id ? '#FFFFFF' : textMain,
-                  fontWeight: activeTab === item.id ? 700 : 500,
+                  border: `1px solid ${borderCol}`,
+                  background: bgMain,
+                  color: textMain,
+                  fontWeight: 700,
                   fontSize: '13px',
                   cursor: 'pointer',
                 }}
               >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+                {data.allWorkspaces.map((w: any) => (
+                  <option key={w._id} value={w._id}>
+                    {w.name} ({w.planId.toUpperCase()})
+                  </option>
+                ))}
+              </select>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: '#FFF4EC', color: '#B93D00' }}>
+                {connectedCount}/{data.workspace.limits.accounts} accounts
+              </span>
+            </div>
+          </div>
 
-        <div style={{ borderTop: `1px solid ${borderCol}`, paddingTop: '14px', fontSize: '12px' }}>
-          <div style={{ fontWeight: 700 }}>{data.user.name}</div>
-          <div style={{ color: textMuted, marginBottom: '10px' }}>{data.user.email}</div>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
-              onClick={() => setCmdOpen(true)}
-              style={{ flex: 1, padding: '6px 8px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: bgMain, color: textMain, fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+              onClick={() => {
+                setSelectedDraftId(undefined);
+                setDraftTitle('New Social Campaign');
+                setSegments([{ id: 'seg_1', text: '', mediaIds: [] }]);
+                setActiveTab('composer');
+              }}
+              className="btn-primary"
+              style={{ padding: '8px 16px', fontSize: '13px' }}
             >
-              ⌘K Commands
+              <span>+ New Post</span>
             </button>
-            {(data.user.platformRole === 'super_admin' || data.user.platformRole === 'operations_admin') && (
-              <Link href="/admin" style={{ padding: '6px 8px', borderRadius: '6px', background: '#27272A', color: '#FDBA74', textDecoration: 'none', fontSize: '11px', fontWeight: 700 }}>
+            {isAdminUser && (
+              <Link
+                href="/admin"
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  border: `1px solid ${borderCol}`,
+                  background: '#FFF4EC',
+                  color: '#B93D00',
+                  textDecoration: 'none',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                }}
+              >
                 Admin
               </Link>
             )}
@@ -410,20 +501,155 @@ export default function CustomerDashboardPage() {
                 });
                 router.push('/login');
               }}
-              style={{ padding: '6px 8px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: 'transparent', color: '#EF4444', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+              style={{
+                padding: '8px 12px',
+                borderRadius: '10px',
+                border: `1px solid ${borderCol}`,
+                background: 'transparent',
+                color: textMuted,
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
             >
-              Exit
+              Sign Out
             </button>
           </div>
         </div>
-      </aside>
 
-      {/* Main Workspace Area */}
-      <div style={{ flex: 1, padding: '28px 34px', overflowY: 'auto' }}>
+        {/* Clean 6-Tab Navigation Strip */}
+        <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '0 24px 12px', display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto' }}>
+          {[
+            { id: 'connections', label: 'Accounts', badge: data.accounts.length, active: activeTab === 'connections' },
+            { id: 'overview', label: 'Overview', active: activeTab === 'overview' },
+            { id: 'composer', label: 'Create Post', active: activeTab === 'composer' },
+            { id: 'planner', label: 'Calendar', active: isCalendarSection },
+            { id: 'analytics', label: 'Analytics', active: activeTab === 'analytics' },
+            { id: 'team_approvals', label: 'Team & Settings', active: isSettingsSection },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as DashboardTab)}
+              style={{
+                padding: '8px 15px',
+                borderRadius: '999px',
+                border: tab.active ? '1px solid #FF5A00' : '1px solid transparent',
+                background: tab.active ? '#FF5A00' : 'transparent',
+                color: tab.active ? '#FFFFFF' : textMuted,
+                fontWeight: tab.active ? 700 : 600,
+                fontSize: '13px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>{tab.label}</span>
+              {typeof tab.badge === 'number' && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    padding: '1px 7px',
+                    borderRadius: '999px',
+                    background: tab.active ? 'rgba(255,255,255,0.25)' : '#FFF4EC',
+                    color: tab.active ? '#FFFFFF' : '#B93D00',
+                  }}
+                >
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* Centered Workspace Content */}
+      <main style={{ maxWidth: '1140px', margin: '0 auto', padding: '28px 24px 56px' }}>
         {toast && (
-          <div role="status" style={{ padding: '12px 16px', background: '#FFF7ED', border: '1px solid #FF5A00', borderRadius: '10px', color: '#9A3412', fontSize: '13px', fontWeight: 600, marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            role="status"
+            style={{
+              padding: '12px 16px',
+              background: '#FFF4EC',
+              border: '1px solid #FF5A00',
+              borderRadius: '12px',
+              color: '#9A3412',
+              fontSize: '13px',
+              fontWeight: 600,
+              marginBottom: '20px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <span>{toast}</span>
-            <button type="button" onClick={() => setToast('')} style={{ background: 'transparent', border: 'none', color: '#9A3412', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
+            <button
+              type="button"
+              onClick={() => setToast('')}
+              style={{ background: 'transparent', border: 'none', color: '#9A3412', cursor: 'pointer', fontSize: '18px', lineHeight: 1 }}
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
+        {/* Sub-navigation for Calendar (Schedule vs. History) */}
+        {isCalendarSection && (
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+            {[
+              { id: 'planner', label: 'Upcoming Schedule & Slots' },
+              { id: 'publishing_history', label: 'Published History' },
+            ].map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setActiveTab(sub.id as DashboardTab)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  border: `1px solid ${activeTab === sub.id ? '#FF5A00' : borderCol}`,
+                  background: activeTab === sub.id ? '#FFF4EC' : bgCard,
+                  color: activeTab === sub.id ? '#B93D00' : textMuted,
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Sub-navigation for Team & Settings */}
+        {isSettingsSection && (
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
+            {[
+              { id: 'team_approvals', label: 'Team & Approvals' },
+              { id: 'integrations', label: 'API Keys & Webhooks' },
+              { id: 'social_page', label: 'Public Social Page' },
+            ].map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setActiveTab(sub.id as DashboardTab)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  border: `1px solid ${activeTab === sub.id ? '#FF5A00' : borderCol}`,
+                  background: activeTab === sub.id ? '#FFF4EC' : bgCard,
+                  color: activeTab === sub.id ? '#B93D00' : textMuted,
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {sub.label}
+              </button>
+            ))}
           </div>
         )}
 
@@ -432,11 +658,11 @@ export default function CustomerDashboardPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px' }}>
-                  {data.workspace.name} — Workspace Overview
+                <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px', fontFamily: 'Manrope, Inter, sans-serif' }}>
+                  {data.workspace.name}
                 </h1>
                 <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
-                  Connect accounts &rarr; Create draft &rarr; Approve &amp; Schedule &rarr; Analyze performance.
+                  Your workspace summary — accounts, drafts, and scheduled posts at a glance.
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -450,29 +676,29 @@ export default function CustomerDashboardPage() {
                   }}
                   className="btn-primary"
                 >
-                  <span>+ New Draft / Thread</span>
+                  <span>+ New Post</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('connections')}
                   className="btn-secondary"
                 >
-                  <span>Connect Account</span>
+                  <span>Manage Accounts</span>
                 </button>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
               {[
-                { label: 'Connected Accounts', value: `${data.accounts.filter((a: any) => a.healthState === 'connected').length} / ${data.workspace.limits.accounts}`, action: () => setActiveTab('connections') },
-                { label: 'Drafts Awaiting Review', value: data.drafts.filter((d: any) => d.status === 'in_review').length, action: () => setActiveTab('team_approvals') },
-                { label: 'Scheduled Queue', value: data.drafts.filter((d: any) => d.status === 'scheduled').length, action: () => setActiveTab('planner') },
-                { label: 'Monthly Deliveries Used', value: `${data.workspace.usage.deliveriesUsed} / ${data.workspace.limits.deliveriesPerMonth}`, action: () => setActiveTab('publishing_history') },
+                { label: 'Connected Accounts', value: `${connectedCount} / ${data.workspace.limits.accounts}`, action: () => setActiveTab('connections') },
+                { label: 'Awaiting Approval', value: data.drafts.filter((d: any) => d.status === 'in_review').length, action: () => setActiveTab('team_approvals') },
+                { label: 'Scheduled Posts', value: data.drafts.filter((d: any) => d.status === 'scheduled').length, action: () => setActiveTab('planner') },
+                { label: 'Monthly Posts Used', value: `${data.workspace.usage.deliveriesUsed} / ${data.workspace.limits.deliveriesPerMonth}`, action: () => setActiveTab('publishing_history') },
               ].map((card) => (
                 <div
                   key={card.label}
                   onClick={card.action}
-                  style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '18px', cursor: 'pointer' }}
+                  style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '20px', cursor: 'pointer' }}
                 >
                   <div style={{ fontSize: '12px', color: textMuted, fontWeight: 600, marginBottom: '6px' }}>{card.label}</div>
                   <div style={{ fontSize: '26px', fontWeight: 800 }}>{card.value}</div>
@@ -480,15 +706,15 @@ export default function CustomerDashboardPage() {
               ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '20px' }}>
-              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Recent & Upcoming Drafts</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '22px' }}>
+                <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 14px' }}>Recent &amp; Upcoming Drafts</h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {data.drafts.map((d: any) => (
                     <div
                       key={d._id}
                       onClick={() => loadDraftIntoComposer(d)}
-                      style={{ padding: '12px 14px', background: bgMain, borderRadius: '10px', border: `1px solid ${borderCol}`, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                      style={{ padding: '12px 14px', background: bgMain, borderRadius: '12px', border: `1px solid ${borderCol}`, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
                     >
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '14px' }}>
@@ -496,10 +722,10 @@ export default function CustomerDashboardPage() {
                           {d.title}
                         </div>
                         <div style={{ fontSize: '12px', color: textMuted }}>
-                          Revision #{d.currentRevisionNumber} &bull; {d.masterSegments?.length || 1} segment(s)
+                          Revision #{d.currentRevisionNumber} &bull; {d.masterSegments?.length || 1} part(s)
                         </div>
                       </div>
-                      <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: d.status === 'published' ? '#DCFCE7' : d.status === 'in_review' ? '#FEF3C7' : '#E2E8F0', color: '#0F172A' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: d.status === 'published' ? '#DCFCE7' : d.status === 'in_review' ? '#FEF3C7' : '#F4F4F5', color: '#18181B' }}>
                         {d.status}
                       </span>
                     </div>
@@ -507,18 +733,18 @@ export default function CustomerDashboardPage() {
                 </div>
               </div>
 
-              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Notifications & Connection Alerts</h2>
+              <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '22px' }}>
+                <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 14px' }}>Alerts &amp; Activity</h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {(data.notifications || []).map((n: any) => (
-                    <div key={n._id} style={{ padding: '12px', background: bgMain, borderRadius: '10px', border: `1px solid ${borderCol}`, fontSize: '12px' }}>
+                    <div key={n._id} style={{ padding: '12px', background: bgMain, borderRadius: '12px', border: `1px solid ${borderCol}`, fontSize: '12px' }}>
                       <div style={{ fontWeight: 700, marginBottom: '4px' }}>{n.title}</div>
                       <div style={{ color: textMuted }}>{n.message}</div>
                     </div>
                   ))}
                   {data.accounts.filter((a: any) => a.healthState !== 'connected').map((a: any) => (
-                    <div key={a._id} style={{ padding: '12px', background: '#FFF7ED', borderRadius: '10px', border: '1px solid #FED7AA', fontSize: '12px', color: '#9A3412' }}>
-                      <strong>{a.displayName} ({a.healthState}):</strong> {a.remediationGuide || 'Review connection settings.'}
+                    <div key={a._id} style={{ padding: '12px', background: '#FFF7ED', borderRadius: '12px', border: '1px solid #FED7AA', fontSize: '12px', color: '#9A3412' }}>
+                      <strong>{a.displayName}:</strong> {a.remediationGuide || 'Please reconnect this account.'}
                     </div>
                   ))}
                 </div>
@@ -527,185 +753,404 @@ export default function CustomerDashboardPage() {
           </div>
         )}
 
-        {/* 2. CONNECTIONS TAB */}
+        {/* 2. ACCOUNTS (CONNECTIONS) TAB — Clean, Organized, User-Friendly */}
         {activeTab === 'connections' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* Page Heading */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h1 style={{ fontSize: '23px', fontWeight: 800, margin: '0 0 4px', fontFamily: 'Manrope, Inter, sans-serif' }}>
-                  Workspace &rarr; Accounts &rarr; Add Account
+                <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px', fontFamily: 'Manrope, Inter, sans-serif' }}>
+                  Social Accounts
                 </h1>
-                <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
-                  Connect Facebook Pages, Instagram, Threads, Bluesky, YouTube, Google Business Profile, Pinterest, LinkedIn Profile &amp; Company Pages, TikTok, X (Twitter), and Telegram.
+                <p style={{ fontSize: '14px', color: textMuted, margin: 0 }}>
+                  Manage your connected profiles and add new channels to <strong>{data.workspace.name}</strong>.
                 </p>
               </div>
-              <Link href="/admin" className="btn-secondary" style={{ textDecoration: 'none', padding: '9px 14px', fontSize: '12px' }}>
-                <span>Configure Service Keys in Admin &rarr;</span>
-              </Link>
+              {isAdminUser && (
+                <Link
+                  href="/admin"
+                  style={{
+                    textDecoration: 'none',
+                    padding: '9px 15px',
+                    borderRadius: '10px',
+                    border: `1px solid ${borderCol}`,
+                    background: bgCard,
+                    color: textMain,
+                    fontSize: '13px',
+                    fontWeight: 600,
+                  }}
+                >
+                  Configure Platform Keys in Admin &rarr;
+                </Link>
+              )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(285px, 1fr))', gap: '14px' }}>
-              {(data.connectableChannels || []).map((ch: any) => (
-                <div key={ch.providerKey} className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>{ch.name}</h3>
-                      <span
+            {/* Section 1: Connected Accounts First */}
+            <section style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                <div>
+                  <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 2px' }}>
+                    Connected Accounts ({connectedCount} of {data.workspace.limits.accounts})
+                  </h2>
+                  <p style={{ fontSize: '12px', color: textMuted, margin: 0 }}>
+                    Accounts linked to this workspace are ready for scheduling and publishing.
+                  </p>
+                </div>
+              </div>
+
+              {data.accounts.length === 0 ? (
+                <div style={{ padding: '28px', textAlign: 'center', background: bgMain, borderRadius: '12px', border: `1px dashed ${borderCol}`, color: textMuted, fontSize: '13px' }}>
+                  No social accounts connected yet. Choose a platform below to connect your first account.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {data.accounts.map((acc: any) => {
+                    const ui = CHANNEL_UI_META[acc.provider] || {
+                      badge: (acc.provider || 'SO').slice(0, 2).toUpperCase(),
+                      bg: '#FFF4EC',
+                      fg: '#B93D00',
+                    };
+                    const isHealthy = acc.healthState === 'connected';
+                    return (
+                      <div
+                        key={acc._id}
                         style={{
-                          fontSize: '10px',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          borderRadius: '999px',
-                          background: ch.serviceActive && ch.serviceConfigured ? '#DCFCE7' : '#FFF4EC',
-                          color: ch.serviceActive && ch.serviceConfigured ? '#166534' : '#B93D00',
+                          padding: '14px 16px',
+                          background: bgMain,
+                          borderRadius: '14px',
+                          border: `1px solid ${borderCol}`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '14px',
+                          flexWrap: 'wrap',
                         }}
                       >
-                        {ch.serviceActive && ch.serviceConfigured ? '● Live OAuth' : 'Sandbox Ready'}
-                      </span>
-                    </div>
-                    <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 12px', lineHeight: 1.5 }}>
-                      {ch.description}
-                    </p>
-                    {ch.providerKey === 'bluesky' && (
-                      <input
-                        type="text"
-                        value={blueskyHandle}
-                        onChange={(e) => setBlueskyHandle(e.target.value)}
-                        placeholder="Handle (e.g. yourname.bsky.social)"
-                        className="form-input"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '12px', marginBottom: '10px' }}
-                      />
-                    )}
-                    {ch.providerKey === 'telegram' && (
-                      <input
-                        type="text"
-                        value={telegramChatId}
-                        onChange={(e) => setTelegramChatId(e.target.value)}
-                        placeholder="Channel @username or Chat ID (-100...)"
-                        className="form-input"
-                        style={{ width: '100%', padding: '7px 10px', fontSize: '12px', marginBottom: '10px' }}
-                      />
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleConnectProvider(
-                        ch.providerKey,
-                        ch.providerKey === 'bluesky'
-                          ? blueskyHandle
-                          : ch.providerKey === 'telegram'
-                          ? telegramChatId
-                          : undefined
-                      )
-                    }
-                    className="btn-primary"
-                    style={{ width: '100%', justifyContent: 'center', padding: '9px 14px', fontSize: '13px' }}
-                  >
-                    <span>+ Connect {ch.name}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <div
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '12px',
+                              background: ui.bg,
+                              color: ui.fg,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {ui.badge}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: '14px', color: textMain }}>
+                              {acc.displayName}
+                            </div>
+                            <div style={{ fontSize: '12px', color: textMuted }}>
+                              {acc.handle} &bull; <span style={{ textTransform: 'capitalize' }}>{String(acc.provider).replace('_', ' ')}</span>
+                            </div>
+                          </div>
+                        </div>
 
-            {/* Connected Third-Party Workspace Services (Media, AI, URL Shorteners) */}
-            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '20px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 6px' }}>
-                Third-Party Workspace Services (Media, AI Assist &amp; URL Shorteners)
-              </h2>
-              <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 14px' }}>
-                Managed centrally from Admin Console &rarr; Configuration &rarr; Services.
-              </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
-                {(data.thirdPartyServices || []).map((svc: any) => (
-                  <div key={svc.id} style={{ padding: '12px', background: bgMain, borderRadius: '12px', border: `1px solid ${borderCol}` }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                      <strong style={{ fontSize: '13px' }}>{svc.name}</strong>
-                      <span style={{
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        padding: '2px 7px',
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '999px',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              background: isHealthy ? '#DCFCE7' : '#FEF3C7',
+                              color: isHealthy ? '#166534' : '#92400E',
+                            }}
+                          >
+                            {isHealthy ? '● Connected' : '● Reconnect Needed'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleConnectProvider(acc.provider)}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              border: `1px solid ${borderCol}`,
+                              background: bgCard,
+                              color: textMain,
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Reconnect
+                          </button>
+                          {acc.healthState !== 'disconnected' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                runDashboardAction(
+                                  { action: 'disconnect_account', accountId: acc._id },
+                                  `Disconnected ${acc.displayName}`
+                                )
+                              }
+                              style={{
+                                padding: '6px 12px',
+                                borderRadius: '8px',
+                                border: '1px solid #FECACA',
+                                background: bgCard,
+                                color: '#DC2626',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* Section 2: Add a Social Account — Cleanly Filtered & Organized */}
+            <section style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 2px' }}>
+                    Add a Social Account
+                  </h2>
+                  <p style={{ fontSize: '12px', color: textMuted, margin: 0 }}>
+                    Pick a platform below to connect it to this workspace.
+                  </p>
+                </div>
+
+                {/* Category Filter Pills */}
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {[
+                    { id: 'all', label: `All (${allChannels.length})` },
+                    { id: 'meta', label: 'Meta' },
+                    { id: 'video', label: 'Video & Visual' },
+                    { id: 'business', label: 'Business' },
+                    { id: 'microblog', label: 'Microblog & Chat' },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setChannelCategory(cat.id as ChannelCategory)}
+                      style={{
+                        padding: '6px 12px',
                         borderRadius: '999px',
-                        background: svc.active ? '#DCFCE7' : '#F4F4F5',
-                        color: svc.active ? '#166534' : textMuted,
-                      }}>
-                        {svc.active ? 'Active' : 'Inactive'}
-                      </span>
+                        border: `1px solid ${channelCategory === cat.id ? '#FF5A00' : borderCol}`,
+                        background: channelCategory === cat.id ? '#FFF4EC' : bgCard,
+                        color: channelCategory === cat.id ? '#B93D00' : textMuted,
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '14px' }}>
+                {filteredChannels.map((ch: any) => {
+                  const ui = CHANNEL_UI_META[ch.providerKey] || {
+                    badge: ch.name.slice(0, 2).toUpperCase(),
+                    bg: '#FFF4EC',
+                    fg: '#B93D00',
+                    simpleDesc: ch.description,
+                  };
+                  const isLive = ch.serviceActive && ch.serviceConfigured;
+                  const needsInput = ch.providerKey === 'bluesky' || ch.providerKey === 'telegram';
+                  const isPromptOpen = promptChannel === ch.providerKey;
+
+                  return (
+                    <div
+                      key={ch.providerKey}
+                      style={{
+                        background: bgMain,
+                        border: `1px solid ${isPromptOpen ? '#FF5A00' : borderCol}`,
+                        borderRadius: '14px',
+                        padding: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '14px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div
+                              style={{
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '10px',
+                                background: ui.bg,
+                                color: ui.fg,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: 800,
+                                fontSize: '12px',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {ui.badge}
+                            </div>
+                            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>{ch.name}</h3>
+                          </div>
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 600,
+                              padding: '3px 8px',
+                              borderRadius: '999px',
+                              background: isLive ? '#DCFCE7' : '#F4F4F5',
+                              color: isLive ? '#166534' : '#71717A',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {isLive ? '● Live' : 'Test Mode'}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: '12.5px', color: textMuted, margin: 0, lineHeight: 1.5 }}>
+                          {ui.simpleDesc}
+                        </p>
+                      </div>
+
+                      {isPromptOpen ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <input
+                            type="text"
+                            autoFocus
+                            value={ch.providerKey === 'bluesky' ? blueskyHandle : telegramChatId}
+                            onChange={(e) =>
+                              ch.providerKey === 'bluesky'
+                                ? setBlueskyHandle(e.target.value)
+                                : setTelegramChatId(e.target.value)
+                            }
+                            placeholder={
+                              ch.providerKey === 'bluesky'
+                                ? 'e.g. yourname.bsky.social'
+                                : 'e.g. @mychannel or -100...'
+                            }
+                            className="form-input"
+                            style={{ width: '100%', padding: '8px 10px', fontSize: '12px', background: bgCard }}
+                          />
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleConnectProvider(
+                                  ch.providerKey,
+                                  ch.providerKey === 'bluesky' ? blueskyHandle : telegramChatId
+                                )
+                              }
+                              className="btn-primary"
+                              style={{ flex: 1, justifyContent: 'center', padding: '8px 12px', fontSize: '12px' }}
+                            >
+                              <span>Continue &rarr;</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPromptChannel(null)}
+                              style={{
+                                padding: '8px 12px',
+                                borderRadius: '10px',
+                                border: `1px solid ${borderCol}`,
+                                background: bgCard,
+                                color: textMuted,
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (needsInput) {
+                              setPromptChannel(ch.providerKey);
+                            } else {
+                              handleConnectProvider(ch.providerKey);
+                            }
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '9px 14px',
+                            borderRadius: '10px',
+                            border: `1px solid ${borderCol}`,
+                            background: bgCard,
+                            color: textMain,
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          + Connect
+                        </button>
+                      )}
                     </div>
-                    <div style={{ fontSize: '11px', color: textMuted }}>{svc.description}</div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Section 3: Compact Workspace Add-Ons Strip */}
+            <section style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '18px', padding: '20px 22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                <div>
+                  <h2 style={{ fontSize: '15px', fontWeight: 800, margin: '0 0 2px' }}>
+                    Workspace Add-Ons (AI, Stock Media &amp; Link Shorteners)
+                  </h2>
+                  <p style={{ fontSize: '12px', color: textMuted, margin: 0 }}>
+                    Optional tools enabled by your workspace administrator.
+                  </p>
+                </div>
+                {isAdminUser && (
+                  <Link href="/admin" style={{ fontSize: '12px', fontWeight: 700, color: '#B93D00', textDecoration: 'none' }}>
+                    Manage in Admin &rarr;
+                  </Link>
+                )}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {(data.thirdPartyServices || []).map((svc: any) => (
+                  <div
+                    key={svc.id}
+                    style={{
+                      padding: '8px 12px',
+                      background: bgMain,
+                      borderRadius: '10px',
+                      border: `1px solid ${borderCol}`,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      fontSize: '12px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '7px',
+                        height: '7px',
+                        borderRadius: '999px',
+                        background: svc.active ? '#16A34A' : '#D4D4D8',
+                      }}
+                    />
+                    <span style={{ fontWeight: 700, color: textMain }}>{svc.name}</span>
+                    <span style={{ color: textMuted }}>{svc.active ? 'On' : 'Off'}</span>
                   </div>
                 ))}
               </div>
-            </div>
-
-            <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Active Workspace Accounts</h2>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                <thead>
-                  <tr style={{ borderBottom: `1px solid ${borderCol}`, textAlign: 'left', color: textMuted }}>
-                    <th style={{ padding: '10px' }}>Account</th>
-                    <th style={{ padding: '10px' }}>Provider / Type</th>
-                    <th style={{ padding: '10px' }}>Granted Capabilities</th>
-                    <th style={{ padding: '10px' }}>Health State</th>
-                    <th style={{ padding: '10px' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.accounts.map((acc: any) => (
-                    <tr key={acc._id} style={{ borderBottom: `1px solid ${borderCol}` }}>
-                      <td style={{ padding: '12px 10px' }}>
-                        <div style={{ fontWeight: 700 }}>{acc.displayName}</div>
-                        <div style={{ fontSize: '12px', color: textMuted }}>{acc.handle}</div>
-                      </td>
-                      <td style={{ padding: '12px 10px', textTransform: 'uppercase', fontSize: '12px', fontWeight: 700 }}>
-                        {acc.provider} ({acc.accountType})
-                      </td>
-                      <td style={{ padding: '12px 10px', fontSize: '12px', color: textMuted }}>
-                        Max {acc.capabilities.maxCharacters} chars &bull; {acc.capabilities.maxMediaItems} media
-                        {acc.capabilities.canPublishThread && ' • Threads'}
-                        {acc.capabilities.canPublishDocument && ' • PDF/Docs'}
-                        {acc.capabilities.canReadInsights && ' • Insights'}
-                      </td>
-                      <td style={{ padding: '12px 10px' }}>
-                        <span style={{
-                          padding: '3px 9px',
-                          borderRadius: '999px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          background: acc.healthState === 'connected' ? '#DCFCE7' : '#FEF3C7',
-                          color: '#0F172A',
-                        }}>
-                          {acc.healthState}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 10px', display: 'flex', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleConnectProvider(acc.provider)}
-                          style={{ padding: '5px 10px', borderRadius: '6px', border: `1px solid ${borderCol}`, background: 'transparent', color: textMain, fontSize: '12px', cursor: 'pointer' }}
-                        >
-                          Reconnect
-                        </button>
-                        {acc.healthState !== 'disconnected' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              runDashboardAction(
-                                { action: 'disconnect_account', accountId: acc._id },
-                                `Disconnected ${acc.displayName} and revoked grant`
-                              )
-                            }
-                            style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FCA5A5', background: 'transparent', color: '#EF4444', fontSize: '12px', cursor: 'pointer' }}
-                          >
-                            Disconnect
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            </section>
           </div>
         )}
 
@@ -1614,7 +2059,7 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
