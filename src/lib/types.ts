@@ -10,11 +10,19 @@ export type WorkspaceRole =
 
 export type SocialProvider =
   | 'facebook'
+  | 'facebook_page'
   | 'instagram'
   | 'linkedin'
+  | 'linkedin_page'
   | 'x'
+  | 'twitter'
   | 'threads'
   | 'bluesky'
+  | 'youtube'
+  | 'gbp'
+  | 'pinterest'
+  | 'tiktok'
+  | 'telegram'
   | 'mastodon'
   | 'substack';
 

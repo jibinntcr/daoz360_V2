@@ -29,6 +29,7 @@ import {
   AuditEventRecord,
 } from './types';
 import { hashPassword, encryptSecret } from './security-crypto';
+import { ADMIN_SERVICES_CATALOG, SavedServiceConfig } from './services-catalog';
 
 let cachedClient: MongoClient | null = null;
 let cachedDb: Db | null = null;
@@ -42,6 +43,7 @@ interface FallbackStoreData {
   invitations: InvitationRecord[];
   account_groups: AccountGroupRecord[];
   provider_app_settings: ProviderAppSettingRecord[];
+  service_configs: SavedServiceConfig[];
   oauth_transactions: OAuthTransactionRecord[];
   social_grants: SocialGrantRecord[];
   social_accounts: SocialAccountRecord[];
@@ -910,6 +912,20 @@ function getDefaultSeedStore(): FallbackStoreData {
     },
   ];
 
+  const serviceConfigs: SavedServiceConfig[] = ADMIN_SERVICES_CATALOG.map((svc) => {
+    const defaults: Record<string, string> = {};
+    for (const f of svc.fields) {
+      if (f.defaultValue) defaults[f.key] = f.defaultValue;
+    }
+    return {
+      _id: svc.id,
+      serviceId: svc.id,
+      active: false,
+      credentials: defaults,
+      updatedAt: now,
+    };
+  });
+
   return {
     users,
     sessions: [],
@@ -918,6 +934,7 @@ function getDefaultSeedStore(): FallbackStoreData {
     invitations: [],
     account_groups: accountGroups,
     provider_app_settings: providerSettings,
+    service_configs: serviceConfigs,
     oauth_transactions: [],
     social_grants: socialGrants,
     social_accounts: socialAccounts,

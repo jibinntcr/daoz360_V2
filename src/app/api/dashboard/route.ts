@@ -20,6 +20,7 @@ import {
   syncWorkspaceAnalytics,
 } from '@/lib/services/analytics';
 import { PROVIDER_CATALOG } from '@/lib/providers';
+import { ADMIN_SERVICES_CATALOG, CLIENT_CONNECTABLE_CHANNELS } from '@/lib/services-catalog';
 import { generateRandomState } from '@/lib/security-crypto';
 import { SocialProvider, WorkspaceRole } from '@/lib/types';
 
@@ -161,6 +162,39 @@ export async function GET(req: NextRequest) {
 
   const analytics = await getWorkspaceAnalyticsOverview({ workspaceId });
 
+  const savedServiceConfigs = await db.collection('service_configs').find({}).toArray();
+  const serviceMap = new Map(savedServiceConfigs.map((c) => [c._id, c]));
+
+  const connectableChannels = CLIENT_CONNECTABLE_CHANNELS.map((ch) => {
+    const svc = serviceMap.get(ch.serviceId);
+    const svcDef = ADMIN_SERVICES_CATALOG.find((s) => s.id === ch.serviceId);
+    const hasCreds = Boolean(
+      svcDef?.fields
+        .filter((f) => f.required)
+        .every((f) => Boolean(svc?.credentials?.[f.key]?.trim()))
+    );
+    return {
+      ...ch,
+      serviceActive: Boolean(svc?.active),
+      serviceConfigured: hasCreds,
+    };
+  });
+
+  const thirdPartyServices = ADMIN_SERVICES_CATALOG.filter((s) => s.category !== 'social').map((s) => {
+    const svc = serviceMap.get(s.id);
+    const hasCreds = s.fields
+      .filter((f) => f.required)
+      .every((f) => Boolean(svc?.credentials?.[f.key]?.trim()));
+    return {
+      id: s.id,
+      name: s.name,
+      category: s.category,
+      description: s.description,
+      active: Boolean(svc?.active),
+      configured: hasCreds,
+    };
+  });
+
   return NextResponse.json({
     ok: true,
     user: {
@@ -180,6 +214,8 @@ export async function GET(req: NextRequest) {
       role: w.role,
     })),
     providerCatalog: PROVIDER_CATALOG,
+    connectableChannels,
+    thirdPartyServices,
     accounts: sanitizedAccounts,
     accountGroups,
     drafts,

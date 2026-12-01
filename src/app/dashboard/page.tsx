@@ -58,7 +58,7 @@ function parseNaturalLanguageSchedule(input: string): { valid: boolean; date: Da
 
 export default function CustomerDashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [activeTab, setActiveTab] = useState<DashboardTab>('connections');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -96,6 +96,8 @@ export default function CustomerDashboardPage() {
   const [newApiKeyName, setNewApiKeyName] = useState<string>('');
   const [createdPlaintextKey, setCreatedPlaintextKey] = useState<string>('');
   const [mastodonInstance, setMastodonInstance] = useState<string>('https://mastodon.social');
+  const [blueskyHandle, setBlueskyHandle] = useState<string>('');
+  const [telegramChatId, setTelegramChatId] = useState<string>('');
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -186,7 +188,7 @@ export default function CustomerDashboardPage() {
     }
   }
 
-  async function handleConnectProvider(provider: string) {
+  async function handleConnectProvider(provider: string, customHandle?: string) {
     try {
       const res = await fetch(`/api/integrations/${provider}/start`, {
         method: 'POST',
@@ -197,6 +199,7 @@ export default function CustomerDashboardPage() {
         body: JSON.stringify({
           intendedAction: 'connect',
           instanceUrl: provider === 'mastodon' ? mastodonInstance : undefined,
+          customHandle: customHandle || undefined,
         }),
       });
       const json = await res.json();
@@ -527,52 +530,112 @@ export default function CustomerDashboardPage() {
         {/* 2. CONNECTIONS TAB */}
         {activeTab === 'connections' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <div>
-              <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>
-                Connected Social Accounts & Brand Groups
-              </h1>
-              <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
-                Connect Facebook Pages, Instagram Business/Creator, LinkedIn Member &amp; Organization, X v2 (PKCE), Threads, Bluesky, Mastodon, and Substack Notes.
-              </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h1 style={{ fontSize: '23px', fontWeight: 800, margin: '0 0 4px', fontFamily: 'Manrope, Inter, sans-serif' }}>
+                  Workspace &rarr; Accounts &rarr; Add Account
+                </h1>
+                <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
+                  Connect Facebook Pages, Instagram, Threads, Bluesky, YouTube, Google Business Profile, Pinterest, LinkedIn Profile &amp; Company Pages, TikTok, X (Twitter), and Telegram.
+                </p>
+              </div>
+              <Link href="/admin" className="btn-secondary" style={{ textDecoration: 'none', padding: '9px 14px', fontSize: '12px' }}>
+                <span>Configure Service Keys in Admin &rarr;</span>
+              </Link>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-              {Object.values(data.providerCatalog || {}).map((prov: any) => (
-                <div key={prov.provider} style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(285px, 1fr))', gap: '14px' }}>
+              {(data.connectableChannels || []).map((ch: any) => (
+                <div key={ch.providerKey} className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>{prov.displayName}</h3>
-                      <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', background: bgMain, color: textMuted }}>
-                        {prov.apiVersion}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>{ch.name}</h3>
+                      <span
+                        style={{
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          padding: '3px 8px',
+                          borderRadius: '999px',
+                          background: ch.serviceActive && ch.serviceConfigured ? '#DCFCE7' : '#FFF4EC',
+                          color: ch.serviceActive && ch.serviceConfigured ? '#166534' : '#B93D00',
+                        }}
+                      >
+                        {ch.serviceActive && ch.serviceConfigured ? '● Live OAuth' : 'Sandbox Ready'}
                       </span>
                     </div>
                     <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 12px', lineHeight: 1.5 }}>
-                      Scopes: {prov.defaultScopes.slice(0, 3).join(', ')}
+                      {ch.description}
                     </p>
-                    {prov.provider === 'mastodon' && (
+                    {ch.providerKey === 'bluesky' && (
                       <input
-                        type="url"
-                        value={mastodonInstance}
-                        onChange={(e) => setMastodonInstance(e.target.value)}
-                        placeholder="https://mastodon.social"
-                        style={{ width: '100%', padding: '6px 8px', fontSize: '12px', borderRadius: '6px', border: `1px solid ${borderCol}`, marginBottom: '10px' }}
+                        type="text"
+                        value={blueskyHandle}
+                        onChange={(e) => setBlueskyHandle(e.target.value)}
+                        placeholder="Handle (e.g. yourname.bsky.social)"
+                        className="form-input"
+                        style={{ width: '100%', padding: '7px 10px', fontSize: '12px', marginBottom: '10px' }}
+                      />
+                    )}
+                    {ch.providerKey === 'telegram' && (
+                      <input
+                        type="text"
+                        value={telegramChatId}
+                        onChange={(e) => setTelegramChatId(e.target.value)}
+                        placeholder="Channel @username or Chat ID (-100...)"
+                        className="form-input"
+                        style={{ width: '100%', padding: '7px 10px', fontSize: '12px', marginBottom: '10px' }}
                       />
                     )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleConnectProvider(prov.provider)}
+                    onClick={() =>
+                      handleConnectProvider(
+                        ch.providerKey,
+                        ch.providerKey === 'bluesky'
+                          ? blueskyHandle
+                          : ch.providerKey === 'telegram'
+                          ? telegramChatId
+                          : undefined
+                      )
+                    }
                     className="btn-primary"
                     style={{ width: '100%', justifyContent: 'center', padding: '9px 14px', fontSize: '13px' }}
                   >
-                    <span>
-                      {prov.provider === 'substack'
-                        ? 'Enable Assisted Notes Export'
-                        : `Connect ${prov.displayName}`}
-                    </span>
+                    <span>+ Connect {ch.name}</span>
                   </button>
                 </div>
               ))}
+            </div>
+
+            {/* Connected Third-Party Workspace Services (Media, AI, URL Shorteners) */}
+            <div className="card-base" style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '16px', padding: '20px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 6px' }}>
+                Third-Party Workspace Services (Media, AI Assist &amp; URL Shorteners)
+              </h2>
+              <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 14px' }}>
+                Managed centrally from Admin Console &rarr; Configuration &rarr; Services.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                {(data.thirdPartyServices || []).map((svc: any) => (
+                  <div key={svc.id} style={{ padding: '12px', background: bgMain, borderRadius: '12px', border: `1px solid ${borderCol}` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <strong style={{ fontSize: '13px' }}>{svc.name}</strong>
+                      <span style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        padding: '2px 7px',
+                        borderRadius: '999px',
+                        background: svc.active ? '#DCFCE7' : '#F4F4F5',
+                        color: svc.active ? '#166534' : textMuted,
+                      }}>
+                        {svc.active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '11px', color: textMuted }}>{svc.description}</div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div style={{ background: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px' }}>

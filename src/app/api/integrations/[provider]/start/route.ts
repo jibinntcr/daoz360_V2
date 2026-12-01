@@ -44,6 +44,7 @@ export async function POST(
     provider: socialProvider,
     intendedAction: body.intendedAction || 'connect',
     instanceUrl: body.instanceUrl,
+    customHandle: body.customHandle,
     baseUrl,
   });
 
