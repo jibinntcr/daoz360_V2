@@ -11,6 +11,7 @@ export function PublicSiteShell({
 }) {
   const isLegalPage = currentPage !== 'home';
   const currentYear = new Date().getFullYear();
+  const omnipostUrl = process.env.NEXT_PUBLIC_OMNIPOST_URL || '/omnipost';
 
   return (
     <>
@@ -40,6 +41,16 @@ export function PublicSiteShell({
                   </li>
                 )}
                 <li><Link href="/#product" className="nav-link">Product</Link></li>
+                <li>
+                  <a
+                    href={omnipostUrl}
+                    className="nav-link nav-link-omnipost"
+                    aria-label="Open OmniPost App"
+                  >
+                    <span>OmniPost</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                  </a>
+                </li>
                 <li><Link href="/#how-it-works" className="nav-link">How It Works</Link></li>
                 <li><Link href="/#solutions" className="nav-link">Solutions</Link></li>
                 <li>
@@ -106,6 +117,17 @@ export function PublicSiteShell({
                   <Link href="/" className={`mobile-nav-link ${!isLegalPage ? 'is-active' : ''}`}>Home</Link>
                 </li>
                 <li><Link href="/#product" className="mobile-nav-link">Product</Link></li>
+                <li>
+                  <a
+                    href={omnipostUrl}
+                    className="mobile-nav-link"
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#0284C7' }}
+                    aria-label="Open OmniPost App"
+                  >
+                    <span>OmniPost</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                  </a>
+                </li>
                 <li><Link href="/#how-it-works" className="mobile-nav-link">How It Works</Link></li>
                 <li><Link href="/#solutions" className="mobile-nav-link">Solutions</Link></li>
                 <li>
@@ -189,6 +211,7 @@ export function PublicSiteShell({
                 <ul className="footer-links-list">
                   <li><Link href="/" className="footer-link">Home</Link></li>
                   <li><Link href="/#product" className="footer-link">Product</Link></li>
+                  <li><a href={omnipostUrl} className="footer-link">OmniPost</a></li>
                   <li><Link href="/#how-it-works" className="footer-link">How It Works</Link></li>
                   <li><Link href="/#solutions" className="footer-link">Solutions</Link></li>
                   <li><Link href="/pricing" className="footer-link">Pricing</Link></li>

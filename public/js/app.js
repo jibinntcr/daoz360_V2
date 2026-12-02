@@ -2251,7 +2251,9 @@
      10. INITIALIZE ALL MODULES ON DOM READY
      ========================================================================== */
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function bootDaozApp() {
+    if (window.__daozBooted) return;
+    window.__daozBooted = true;
     initFeatureVisibility();
     initHeaderAndNavigation();
     initWorkflowTabs();
@@ -2261,5 +2263,11 @@
     initContactPageComposer();
     initChatWidget();
     initInteractiveParticles();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootDaozApp);
+  } else {
+    bootDaozApp();
+  }
 })();

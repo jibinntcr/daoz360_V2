@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 
+const omnipostOrigin = process.env.OMNIPOST_FRONTEND_ORIGIN || 'http://127.0.0.1:5173';
+const omnipostApiOrigin = process.env.OMNIPOST_API_ORIGIN || 'http://127.0.0.1:8000';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -22,6 +25,30 @@ const nextConfig: NextConfig = {
       { source: '/contact/index.html', destination: '/contact', permanent: true },
       { source: '/social/login', destination: '/login', permanent: false },
       { source: '/social/register', destination: '/register', permanent: false },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/omnipost',
+        destination: `${omnipostOrigin}/omnipost/index.html`,
+      },
+      {
+        source: '/omnipost/:path*',
+        destination: `${omnipostOrigin}/omnipost/:path*`,
+      },
+      {
+        source: '/omnipost-api/:path*',
+        destination: `${omnipostApiOrigin}/api/:path*`,
+      },
+      {
+        source: '/auth/:path*',
+        destination: `${omnipostApiOrigin}/auth/:path*`,
+      },
+      {
+        source: '/uploads/:path*',
+        destination: `${omnipostApiOrigin}/uploads/:path*`,
+      },
     ];
   },
 };
