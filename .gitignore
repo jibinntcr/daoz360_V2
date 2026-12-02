@@ -4,3 +4,5 @@ node_modules/
 .env.local
 AGENTS.md
 .DS_Store
+deployementtovps.py
+
