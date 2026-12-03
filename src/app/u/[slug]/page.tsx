@@ -46,7 +46,7 @@ export default async function PublicSocialPage({
               {workspace.publicSocialPage.bio || `Curated social threads and published updates from ${workspace.name}.`}
             </p>
           </div>
-          <Link href="/" style={{ fontSize: '13px', fontWeight: 600, color: '#FF5A00', textDecoration: 'none' }}>
+          <Link href="/" style={{ fontSize: '13px', fontWeight: 600, color: '#0284C7', textDecoration: 'none' }}>
             Powered by DAOZ360 &rarr;
           </Link>
         </header>

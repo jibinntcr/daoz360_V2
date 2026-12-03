@@ -79,8 +79,8 @@ export default function PlatformAdminConsole() {
   const textMain = '#18181B';
   const textSub = '#52525B';
   const textMuted = '#71717A';
-  const brandOrange = '#FF5A00';
-  const brandDeep = '#B93D00';
+  const brandOrange = '#0284C7';
+  const brandDeep = '#0369A1';
 
   const fetchAdminData = useCallback(async () => {
     setLoading(true);

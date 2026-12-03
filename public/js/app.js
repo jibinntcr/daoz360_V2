@@ -2048,10 +2048,10 @@
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const palette = [
-      { r: 255, g: 90, b: 0 },   // DAOZ360 Brand Orange (#FF5A00)
-      { r: 255, g: 140, b: 0 },  // Warm Amber
-      { r: 255, g: 176, b: 0 },  // Gold Orange (#FFB000)
-      { r: 185, g: 61, b: 0 }    // Deep Orange (#B93D00)
+      { r: 2, g: 132, b: 199 },  // DAOZ360 Primary Sky Blue (#0284C7)
+      { r: 14, g: 165, b: 233 }, // Soft Sky Blue (#0EA5E9)
+      { r: 56, g: 189, b: 248 }, // Light Sky Blue (#38BDF8)
+      { r: 3, g: 105, b: 161 }   // Deep Sky Blue (#0369A1)
     ];
 
     const mouse = {
@@ -2188,7 +2188,7 @@
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(255, 90, 0, ${lineAlpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(2, 132, 199, ${lineAlpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -2214,7 +2214,7 @@
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(255, 110, 20, ${linkAlpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(14, 165, 233, ${linkAlpha.toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.stroke();
           }

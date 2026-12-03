@@ -98,7 +98,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => instantSignInAs('super_admin')}
-                style={{ fontSize: '13px', padding: '10px 12px', borderRadius: '10px', border: '1px solid #FF5A00', background: '#FF5A00', color: '#FFFFFF', cursor: 'pointer', fontWeight: 700 }}
+                style={{ fontSize: '13px', padding: '10px 12px', borderRadius: '10px', border: '1px solid #0284C7', background: '#0284C7', color: '#FFFFFF', cursor: 'pointer', fontWeight: 700 }}
               >
                 🚀 Super Admin (/admin)
               </button>
@@ -189,7 +189,7 @@ export default function LoginPage() {
 
         <p style={{ textAlign: 'center', fontSize: '14px', color: '#52525B', marginTop: '20px' }}>
           New to DAOZ360?{' '}
-          <Link href="/register" style={{ color: '#FF5A00', fontWeight: 700, textDecoration: 'none' }}>
+          <Link href="/register" style={{ color: '#0284C7', fontWeight: 700, textDecoration: 'none' }}>
             Create a workspace
           </Link>{' '}
           &bull;{' '}

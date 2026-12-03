@@ -60,7 +60,7 @@ export default function ScopedClientReviewPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA', padding: '48px 16px', fontFamily: 'Inter, sans-serif' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', background: '#FFFFFF', padding: 28, borderRadius: 16, border: '1px solid #E4E4E7' }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#FF5A00', textTransform: 'uppercase' }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: '#0284C7', textTransform: 'uppercase' }}>
           DAOZ360 Scoped Client Review (Revision #{data.draft.currentRevisionNumber})
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: '6px 0 16px' }}>{data.draft.title}</h1>

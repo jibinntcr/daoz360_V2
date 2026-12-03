@@ -54,7 +54,7 @@ export default function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/assets/hero-3d.jpg"
-                  alt="DAOZ360 Workspace Visual — Central sculptural orange chat form with white ceramic calendar and content tiles"
+                  alt="DAOZ360 Workspace Visual — Central sculptural sky-blue chat form with white ceramic calendar and content tiles"
                   className="hero-3d-render"
                   width={720}
                   height={540}

@@ -163,7 +163,7 @@ export default function RegisterPage() {
 
         <p style={{ textAlign: 'center', fontSize: '14px', color: '#52525B', marginTop: '20px' }}>
           Already have an account?{' '}
-          <Link href="/login" style={{ color: '#FF5A00', fontWeight: 700, textDecoration: 'none' }}>
+          <Link href="/login" style={{ color: '#0284C7', fontWeight: 700, textDecoration: 'none' }}>
             Sign In
           </Link>
         </p>

@@ -135,7 +135,7 @@ export default function SocialAnalyticsView({
                   padding: '6px 11px',
                   borderRadius: '7px',
                   border: 'none',
-                  background: rangeDays === days ? '#FF5A00' : 'transparent',
+                  background: rangeDays === days ? '#0284C7' : 'transparent',
                   color: rangeDays === days ? '#FFFFFF' : textMuted,
                   fontSize: '12px',
                   fontWeight: 700,
@@ -187,9 +187,9 @@ export default function SocialAnalyticsView({
           style={{
             padding: '7px 14px',
             borderRadius: '999px',
-            border: `1px solid ${selectedProvider === 'all' ? '#FF5A00' : borderCol}`,
+            border: `1px solid ${selectedProvider === 'all' ? '#0284C7' : borderCol}`,
             background: selectedProvider === 'all' ? '#FFF4EC' : bgCard,
-            color: selectedProvider === 'all' ? '#B93D00' : textMuted,
+            color: selectedProvider === 'all' ? '#0369A1' : textMuted,
             fontSize: '12.5px',
             fontWeight: 700,
             cursor: 'pointer',
@@ -202,7 +202,7 @@ export default function SocialAnalyticsView({
             label: prov.provider,
             badge: prov.provider.slice(0, 2).toUpperCase(),
             bg: '#FFF4EC',
-            fg: '#B93D00',
+            fg: '#0369A1',
           };
           const active = selectedProvider === prov.provider;
           return (
@@ -213,9 +213,9 @@ export default function SocialAnalyticsView({
               style={{
                 padding: '7px 13px',
                 borderRadius: '999px',
-                border: `1px solid ${active ? '#FF5A00' : borderCol}`,
+                border: `1px solid ${active ? '#0284C7' : borderCol}`,
                 background: active ? '#FFF4EC' : bgCard,
-                color: active ? '#B93D00' : textMain,
+                color: active ? '#0369A1' : textMain,
                 fontSize: '12.5px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -264,7 +264,7 @@ export default function SocialAnalyticsView({
             <div style={{ fontSize: '12px', fontWeight: 600, color: textMuted, marginBottom: '8px' }}>
               {card.label}
             </div>
-            <div style={{ fontSize: '25px', fontWeight: 800, color: card.accent ? '#FF5A00' : textMain, marginBottom: '4px' }}>
+            <div style={{ fontSize: '25px', fontWeight: 800, color: card.accent ? '#0284C7' : textMain, marginBottom: '4px' }}>
               {card.value}
             </div>
             <div style={{ fontSize: '11px', color: '#71717A' }}>{card.sub}</div>
@@ -297,7 +297,7 @@ export default function SocialAnalyticsView({
                   padding: '6px 12px',
                   borderRadius: '7px',
                   border: 'none',
-                  background: chartMetric === m.id ? '#FF5A00' : 'transparent',
+                  background: chartMetric === m.id ? '#0284C7' : 'transparent',
                   color: chartMetric === m.id ? '#FFFFFF' : textMuted,
                   fontSize: '12px',
                   fontWeight: 700,
@@ -336,7 +336,7 @@ export default function SocialAnalyticsView({
                     maxWidth: '38px',
                     height: `${pct}%`,
                     borderRadius: '8px 8px 4px 4px',
-                    background: idx === trendPoints.length - 1 ? '#FF5A00' : '#FDBA74',
+                    background: idx === trendPoints.length - 1 ? '#0284C7' : '#FDBA74',
                     transition: 'height 0.2s ease',
                   }}
                 />
@@ -370,7 +370,7 @@ export default function SocialAnalyticsView({
                   padding: '5px 12px',
                   borderRadius: '7px',
                   border: 'none',
-                  background: matrixView === v ? '#FF5A00' : 'transparent',
+                  background: matrixView === v ? '#0284C7' : 'transparent',
                   color: matrixView === v ? '#FFFFFF' : textMuted,
                   fontSize: '12px',
                   fontWeight: 700,
@@ -407,7 +407,7 @@ export default function SocialAnalyticsView({
                     label: prov.provider,
                     badge: prov.provider.slice(0, 2).toUpperCase(),
                     bg: '#FFF4EC',
-                    fg: '#B93D00',
+                    fg: '#0369A1',
                   };
                   return (
                     <tr key={prov.provider} style={{ borderBottom: `1px solid ${borderCol}` }}>
@@ -432,7 +432,7 @@ export default function SocialAnalyticsView({
                         +{Math.round(prov.followerChange * rangeScale).toLocaleString()}
                       </td>
                       <td style={{ padding: '12px 8px' }}>
-                        <span style={{ padding: '3px 9px', borderRadius: '999px', background: '#FFF4EC', color: '#B93D00', fontWeight: 800, fontSize: '12px' }}>
+                        <span style={{ padding: '3px 9px', borderRadius: '999px', background: '#FFF4EC', color: '#0369A1', fontWeight: 800, fontSize: '12px' }}>
                           {prov.averageEngagementRatePercent !== null ? `${prov.averageEngagementRatePercent}%` : 'N/A'}
                         </span>
                       </td>
@@ -449,7 +449,7 @@ export default function SocialAnalyticsView({
                 label: prov.provider,
                 badge: prov.provider.slice(0, 2).toUpperCase(),
                 bg: '#FFF4EC',
-                fg: '#B93D00',
+                fg: '#0369A1',
               };
               return (
                 <div key={prov.provider} style={{ background: bgMain, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '16px' }}>
@@ -460,7 +460,7 @@ export default function SocialAnalyticsView({
                       </span>
                       <strong style={{ fontSize: '15px' }}>{meta.label}</strong>
                     </div>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#FF5A00' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#0284C7' }}>
                       {prov.averageEngagementRatePercent !== null ? `${prov.averageEngagementRatePercent}% ER` : 'N/A'}
                     </span>
                   </div>
@@ -502,8 +502,8 @@ export default function SocialAnalyticsView({
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {[
-              { label: 'Likes & Reactions', value: kpis.reactions, color: '#FF5A00' },
-              { label: 'Link Clicks', value: kpis.clicks, color: '#EA580C' },
+              { label: 'Likes & Reactions', value: kpis.reactions, color: '#0284C7' },
+              { label: 'Link Clicks', value: kpis.clicks, color: '#0369A1' },
               { label: 'Saves & Bookmarks', value: kpis.saves, color: '#F59E0B' },
               { label: 'Comments & Replies', value: kpis.comments, color: '#FB923C' },
               { label: 'Reposts & Shares', value: kpis.reposts, color: '#FDBA74' },
@@ -542,7 +542,7 @@ export default function SocialAnalyticsView({
                   label: post.provider,
                   badge: post.provider.slice(0, 2).toUpperCase(),
                   bg: '#FFF4EC',
-                  fg: '#B93D00',
+                  fg: '#0369A1',
                 };
                 return (
                   <div

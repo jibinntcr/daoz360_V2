@@ -456,7 +456,7 @@ export default function CustomerDashboardPage() {
                   </option>
                 ))}
               </select>
-              <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: '#FFF4EC', color: '#B93D00' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: '#FFF4EC', color: '#0369A1' }}>
                 {connectedCount}/{data.workspace.limits.accounts} accounts
               </span>
             </div>
@@ -484,7 +484,7 @@ export default function CustomerDashboardPage() {
                   borderRadius: '10px',
                   border: `1px solid ${borderCol}`,
                   background: '#FFF4EC',
-                  color: '#B93D00',
+                  color: '#0369A1',
                   textDecoration: 'none',
                   fontSize: '13px',
                   fontWeight: 700,
@@ -536,8 +536,8 @@ export default function CustomerDashboardPage() {
               style={{
                 padding: '8px 15px',
                 borderRadius: '999px',
-                border: tab.active ? '1px solid #FF5A00' : '1px solid transparent',
-                background: tab.active ? '#FF5A00' : 'transparent',
+                border: tab.active ? '1px solid #0284C7' : '1px solid transparent',
+                background: tab.active ? '#0284C7' : 'transparent',
                 color: tab.active ? '#FFFFFF' : textMuted,
                 fontWeight: tab.active ? 700 : 600,
                 fontSize: '13px',
@@ -557,7 +557,7 @@ export default function CustomerDashboardPage() {
                     padding: '1px 7px',
                     borderRadius: '999px',
                     background: tab.active ? 'rgba(255,255,255,0.25)' : '#FFF4EC',
-                    color: tab.active ? '#FFFFFF' : '#B93D00',
+                    color: tab.active ? '#FFFFFF' : '#0369A1',
                   }}
                 >
                   {tab.badge}
@@ -576,7 +576,7 @@ export default function CustomerDashboardPage() {
             style={{
               padding: '12px 16px',
               background: '#FFF4EC',
-              border: '1px solid #FF5A00',
+              border: '1px solid #0284C7',
               borderRadius: '12px',
               color: '#9A3412',
               fontSize: '13px',
@@ -612,9 +612,9 @@ export default function CustomerDashboardPage() {
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  border: `1px solid ${activeTab === sub.id ? '#FF5A00' : borderCol}`,
+                  border: `1px solid ${activeTab === sub.id ? '#0284C7' : borderCol}`,
                   background: activeTab === sub.id ? '#FFF4EC' : bgCard,
-                  color: activeTab === sub.id ? '#B93D00' : textMuted,
+                  color: activeTab === sub.id ? '#0369A1' : textMuted,
                   fontSize: '13px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -641,9 +641,9 @@ export default function CustomerDashboardPage() {
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  border: `1px solid ${activeTab === sub.id ? '#FF5A00' : borderCol}`,
+                  border: `1px solid ${activeTab === sub.id ? '#0284C7' : borderCol}`,
                   background: activeTab === sub.id ? '#FFF4EC' : bgCard,
-                  color: activeTab === sub.id ? '#B93D00' : textMuted,
+                  color: activeTab === sub.id ? '#0369A1' : textMuted,
                   fontSize: '13px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -810,7 +810,7 @@ export default function CustomerDashboardPage() {
                     const ui = CHANNEL_UI_META[acc.provider] || {
                       badge: (acc.provider || 'SO').slice(0, 2).toUpperCase(),
                       bg: '#FFF4EC',
-                      fg: '#B93D00',
+                      fg: '#0369A1',
                     };
                     const isHealthy = acc.healthState === 'connected';
                     return (
@@ -944,9 +944,9 @@ export default function CustomerDashboardPage() {
                       style={{
                         padding: '6px 12px',
                         borderRadius: '999px',
-                        border: `1px solid ${channelCategory === cat.id ? '#FF5A00' : borderCol}`,
+                        border: `1px solid ${channelCategory === cat.id ? '#0284C7' : borderCol}`,
                         background: channelCategory === cat.id ? '#FFF4EC' : bgCard,
-                        color: channelCategory === cat.id ? '#B93D00' : textMuted,
+                        color: channelCategory === cat.id ? '#0369A1' : textMuted,
                         fontSize: '12px',
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -963,7 +963,7 @@ export default function CustomerDashboardPage() {
                   const ui = CHANNEL_UI_META[ch.providerKey] || {
                     badge: ch.name.slice(0, 2).toUpperCase(),
                     bg: '#FFF4EC',
-                    fg: '#B93D00',
+                    fg: '#0369A1',
                     simpleDesc: ch.description,
                   };
                   const isLive = ch.serviceActive && ch.serviceConfigured;
@@ -975,7 +975,7 @@ export default function CustomerDashboardPage() {
                       key={ch.providerKey}
                       style={{
                         background: bgMain,
-                        border: `1px solid ${isPromptOpen ? '#FF5A00' : borderCol}`,
+                        border: `1px solid ${isPromptOpen ? '#0284C7' : borderCol}`,
                         borderRadius: '14px',
                         padding: '16px',
                         display: 'flex',
@@ -1119,7 +1119,7 @@ export default function CustomerDashboardPage() {
                   </p>
                 </div>
                 {isAdminUser && (
-                  <Link href="/admin" style={{ fontSize: '12px', fontWeight: 700, color: '#B93D00', textDecoration: 'none' }}>
+                  <Link href="/admin" style={{ fontSize: '12px', fontWeight: 700, color: '#0369A1', textDecoration: 'none' }}>
                     Manage in Admin &rarr;
                   </Link>
                 )}
@@ -1229,7 +1229,7 @@ export default function CustomerDashboardPage() {
                           style={{
                             padding: '6px 12px',
                             borderRadius: '999px',
-                            border: isSelected ? '2px solid #FF5A00' : `1px solid ${borderCol}`,
+                            border: isSelected ? '2px solid #0284C7' : `1px solid ${borderCol}`,
                             background: isSelected ? '#FFF7ED' : bgMain,
                             color: isSelected ? '#C2410C' : textMain,
                             fontSize: '12px',
@@ -1482,7 +1482,7 @@ export default function CustomerDashboardPage() {
                     href="https://substack.com/notes"
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ padding: '6px 12px', borderRadius: '8px', background: '#FF5A00', color: '#FFFFFF', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}
+                    style={{ padding: '6px 12px', borderRadius: '8px', background: '#0284C7', color: '#FFFFFF', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}
                   >
                     Open Substack Notes &rarr;
                   </a>
@@ -1778,7 +1778,7 @@ export default function CustomerDashboardPage() {
                           Segment #{seg.segmentIndex + 1} (<code>{seg.status}</code>)
                         </span>
                         {seg.remoteUrl ? (
-                          <a href={seg.remoteUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#FF5A00', fontWeight: 600 }}>
+                          <a href={seg.remoteUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0284C7', fontWeight: 600 }}>
                             {seg.remotePostId} &nearr;
                           </a>
                         ) : (

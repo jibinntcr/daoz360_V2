@@ -18,7 +18,7 @@ const MONTH_NAMES = [
 ];
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string; dot: string; label: string }> = {
-  scheduled: { bg: '#FFF4EC', fg: '#B93D00', dot: '#FF5A00', label: 'Scheduled' },
+  scheduled: { bg: '#FFF4EC', fg: '#0369A1', dot: '#0284C7', label: 'Scheduled' },
   published: { bg: '#DCFCE7', fg: '#166534', dot: '#16A34A', label: 'Published' },
   in_review: { bg: '#FEF3C7', fg: '#92400E', dot: '#D97706', label: 'In Review' },
   draft: { bg: '#F4F4F5', fg: '#52525B', dot: '#71717A', label: 'Draft' },
@@ -231,7 +231,7 @@ export default function ContentCalendarView({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', gap: '6px', fontSize: '12px', fontWeight: 700 }}>
-            <span style={{ padding: '6px 10px', borderRadius: '999px', background: '#FFF4EC', color: '#B93D00' }}>
+            <span style={{ padding: '6px 10px', borderRadius: '999px', background: '#FFF4EC', color: '#0369A1' }}>
               {scheduledCount} Scheduled
             </span>
             <span style={{ padding: '6px 10px', borderRadius: '999px', background: '#DCFCE7', color: '#166534' }}>
@@ -317,9 +317,9 @@ export default function ContentCalendarView({
                 style={{
                   padding: '5px 11px',
                   borderRadius: '999px',
-                  border: `1px solid ${statusFilter === f.id ? '#FF5A00' : borderCol}`,
+                  border: `1px solid ${statusFilter === f.id ? '#0284C7' : borderCol}`,
                   background: statusFilter === f.id ? '#FFF4EC' : bgCard,
-                  color: statusFilter === f.id ? '#B93D00' : textMuted,
+                  color: statusFilter === f.id ? '#0369A1' : textMuted,
                   fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -340,7 +340,7 @@ export default function ContentCalendarView({
                   padding: '5px 12px',
                   borderRadius: '7px',
                   border: 'none',
-                  background: viewMode === m ? '#FF5A00' : 'transparent',
+                  background: viewMode === m ? '#0284C7' : 'transparent',
                   color: viewMode === m ? '#FFFFFF' : textMuted,
                   fontSize: '12px',
                   fontWeight: 700,
@@ -366,7 +366,7 @@ export default function ContentCalendarView({
                   padding: '10px 12px',
                   fontSize: '12px',
                   fontWeight: 800,
-                  color: '#B93D00',
+                  color: '#0369A1',
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
                 }}
@@ -405,7 +405,7 @@ export default function ContentCalendarView({
                         justifyContent: 'center',
                         fontSize: '12px',
                         fontWeight: isToday ? 800 : 600,
-                        background: isToday ? '#FF5A00' : 'transparent',
+                        background: isToday ? '#0284C7' : 'transparent',
                         color: isToday ? '#FFFFFF' : cell.inMonth ? textMain : '#A1A1AA',
                       }}
                     >
@@ -421,7 +421,7 @@ export default function ContentCalendarView({
                         borderRadius: '6px',
                         border: `1px solid ${borderCol}`,
                         background: bgMain,
-                        color: '#B93D00',
+                        color: '#0369A1',
                         fontSize: '14px',
                         fontWeight: 700,
                         lineHeight: 1,
@@ -500,7 +500,7 @@ export default function ContentCalendarView({
                 key={cell.key}
                 style={{
                   background: bgCard,
-                  border: `1px solid ${isToday ? '#FF5A00' : borderCol}`,
+                  border: `1px solid ${isToday ? '#0284C7' : borderCol}`,
                   borderRadius: '14px',
                   padding: '12px',
                   minHeight: '260px',
@@ -511,7 +511,7 @@ export default function ContentCalendarView({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px', borderBottom: `1px solid ${borderCol}` }}>
                   <div>
-                    <div style={{ fontSize: '11px', fontWeight: 700, color: isToday ? '#FF5A00' : textMuted }}>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: isToday ? '#0284C7' : textMuted }}>
                       {DAY_NAMES[cell.date.getDay()]}
                     </div>
                     <div style={{ fontSize: '18px', fontWeight: 800 }}>{cell.date.getDate()}</div>
@@ -519,7 +519,7 @@ export default function ContentCalendarView({
                   <button
                     type="button"
                     onClick={() => openScheduleForDate(cell.key)}
-                    style={{ padding: '4px 9px', borderRadius: '8px', border: `1px solid ${borderCol}`, background: bgMain, color: '#B93D00', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ padding: '4px 9px', borderRadius: '8px', border: `1px solid ${borderCol}`, background: bgMain, color: '#0369A1', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                   >
                     + Add
                   </button>
@@ -611,7 +611,7 @@ export default function ContentCalendarView({
                       <button
                         type="button"
                         onClick={() => onOpenInComposer(post)}
-                        style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #FF5A00', background: '#FFF4EC', color: '#B93D00', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                        style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #0284C7', background: '#FFF4EC', color: '#0369A1', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                       >
                         Edit Post
                       </button>
@@ -635,7 +635,7 @@ export default function ContentCalendarView({
             <button
               type="button"
               onClick={() => setAddingSlot((prev) => !prev)}
-              style={{ padding: '6px 11px', borderRadius: '8px', border: `1px solid ${borderCol}`, background: '#FFF4EC', color: '#B93D00', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '6px 11px', borderRadius: '8px', border: `1px solid ${borderCol}`, background: '#FFF4EC', color: '#0369A1', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
             >
               {addingSlot ? 'Close' : '+ Add Slot'}
             </button>
@@ -723,7 +723,7 @@ export default function ContentCalendarView({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '13.5px', marginBottom: '2px' }}>
                     {rec.dayOfWeek} at {rec.time24h}{' '}
-                    <span style={{ color: '#FF5A00', fontSize: '12px' }}>({rec.averageEngagementRate}% ER)</span>
+                    <span style={{ color: '#0284C7', fontSize: '12px' }}>({rec.averageEngagementRate}% ER)</span>
                   </div>
                   <div style={{ fontSize: '12px', color: textMuted }}>{rec.rationale}</div>
                 </div>
@@ -829,9 +829,9 @@ export default function ContentCalendarView({
                       style={{
                         padding: '6px 11px',
                         borderRadius: '999px',
-                        border: `1px solid ${active ? '#FF5A00' : borderCol}`,
+                        border: `1px solid ${active ? '#0284C7' : borderCol}`,
                         background: active ? '#FFF4EC' : bgMain,
-                        color: active ? '#B93D00' : textMuted,
+                        color: active ? '#0369A1' : textMuted,
                         fontSize: '12px',
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -898,7 +898,7 @@ export default function ContentCalendarView({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
               <div>
-                <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: '#FFF4EC', color: '#B93D00' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: '#FFF4EC', color: '#0369A1' }}>
                   {selectedPost.status} &bull; {selectedPost.campaign || 'General'}
                 </span>
                 <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '8px 0 0' }}>{selectedPost.title}</h2>
