@@ -267,7 +267,7 @@ button {
   gap: 8px;
   min-height: 48px;
   background-color: var(--color-brand-orange);
-  color: var(--color-ink);
+  color: #FFFFFF;
   font-family: var(--font-heading);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -2821,9 +2821,9 @@ textarea:focus-visible {
   padding: 10px 18px 10px 12px;
   border-radius: 9999px;
   background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
-  color: #171717;
+  color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35), 0 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.30), 0 2px 6px rgba(15, 23, 42, 0.14);
   cursor: pointer;
   font-family: var(--font-heading, 'Manrope', sans-serif);
   font-size: 0.9rem;
@@ -2862,7 +2862,7 @@ textarea:focus-visible {
 
 .daoz-launcher-text {
   font-weight: 700;
-  color: #171717;
+  color: #FFFFFF;
   white-space: nowrap;
 }
 
@@ -3164,7 +3164,7 @@ textarea:focus-visible {
 
 .daoz-msg-row.is-user .daoz-msg-bubble {
   background: #0284C7;
-  color: #171717;
+  color: #FFFFFF;
   font-weight: 600;
   border-top-right-radius: 4px;
 }
@@ -3176,7 +3176,7 @@ textarea:focus-visible {
 }
 
 .daoz-msg-row.is-user .daoz-msg-text {
-  color: #171717 !important;
+  color: #FFFFFF !important;
   font-weight: 600;
 }
 
@@ -3448,7 +3448,7 @@ textarea:focus-visible {
   height: 40px;
   border-radius: 8px;
   background: var(--color-brand-orange, #0284C7);
-  color: #171717;
+  color: #FFFFFF;
   border: none;
   display: flex;
   align-items: center;
@@ -4523,7 +4523,7 @@ textarea:focus-visible {
 
 .pricing-seg-btn.is-active {
   background-color: var(--color-brand-orange);
-  color: var(--color-ink);
+  color: #FFFFFF;
   box-shadow: var(--shadow-xs);
 }
 
@@ -4570,7 +4570,7 @@ textarea:focus-visible {
   top: -14px;
   left: 28px;
   background-color: var(--color-brand-orange);
-  color: var(--color-ink);
+  color: #FFFFFF;
   font-family: var(--font-heading);
   font-size: 0.75rem;
   font-weight: 800;
@@ -4835,7 +4835,7 @@ textarea:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   background-color: var(--color-brand-orange);
-  color: var(--color-ink);
+  color: #FFFFFF;
   padding: 3px 9px;
   border-radius: var(--radius-full);
   margin-bottom: 6px;
