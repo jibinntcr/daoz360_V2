@@ -113,7 +113,7 @@ export function PublicSiteShell({
                   <a
                     href={omnipostUrl}
                     className="mobile-nav-link"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#0284C7' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#B93D00' }}
                     aria-label="Sign In to Daoz360"
                   >
                     <span>Sign In</span>
@@ -555,7 +555,7 @@ export function PublicSiteShell({
               </div>
 
               <div className="modal-direct-note">
-                Direct email: <a href="mailto:mail@daoz360.ai" style={{ color: '#0369A1', fontWeight: 600 }}>mail@daoz360.ai</a>. No passwords or social login credentials are collected.
+                Direct email: <a href="mailto:mail@daoz360.ai" style={{ color: '#B93D00', fontWeight: 600 }}>mail@daoz360.ai</a>. No passwords or social login credentials are collected.
               </div>
             </form>
           </div>
