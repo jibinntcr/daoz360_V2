@@ -150,16 +150,8 @@
     return PRICE_BOOK.defaultBilling;
   }
 
-  function getPricingChatReply(currency) {
-    const cur = PRICE_BOOK.supportedCurrencies.includes(currency) ? currency : PRICE_BOOK.defaultCurrency;
-    const starterPrice = PRICE_BOOK.plans.starter.prices[cur].monthlyFormatted;
-    const growthPrice = PRICE_BOOK.plans.growth.prices[cur].monthlyFormatted;
-    const agencyPrice = PRICE_BOOK.plans.agency.prices[cur].monthlyFormatted;
-
-    if (PRICE_BOOK.mode === 'ready') {
-      return `Starter is ${starterPrice}/month, Growth is ${growthPrice}/month, and Agency is ${agencyPrice}/month before applicable taxes. Yearly options are available. How many social accounts and people do you need?`;
-    }
-    return `Our proposed packages start at ${starterPrice}/month. Starter includes five accounts and one user; Growth supports small teams, and Agency supports larger account portfolios. Would you like help choosing a package?`;
+  function getPricingChatReply() {
+    return 'Please reach out to our team at mail@daoz360.ai or use the Talk to Us form to discuss your social media workflow and team needs.';
   }
 
   /* Deterministic Tier Evaluator (Section 13H: if either limit exceeds a tier, evaluate the next tier) */
@@ -243,8 +235,7 @@
 
   const CHAT_TOPICS = [
     { id: 'about', label: 'About DAOZ360' },
-    { id: 'getting-started', label: 'Getting Started' },
-    { id: 'pricing', label: 'Pricing & Plans' },
+    { id: 'getting-started', label: 'Sign In & Access' },
     { id: 'demo', label: 'Request a Demo' },
     { id: 'support', label: 'Technical Support' }
   ];
@@ -281,13 +272,12 @@
         'The website names Facebook, Instagram, LinkedIn and X/Twitter. Support can vary by account type and content format. Which platform and format do you need?'
     },
     pricing: {
-      title: 'Pricing & Plans',
+      title: 'Enquiries',
       get reply() {
-        return getPricingChatReply(getSelectedCurrency());
+        return getPricingChatReply();
       },
       actions: [
-        { id: 'action-view-pricing', label: 'View Pricing', href: '/pricing', isExternal: false },
-        { id: 'action-help-choose', label: 'Help Me Choose', routeTo: 'pricing-wizard' }
+        { id: 'action-contact-team', label: 'Talk to Us', routeTo: 'demo' }
       ],
       questionAccounts: 'How many social accounts would you like to manage?',
       optionsAccounts: [

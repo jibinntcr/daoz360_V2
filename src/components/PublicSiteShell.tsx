@@ -53,14 +53,6 @@ export function PublicSiteShell({
                 </li>
                 <li><Link href="/#how-it-works" className="nav-link">How It Works</Link></li>
                 <li><Link href="/#solutions" className="nav-link">Solutions</Link></li>
-                <li>
-                  <Link
-                    href="/pricing"
-                    className={`nav-link ${currentPage === 'pricing' ? 'is-active' : ''}`}
-                  >
-                    Pricing
-                  </Link>
-                </li>
                 <li><Link href="/#faqs" className="nav-link">FAQs</Link></li>
                 <li>
                   <Link
@@ -74,15 +66,6 @@ export function PublicSiteShell({
             </nav>
 
             <div className="header-actions">
-              <Link
-                href="/register"
-                className="btn-secondary"
-                style={{ padding: '10px 16px', fontSize: '14px', textDecoration: 'none' }}
-                aria-label="Get Started with DAOZ360"
-              >
-                <span>Get Started</span>
-              </Link>
-
               <button type="button" className="btn-primary header-cta" data-open-contact aria-label="Talk to Us">
                 <span>Talk to Us</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
@@ -122,9 +105,6 @@ export function PublicSiteShell({
                 </li>
                 <li><Link href="/#how-it-works" className="mobile-nav-link">How It Works</Link></li>
                 <li><Link href="/#solutions" className="mobile-nav-link">Solutions</Link></li>
-                <li>
-                  <Link href="/pricing" className={`mobile-nav-link ${currentPage === 'pricing' ? 'is-active' : ''}`}>Pricing</Link>
-                </li>
                 <li><Link href="/#faqs" className="mobile-nav-link">FAQs</Link></li>
                 <li>
                   <Link href="/contact" className={`mobile-nav-link ${currentPage === 'contact' ? 'is-active' : ''}`}>Contact</Link>
@@ -138,16 +118,6 @@ export function PublicSiteShell({
                 </li>
                 <li>
                   <Link href="/terms-conditions" className={`mobile-nav-link ${currentPage === 'terms-conditions' ? 'is-active' : ''}`}>Terms &amp; Conditions</Link>
-                </li>
-                <li>
-                  <Link
-                    href="/register"
-                    className="mobile-nav-link"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
-                  >
-                    <span>Get Started</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.6 }}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                  </Link>
                 </li>
               </ul>
 
@@ -196,7 +166,6 @@ export function PublicSiteShell({
                   <li><a href={omnipostUrl} className="footer-link">Sign In</a></li>
                   <li><Link href="/#how-it-works" className="footer-link">How It Works</Link></li>
                   <li><Link href="/#solutions" className="footer-link">Solutions</Link></li>
-                  <li><Link href="/pricing" className="footer-link">Pricing</Link></li>
                   <li><Link href="/#faqs" className="footer-link">FAQs</Link></li>
                   <li><Link href="/contact" className="footer-link">Contact</Link></li>
                 </ul>
@@ -212,11 +181,6 @@ export function PublicSiteShell({
                     <a href={omnipostUrl} className="footer-link">
                       <span>Sign In</span>
                     </a>
-                  </li>
-                  <li>
-                    <Link href="/register" className="footer-link">
-                      <span>Get Started</span>
-                    </Link>
                   </li>
                   <li>
                     <Link href="/dashboard" className="footer-link">
