@@ -9,6 +9,10 @@ export interface ChristmasUserRecord {
   selectedFriendId: string | null;
   pairedAt: Date | null;
   gameStartedAt: Date | null;
+  giftReceived?: boolean;
+  giftPhotoUrl?: string | null;
+  giftNote?: string | null;
+  giftReceivedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +33,8 @@ export interface ChristmasLogRecord {
     | 'login'
     | 'start_game'
     | 'select_friend'
+    | 'upload_gift_photo'
+    | 'remove_gift_photo'
     | 'admin_start_play'
     | 'admin_pause_play'
     | 'admin_edit_user'

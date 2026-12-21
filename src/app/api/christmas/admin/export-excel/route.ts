@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
   if (auth.errorResponse) return auth.errorResponse;
 
   const scope = req.nextUrl.searchParams.get('scope') || 'all';
+  const giftStatus = req.nextUrl.searchParams.get('giftStatus') || 'all';
 
   const [players, logs] = await Promise.all([
     listAllChristmasPlayers(),
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
   );
   const byId = new Map(sortedPlayers.map((u) => [u._id, u]));
 
-  // All Secret Santa Pairings (Hero -> Christmas Friend, with Mutual indicator)
+  // All Secret Santa Pairings (Hero -> Christmas Friend, with Mutual + Gift status)
   const pairingRows: Array<Array<string | number>> = [];
   let pairNum = 1;
   for (const u of sortedPlayers) {
@@ -43,8 +44,10 @@ export async function GET(req: NextRequest) {
       pairNum++,
       u.name,
       u.phone,
+      u.giftReceived ? 'Yes' : 'No',
       friend.name,
       friend.phone,
+      friend.giftReceived ? 'Yes' : 'No',
       isMutual,
       formatDate(u.pairedAt),
     ]);
@@ -58,8 +61,10 @@ export async function GET(req: NextRequest) {
           '#',
           'Hero Name',
           'Hero Phone',
+          'Hero Got Gift',
           'Christmas Friend Name',
           'Christmas Friend Phone',
+          'Friend Got Gift',
           'Match Type',
           'Paired At (UTC)',
         ],
@@ -85,7 +90,71 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Sheet 1: All Users & Pairings
+  const buildGiftStatusRows = (list: typeof sortedPlayers) =>
+    list.map((u, idx) => {
+      const friend = u.selectedFriendId ? byId.get(u.selectedFriendId) : null;
+      return [
+        idx + 1,
+        u.name,
+        u.phone,
+        isPlayerActive(u) ? 'Active' : 'Deactivated',
+        u.hasPlayed ? 'Yes' : 'No',
+        friend?.name || '',
+        friend?.phone || '',
+        u.giftReceived ? 'Yes' : 'No',
+        formatDate(u.giftReceivedAt),
+        u.giftNote || '',
+      ];
+    });
+
+  // Filtered Gift Report Export (?giftStatus=received or ?giftStatus=not_received)
+  if (giftStatus === 'received' || giftStatus === 'not_received') {
+    const wantReceived = giftStatus === 'received';
+    const filtered = sortedPlayers.filter((u) => Boolean(u.giftReceived) === wantReceived);
+    const sheetName = wantReceived ? 'Gift Received' : 'Gift Not Received';
+    const filename = wantReceived
+      ? 'christmas_gifts_received.xlsx'
+      : 'christmas_gifts_not_received.xlsx';
+
+    const filteredWorkbook = buildXlsxWorkbook([
+      {
+        name: sheetName,
+        headers: [
+          '#',
+          'Name',
+          'Phone',
+          'Participation',
+          'Played',
+          'Christmas Friend',
+          'Friend Phone',
+          'Gift Received',
+          'Gift Uploaded At (UTC)',
+          'Gift Note',
+        ],
+        rows: buildGiftStatusRows(filtered),
+      },
+    ]);
+
+    await logChristmasAction({
+      userId: auth.admin._id,
+      userName: auth.admin.name,
+      action: 'admin_export_excel',
+      details: `Exported ${sheetName} Excel report (${filtered.length} participant(s))`,
+    });
+
+    return new NextResponse(new Uint8Array(filteredWorkbook), {
+      status: 200,
+      headers: {
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  // Full Workbook
+  // Sheet 1: All Users & Gift Status
   const usersRows = sortedPlayers.map((u, idx) => {
     const friend = u.selectedFriendId ? byId.get(u.selectedFriendId) : null;
     return [
@@ -96,12 +165,18 @@ export async function GET(req: NextRequest) {
       u.hasPlayed ? 'Yes' : 'No',
       friend?.name || '',
       friend?.phone || '',
+      u.giftReceived ? 'Yes' : 'No',
+      formatDate(u.giftReceivedAt),
+      u.giftNote || '',
       formatDate(u.pairedAt),
       formatDate(u.createdAt),
     ];
   });
 
-  // Sheet 3: Activity Logs
+  // Sheet 2: Gift Status Report (Summary of who got a present vs who did not)
+  const giftReportRows = buildGiftStatusRows(sortedPlayers);
+
+  // Sheet 4: Activity Logs
   const logRows = logs.map((l) => [
     formatDate(l.timestamp),
     l.action,
@@ -111,7 +186,7 @@ export async function GET(req: NextRequest) {
 
   const xlsxBuffer = buildXlsxWorkbook([
     {
-      name: 'Users & Pairings',
+      name: 'Users & Gift Status',
       headers: [
         '#',
         'Name',
@@ -120,10 +195,29 @@ export async function GET(req: NextRequest) {
         'Played',
         'Christmas Friend',
         'Friend Phone',
+        'Gift Received',
+        'Gift Uploaded At (UTC)',
+        'Gift Note',
         'Paired At (UTC)',
         'Registered At (UTC)',
       ],
       rows: usersRows,
+    },
+    {
+      name: 'Gift Status Report',
+      headers: [
+        '#',
+        'Name',
+        'Phone',
+        'Participation',
+        'Played',
+        'Christmas Friend',
+        'Friend Phone',
+        'Gift Received',
+        'Gift Uploaded At (UTC)',
+        'Gift Note',
+      ],
+      rows: giftReportRows,
     },
     {
       name: 'Pairings Summary',
@@ -131,8 +225,10 @@ export async function GET(req: NextRequest) {
         'Match #',
         'Hero',
         'Hero Phone',
+        'Hero Got Gift',
         'Christmas Friend',
         'Friend Phone',
+        'Friend Got Gift',
         'Match Type',
         'Paired At (UTC)',
       ],
@@ -145,11 +241,12 @@ export async function GET(req: NextRequest) {
     },
   ]);
 
+  const receivedCount = sortedPlayers.filter((u) => Boolean(u.giftReceived)).length;
   await logChristmasAction({
     userId: auth.admin._id,
     userName: auth.admin.name,
     action: 'admin_export_excel',
-    details: `Exported full Excel workbook (${sortedPlayers.length} players, ${pairingRows.length} pairings)`,
+    details: `Exported full Excel workbook (${sortedPlayers.length} players, ${receivedCount} received gift, ${sortedPlayers.length - receivedCount} not received)`,
   });
 
   return new NextResponse(new Uint8Array(xlsxBuffer), {

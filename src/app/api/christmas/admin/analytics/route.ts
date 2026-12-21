@@ -23,6 +23,8 @@ export async function GET(req: NextRequest) {
   const deactivatedCount = totalRegistered - activeCount;
   const played = activePlayers.filter((u) => u.hasPlayed).length;
   const notPlayed = activeCount - played;
+  const giftReceived = players.filter((u) => Boolean(u.giftReceived)).length;
+  const giftNotReceived = totalRegistered - giftReceived;
 
   return NextResponse.json({
     total_registered: totalRegistered,
@@ -32,6 +34,8 @@ export async function GET(req: NextRequest) {
     played,
     not_played: notPlayed,
     pairings_count: played,
+    gift_received: giftReceived,
+    gift_not_received: giftNotReceived,
     game_started: settings.gameStarted,
     started_at: settings.startedAt ? new Date(settings.startedAt).toISOString() : null,
     logs_count: logs.length,

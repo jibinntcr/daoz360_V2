@@ -21,6 +21,10 @@ export async function GET(req: NextRequest) {
       friend_name: friend?.name || null,
       friend_phone: friend?.phone || null,
       paired_at: u.pairedAt ? new Date(u.pairedAt).toISOString() : null,
+      gift_received: Boolean(u.giftReceived),
+      gift_photo_url: u.giftPhotoUrl || null,
+      gift_note: u.giftNote || '',
+      gift_received_at: u.giftReceivedAt ? new Date(u.giftReceivedAt).toISOString() : null,
       created_at: new Date(u.createdAt).toISOString(),
     };
   });

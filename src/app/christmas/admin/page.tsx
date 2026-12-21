@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { SecretSantaGiftLogo } from '@/components/christmas/SecretSantaGiftLogo';
 
 interface AnalyticsData {
   total_registered: number;
@@ -12,6 +12,8 @@ interface AnalyticsData {
   played: number;
   not_played: number;
   pairings_count: number;
+  gift_received: number;
+  gift_not_received: number;
   game_started: boolean;
   started_at: string | null;
   logs_count: number;
@@ -26,6 +28,10 @@ interface AdminUserRow {
   friend_name: string | null;
   friend_phone: string | null;
   paired_at: string | null;
+  gift_received: boolean;
+  gift_photo_url: string | null;
+  gift_note: string;
+  gift_received_at: string | null;
   created_at: string;
 }
 
@@ -47,13 +53,22 @@ interface LogRow {
 }
 
 export default function ChristmasAdminPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [isAuthed, setIsAuthed] = useState(false);
+
+  // Admin Login Form State (right on /christmas/admin)
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  // Console Data State
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [pairings, setPairings] = useState<PairingRow[]>([]);
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [search, setSearch] = useState('');
+  const [giftFilter, setGiftFilter] = useState<'all' | 'received' | 'not_received'>('all');
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [busyAction, setBusyAction] = useState(false);
 
@@ -66,7 +81,18 @@ export default function ChristmasAdminPage() {
   const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
   const [resetPasswordVal, setResetPasswordVal] = useState('123456');
   const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
+  const [photoPreviewUser, setPhotoPreviewUser] = useState<AdminUserRow | null>(null);
   const [showLogs, setShowLogs] = useState(false);
+
+  // Toast
+  const [toastText, setToastText] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const notify = useCallback((msg: string) => {
+    setToastText(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastText(null), 3200);
+  }, []);
 
   const getAuthHeaders = useCallback((): Record<string, string> => {
     const token =
@@ -85,7 +111,8 @@ export default function ChristmasAdminPage() {
       ]);
 
       if (aRes.status === 401 || aRes.status === 403) {
-        router.push('/christmas/login');
+        setIsAuthed(false);
+        setCheckingAuth(false);
         return;
       }
 
@@ -100,16 +127,70 @@ export default function ChristmasAdminPage() {
       setUsers(Array.isArray(uData) ? uData : []);
       setPairings(Array.isArray(pData) ? pData : []);
       setLogs(Array.isArray(lData) ? lData : []);
-      setLoading(false);
+      setIsAuthed(true);
+      setCheckingAuth(false);
     } catch {
       setBanner({ type: 'error', text: 'Failed to load admin dashboard data.' });
-      setLoading(false);
+      setCheckingAuth(false);
     }
-  }, [getAuthHeaders, router]);
+  }, [getAuthHeaders]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setLoginBusy(true);
+    try {
+      const res = await fetch('/api/christmas/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: username.trim(),
+          password,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data.message || 'Invalid admin username or password.');
+        return;
+      }
+      const isAdmin = Boolean(data.user?.isAdmin ?? data.is_admin);
+      if (!isAdmin) {
+        await fetch('/api/christmas/logout', { method: 'POST' });
+        setLoginError('This portal is restricted to Admin accounts only.');
+        return;
+      }
+      if (typeof window !== 'undefined' && data.token) {
+        window.localStorage.setItem('xmas_token', data.token);
+        window.localStorage.setItem('xmas_is_admin', 'true');
+      }
+      setPassword('');
+      setIsAuthed(true);
+      notify('Signed in to Organizer Console.');
+      await loadAll();
+    } catch {
+      setLoginError('Network error. Please try again.');
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    await fetch('/api/christmas/logout', { method: 'POST' });
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('xmas_token');
+      window.localStorage.removeItem('xmas_is_admin');
+    }
+    setIsAuthed(false);
+    setAnalytics(null);
+    setUsers([]);
+    setPairings([]);
+    setLogs([]);
+    notify('Signed out of Organizer Console.');
+  };
 
   const handleTogglePlay = async (nextState: boolean) => {
     setBusyAction(true);
@@ -125,6 +206,7 @@ export default function ChristmasAdminPage() {
         setBanner({ type: 'error', text: data.message || 'Could not update game status.' });
       } else {
         setBanner({ type: 'success', text: data.message });
+        notify(data.message);
         await loadAll();
       }
     } catch {
@@ -148,6 +230,7 @@ export default function ChristmasAdminPage() {
       } else {
         setEditingId(null);
         setBanner({ type: 'success', text: data.message });
+        notify('Player updated.');
         await loadAll();
       }
     } catch {
@@ -170,6 +253,7 @@ export default function ChristmasAdminPage() {
         setBanner({ type: 'error', text: data.message || 'Failed to update player status.' });
       } else {
         setBanner({ type: 'success', text: data.message });
+        notify(data.message);
         await loadAll();
       }
     } catch {
@@ -192,6 +276,7 @@ export default function ChristmasAdminPage() {
         setBanner({ type: 'error', text: data.message || 'Failed to delete user.' });
       } else {
         setBanner({ type: 'success', text: data.message });
+        notify('Player deleted.');
         setDeleteTarget(null);
         await loadAll();
       }
@@ -217,6 +302,7 @@ export default function ChristmasAdminPage() {
         setBanner({ type: 'error', text: data.message || 'Failed to reset password.' });
       } else {
         setBanner({ type: 'success', text: data.message });
+        notify('Password reset complete.');
         setResetTarget(null);
         setResetPasswordVal('123456');
         await loadAll();
@@ -227,20 +313,26 @@ export default function ChristmasAdminPage() {
     setBusyAction(false);
   };
 
-  const handleExportExcel = async (scope: 'all' | 'paired' = 'all') => {
+  const handleExportExcel = async (
+    mode: 'all' | 'paired' | 'gift_received' | 'gift_not_received' = 'all'
+  ) => {
     setBusyAction(true);
     setBanner(null);
     try {
-      const urlPath =
-        scope === 'paired'
-          ? '/api/christmas/admin/export-excel?scope=paired'
-          : '/api/christmas/admin/export-excel';
-      const filename =
-        scope === 'paired' ? 'christmas_paired_candidates.xlsx' : 'christmas_friends.xlsx';
+      let urlPath = '/api/christmas/admin/export-excel';
+      let filename = 'christmas_friends.xlsx';
+      if (mode === 'paired') {
+        urlPath = '/api/christmas/admin/export-excel?scope=paired';
+        filename = 'christmas_paired_candidates.xlsx';
+      } else if (mode === 'gift_received') {
+        urlPath = '/api/christmas/admin/export-excel?giftStatus=received';
+        filename = 'christmas_gifts_received.xlsx';
+      } else if (mode === 'gift_not_received') {
+        urlPath = '/api/christmas/admin/export-excel?giftStatus=not_received';
+        filename = 'christmas_gifts_not_received.xlsx';
+      }
 
-      const res = await fetch(urlPath, {
-        headers: getAuthHeaders(),
-      });
+      const res = await fetch(urlPath, { headers: getAuthHeaders() });
       if (!res.ok) {
         setBanner({ type: 'error', text: 'Failed to export Excel workbook.' });
         setBusyAction(false);
@@ -255,704 +347,728 @@ export default function ChristmasAdminPage() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      setBanner({ type: 'success', text: `Downloaded ${filename}!` });
-      await loadAll();
+      notify(`Exported ${filename}`);
     } catch {
-      setBanner({ type: 'error', text: 'Error downloading Excel file.' });
+      setBanner({ type: 'error', text: 'Network error while exporting Excel.' });
     }
     setBusyAction(false);
   };
 
-  const handleLogout = async () => {
-    await fetch('/api/christmas/logout', { method: 'POST' });
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem('xmas_token');
-      window.localStorage.removeItem('xmas_is_admin');
-    }
-    router.push('/christmas/login');
-  };
+  const giftReceivedCount = users.filter((u) => u.gift_received).length;
+  const giftNotReceivedCount = users.length - giftReceivedCount;
 
   const filteredUsers = users.filter((u) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return u.name.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q);
+    if (giftFilter === 'received' && !u.gift_received) return false;
+    if (giftFilter === 'not_received' && u.gift_received) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      u.name.toLowerCase().includes(q) ||
+      u.phone.toLowerCase().includes(q) ||
+      (u.friend_name || '').toLowerCase().includes(q) ||
+      (u.gift_note || '').toLowerCase().includes(q)
+    );
   });
 
-  if (loading) {
-    return (
-      <div className="xmas-auth-page">
-        <h2 style={{ zIndex: 2 }}>Loading Christmas Admin Command...</h2>
-      </div>
-    );
-  }
-
   return (
-    <div className="xmas-admin-shell">
-      <header className="xmas-admin-header">
-        <div
-          className="xmas-admin-container"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-            paddingTop: '16px',
-            paddingBottom: '16px',
-          }}
-        >
-          <div>
-            <div className="xmas-badge" style={{ marginBottom: '4px' }}>
-              <span className="xmas-badge-dot" />
-              Admin Command Center
+    <>
+      {/* Sticky Midnight Winter 3D Admin Topbar */}
+      <div className="topbar-wrap">
+        <header>
+          <Link href="/christmas" className="brand" aria-label="Go to Secret Santa 2026 Home">
+            <SecretSantaGiftLogo />
+            <div className="wordmark-row">
+              <span className="wordmark">Secret Santa</span>
+              <span className="year-pill">Admin</span>
             </div>
-            <h1 style={{ fontSize: '1.35rem', fontWeight: 800 }}>
-              Christmas Friend Selector Dashboard
-            </h1>
-          </div>
+          </Link>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <Link
-              href="/christmas/register"
-              className="xmas-btn xmas-btn-ghost"
-              style={{ padding: '8px 14px', fontSize: '0.84rem', textDecoration: 'none' }}
-            >
-              Registration Page
+          <div className="nav-3d-dock">
+            <Link href="/christmas" className="nav-3d-item" style={{ textDecoration: 'none' }}>
+              ← Public Christmas Page
             </Link>
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-ghost"
-              style={{ padding: '8px 14px', fontSize: '0.84rem' }}
-              onClick={loadAll}
-              disabled={busyAction}
-            >
-              ↻ Refresh
-            </button>
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-danger"
-              style={{ padding: '8px 14px', fontSize: '0.84rem' }}
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="xmas-admin-container">
-        {banner && (
-          <div
-            className={banner.type === 'success' ? 'xmas-alert-success' : 'xmas-alert-error'}
-            style={{
-              marginTop: '20px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <span>{banner.text}</span>
-            <button
-              type="button"
-              onClick={() => setBanner(null)}
-              style={{ color: 'inherit', fontWeight: 700, padding: '0 6px' }}
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        {/* 1. Analytics Cards */}
-        {analytics && (
-          <section className="xmas-stat-grid" aria-label="Game Analytics">
-            <div className="xmas-stat-card">
-              <div style={{ fontSize: '0.78rem', color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Active Players (Even Required)
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '6px' }}>
-                <span
-                  style={{
-                    fontSize: '2.1rem',
-                    fontWeight: 800,
-                    color: analytics.is_even_active ? '#22c55e' : '#ffb000',
-                  }}
-                >
-                  {analytics.active_players}
-                </span>
-                <span style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>
-                  / {analytics.total_registered} registered
-                  {analytics.deactivated_players > 0
-                    ? ` (${analytics.deactivated_players} deactivated)`
-                    : ''}
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: '0.74rem',
-                  marginTop: '4px',
-                  color: analytics.is_even_active ? '#86efac' : '#fca5a5',
-                }}
-              >
-                {analytics.active_players < 2
-                  ? 'Need at least 2 active players'
-                  : analytics.active_players % 2 === 0
-                    ? '✓ Even count — Ready to start'
-                    : '⚠ Odd count — Deactivate 1 player'}
-              </div>
-            </div>
-
-            <div className="xmas-stat-card">
-              <div style={{ fontSize: '0.78rem', color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Played (Paired)
-              </div>
-              <div style={{ fontSize: '2.1rem', fontWeight: 800, color: '#22c55e', marginTop: '6px' }}>
-                {analytics.played}
-              </div>
-            </div>
-
-            <div className="xmas-stat-card">
-              <div style={{ fontSize: '0.78rem', color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Not Played Yet
-              </div>
-              <div style={{ fontSize: '2.1rem', fontWeight: 800, color: '#ffb000', marginTop: '6px' }}>
-                {analytics.not_played}
-              </div>
-            </div>
-
-            <div className="xmas-stat-card">
-              <div style={{ fontSize: '0.78rem', color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Game Status
-              </div>
-              <div
-                style={{
-                  fontSize: '1.45rem',
-                  fontWeight: 800,
-                  marginTop: '10px',
-                  color: analytics.game_started ? '#22c55e' : '#f87171',
-                }}
-              >
-                {analytics.game_started ? '● STARTED' : '○ NOT STARTED'}
-              </div>
-              {analytics.started_at && (
-                <div style={{ fontSize: '0.74rem', color: '#71717a', marginTop: '4px' }}>
-                  Opened: {new Date(analytics.started_at).toLocaleString()}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* 2. Big START PLAY & Export Action Bar */}
-        <section
-          className="xmas-panel"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '16px',
-            borderColor: analytics?.game_started
-              ? 'rgba(34, 197, 94, 0.4)'
-              : 'rgba(255, 90, 0, 0.45)',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {isAuthed ? (
               <button
                 type="button"
-                className="xmas-btn xmas-btn-green"
-                style={{ padding: '16px 28px', fontSize: '1.05rem', letterSpacing: '0.02em' }}
-                onClick={() => handleTogglePlay(true)}
-                disabled={
-                  busyAction ||
-                  Boolean(analytics?.game_started) ||
-                  !analytics?.is_even_active
-                }
+                onClick={handleAdminLogout}
+                className="nav-3d-item logout-3d"
               >
-                {analytics?.game_started
-                  ? '✓ GAME STARTED — Open for All Active Players'
-                  : '▶ START PLAY (Open Game for Active Players)'}
+                Sign out
               </button>
+            ) : null}
+          </div>
+        </header>
+      </div>
 
-              {analytics?.game_started && (
+      <main>
+        {checkingAuth ? (
+          <section className="card" style={{ maxWidth: 460, margin: '48px auto 0', textAlign: 'center' }}>
+            <span className="small-title">Organizer Console</span>
+            <h2>Verifying Admin Session...</h2>
+          </section>
+        ) : !isAuthed ? (
+          /* ================= DEDICATED ADMIN LOGIN ON /christmas/admin ================= */
+          <section className="card" style={{ maxWidth: 460, margin: '48px auto 0' }}>
+            <span className="small-title">Restricted Access</span>
+            <h2>Organizer Login</h2>
+            <p style={{ color: 'var(--muted)', marginBottom: 12 }}>
+              Sign in to manage Secret Santa 2026 participants, start play, view pairings, and
+              export Excel reports.
+            </p>
+
+            {loginError ? (
+              <div className="alert-error" role="alert">
+                {loginError}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleAdminLogin} className="form-stack">
+              <div className="field-card">
+                <label htmlFor="adm-username">
+                  ADMIN USERNAME <span className="req">*</span>
+                </label>
+                <input
+                  id="adm-username"
+                  type="text"
+                  required
+                  autoComplete="username"
+                  placeholder="admin"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="field-input"
+                />
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="adm-password">
+                  PASSWORD <span className="req">*</span>
+                </label>
+                <input
+                  id="adm-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter admin password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="field-input"
+                />
+              </div>
+
+              <button type="submit" disabled={loginBusy} className="primary full">
+                {loginBusy ? 'Signing In...' : 'Sign In to Organizer Console'}
+              </button>
+            </form>
+          </section>
+        ) : (
+          /* ================= ORGANIZER CONSOLE DASHBOARD ================= */
+          <>
+            {/* Welcome / Control Header */}
+            <section className="dash-welcome-bar">
+              <div className="dash-welcome-user">
+                <div className="dash-avatar-lg">🛡️</div>
+                <div>
+                  <h1>Organizer Console · Secret Santa 2026</h1>
+                  <p>
+                    {analytics?.game_started
+                      ? 'Play is currently LIVE! Active players can play the festive games and unwrap their Christmas Friend.'
+                      : 'Play is locked in standby. Ensure an even number of active players, then click START PLAY.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="dash-welcome-actions">
+                {analytics?.game_started ? (
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleTogglePlay(false)}
+                    className="header-btn"
+                  >
+                    ⏸ Pause / Lock Play
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleTogglePlay(true)}
+                    className="btn-green-solid"
+                  >
+                    ▶ START PLAY
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="xmas-btn xmas-btn-ghost"
-                  style={{ padding: '12px 16px', fontSize: '0.85rem' }}
-                  onClick={() => handleTogglePlay(false)}
                   disabled={busyAction}
+                  onClick={() => loadAll()}
+                  className="header-btn"
                 >
-                  Pause Entry
+                  🔄 Refresh
                 </button>
-              )}
-            </div>
-
-            {analytics && !analytics.game_started && !analytics.is_even_active && (
-              <div style={{ fontSize: '0.84rem', color: '#fcd34d', fontWeight: 600 }}>
-                ⚠{' '}
-                {analytics.active_players < 2
-                  ? `At least 2 active players are required to start (currently ${analytics.active_players}).`
-                  : `Odd number of active players (${analytics.active_players}). Only even numbers participate — deactivate 1 player below or wait for 1 more registration.`}
               </div>
-            )}
-          </div>
+            </section>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-blue"
-              onClick={() => handleExportExcel('all')}
-              disabled={busyAction}
-            >
-              ⬇ Export All Data (.xlsx)
-            </button>
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-ghost"
-              onClick={() => setShowLogs((prev) => !prev)}
-            >
-              {showLogs ? 'Hide Activity Logs' : `Activity Logs (${logs.length})`}
-            </button>
-          </div>
-        </section>
+            {banner ? (
+              <div className={banner.type === 'error' ? 'alert-error' : 'alert-success'} role="status">
+                {banner.text}
+              </div>
+            ) : null}
 
-        {/* 3. User Management Table */}
-        <section className="xmas-panel">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px',
-              marginBottom: '18px',
-            }}
-          >
-            <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Registered Users</h2>
-              <p style={{ fontSize: '0.84rem', marginTop: '2px' }}>
-                Edit player name/phone, reset password, or remove accounts.
-              </p>
+            {/* Analytics KPI Grid */}
+            <div className="kpi-grid kpi-grid-4">
+              <div className="kpi-card">
+                <div className="kpi-top">
+                  <span className="kpi-label">Active Players</span>
+                  <span
+                    className={`status-pill ${analytics?.is_even_active ? 'green' : 'gold'}`}
+                  >
+                    {analytics?.is_even_active ? 'Even ✓' : 'Odd — Adjust!'}
+                  </span>
+                </div>
+                <div className="kpi-value">
+                  {analytics?.active_players ?? 0} Active / {analytics?.total_registered ?? 0} Total
+                </div>
+                <p className="kpi-sub">
+                  {analytics?.deactivated_players ?? 0} deactivated · Even active count required to
+                  START PLAY
+                </p>
+              </div>
+
+              <div className="kpi-card">
+                <div className="kpi-top">
+                  <span className="kpi-label">Unwrap Progress</span>
+                  <span className="status-pill green">
+                    {analytics?.pairings_count ?? 0} Paired
+                  </span>
+                </div>
+                <div className="kpi-value">
+                  {analytics?.played ?? 0} Played · {analytics?.not_played ?? 0} Waiting
+                </div>
+                <p className="kpi-sub">One chance only · Guaranteed zero self-matches</p>
+              </div>
+
+              <div className="kpi-card">
+                <div className="kpi-top">
+                  <span className="kpi-label">Christmas Gift Delivery</span>
+                  <span
+                    className={`status-pill ${
+                      giftNotReceivedCount === 0 && users.length > 0 ? 'green' : 'gold'
+                    }`}
+                  >
+                    {analytics?.gift_received ?? giftReceivedCount} / {analytics?.total_registered ?? users.length} Got Gift
+                  </span>
+                </div>
+                <div className="kpi-value">
+                  {analytics?.gift_received ?? giftReceivedCount} Received ·{' '}
+                  {analytics?.gift_not_received ?? giftNotReceivedCount} Not Yet
+                </div>
+                <p className="kpi-sub">
+                  Tracked automatically when users upload their gift photo
+                </p>
+              </div>
+
+              <div className="kpi-card">
+                <div className="kpi-top">
+                  <span className="kpi-label">Excel Reports</span>
+                  <span className={`status-pill ${analytics?.game_started ? 'green' : 'slate'}`}>
+                    {analytics?.game_started ? 'LIVE' : 'LOCKED'}
+                  </span>
+                </div>
+                <div className="admin-action-row" style={{ marginTop: 4 }}>
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleExportExcel('all')}
+                    className="secondary btn-sm"
+                  >
+                    ⬇ All + Gifts
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleExportExcel('gift_received')}
+                    className="secondary btn-sm"
+                  >
+                    ⬇ Got Gift
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleExportExcel('gift_not_received')}
+                    className="secondary btn-sm"
+                  >
+                    ⬇ No Gift
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleExportExcel('paired')}
+                    className="secondary btn-sm"
+                  >
+                    ⬇ Paired
+                  </button>
+                </div>
+                <p className="kpi-sub">{analytics?.logs_count ?? 0} logged audit events</p>
+              </div>
             </div>
-            <input
-              className="xmas-input"
-              style={{ maxWidth: '280px', padding: '9px 12px' }}
-              placeholder="Search name or phone..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
 
-          <div className="xmas-table-wrap">
-            <table className="xmas-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Status</th>
-                  <th>Christmas Friend</th>
-                  <th>Registered</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', color: '#71717a', padding: '28px' }}>
-                      No registered players yet.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredUsers.map((u) => (
-                    <tr key={u.id} style={{ opacity: u.is_active ? 1 : 0.6 }}>
-                      <td>
-                        {editingId === u.id ? (
-                          <input
-                            className="xmas-input"
-                            style={{ padding: '7px 10px', minWidth: '150px' }}
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                          />
-                        ) : (
-                          <div>
-                            <strong style={{ color: '#ffffff' }}>{u.name}</strong>
-                            {!u.is_active && (
-                              <span
-                                style={{
-                                  marginLeft: '8px',
-                                  padding: '2px 7px',
-                                  borderRadius: '9999px',
-                                  fontSize: '0.68rem',
-                                  fontWeight: 700,
-                                  background: 'rgba(239, 68, 68, 0.18)',
-                                  color: '#fca5a5',
-                                }}
-                              >
-                                Deactivated
+            {/* Players Management Card */}
+            <section className="card" style={{ marginTop: 20 }}>
+              <div className="heading-row" style={{ marginBottom: 12 }}>
+                <div>
+                  <span className="small-title">Participant Roster &amp; Gift Tracking</span>
+                  <h2>Registered Players ({filteredUsers.length})</h2>
+                </div>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name, phone, friend, or note..."
+                  className="field-input"
+                  style={{ maxWidth: 290 }}
+                />
+              </div>
+
+              {/* Gift Status Filter Bar */}
+              <div className="gift-filter-bar" role="group" aria-label="Filter by Christmas gift status">
+                <button
+                  type="button"
+                  onClick={() => setGiftFilter('all')}
+                  className={`gift-filter-pill ${giftFilter === 'all' ? 'active' : ''}`}
+                >
+                  All Participants ({users.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiftFilter('received')}
+                  className={`gift-filter-pill ${giftFilter === 'received' ? 'active green' : ''}`}
+                >
+                  🎁 Gift Received ({giftReceivedCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiftFilter('not_received')}
+                  className={`gift-filter-pill ${giftFilter === 'not_received' ? 'active crimson' : ''}`}
+                >
+                  ⏳ Did Not Get Gift ({giftNotReceivedCount})
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction}
+                  onClick={() =>
+                    handleExportExcel(
+                      giftFilter === 'received'
+                        ? 'gift_received'
+                        : giftFilter === 'not_received'
+                          ? 'gift_not_received'
+                          : 'all'
+                    )
+                  }
+                  className="gold-outline-btn btn-sm"
+                  style={{ marginLeft: 'auto' }}
+                >
+                  ⬇ Export Filtered Excel
+                </button>
+              </div>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Phone</th>
+                      <th>Status</th>
+                      <th>Game</th>
+                      <th>Christmas Friend</th>
+                      <th>Christmas Gift</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>
+                          No participants match this filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsers.map((u) => {
+                        const isEditing = editingId === u.id;
+                        return (
+                          <tr key={u.id}>
+                            <td>
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={editName}
+                                  onChange={(e) => setEditName(e.target.value)}
+                                  className="field-input"
+                                  style={{ padding: '6px 10px', fontSize: 13.5 }}
+                                />
+                              ) : (
+                                <strong>{u.name}</strong>
+                              )}
+                            </td>
+                            <td>
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={editPhone}
+                                  onChange={(e) => setEditPhone(e.target.value)}
+                                  className="field-input"
+                                  style={{ padding: '6px 10px', fontSize: 13.5 }}
+                                />
+                              ) : (
+                                u.phone
+                              )}
+                            </td>
+                            <td>
+                              <span className={`status-pill ${u.is_active ? 'green' : 'slate'}`}>
+                                {u.is_active ? 'Active' : 'Inactive'}
                               </span>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        {editingId === u.id ? (
-                          <input
-                            className="xmas-input"
-                            style={{ padding: '7px 10px', minWidth: '130px' }}
-                            value={editPhone}
-                            onChange={(e) => setEditPhone(e.target.value)}
-                          />
-                        ) : (
-                          u.phone
-                        )}
-                      </td>
-                      <td>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '3px 10px',
-                            borderRadius: '9999px',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                            background: u.has_played
-                              ? 'rgba(34, 197, 94, 0.16)'
-                              : 'rgba(255, 176, 0, 0.14)',
-                            color: u.has_played ? '#86efac' : '#fcd34d',
-                          }}
-                        >
-                          {u.has_played ? 'Played' : 'Not Played'}
-                        </span>
-                      </td>
-                      <td>
-                        {u.friend_name ? (
-                          <span>
-                            <strong style={{ color: '#ff5a00' }}>{u.friend_name}</strong>{' '}
-                            <span style={{ color: '#71717a', fontSize: '0.8rem' }}>
-                              ({u.friend_phone})
-                            </span>
-                          </span>
-                        ) : (
-                          <span style={{ color: '#52525b' }}>—</span>
-                        )}
-                      </td>
-                      <td style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>
-                        {new Date(u.created_at).toLocaleString()}
-                      </td>
-                      <td>
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {editingId === u.id ? (
-                            <>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-green"
-                                style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                                onClick={() => handleSaveEdit(u.id)}
-                                disabled={busyAction}
-                              >
-                                Save
-                              </button>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-ghost"
-                                style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                                onClick={() => setEditingId(null)}
-                              >
-                                Cancel
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-ghost"
-                                style={{
-                                  padding: '6px 11px',
-                                  fontSize: '0.78rem',
-                                  borderColor: u.is_active ? '#52525b' : '#16a34a',
-                                  color: u.is_active ? '#fcd34d' : '#86efac',
-                                }}
-                                onClick={() => handleToggleUserActive(u)}
-                                disabled={busyAction || u.has_played}
-                                title={
-                                  u.has_played
-                                    ? 'Already played'
-                                    : u.is_active
-                                      ? 'Deactivate player to keep an even player count'
-                                      : 'Re-activate player for this round'
-                                }
-                              >
-                                {u.is_active ? 'Deactivate' : 'Activate'}
-                              </button>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-ghost"
-                                style={{ padding: '6px 11px', fontSize: '0.78rem' }}
-                                onClick={() => {
-                                  setEditingId(u.id);
-                                  setEditName(u.name);
-                                  setEditPhone(u.phone);
-                                }}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-amber"
-                                style={{ padding: '6px 11px', fontSize: '0.78rem' }}
-                                onClick={() => {
-                                  setResetTarget(u);
-                                  setResetPasswordVal('123456');
-                                }}
-                              >
-                                Reset Pass
-                              </button>
-                              <button
-                                type="button"
-                                className="xmas-btn xmas-btn-danger"
-                                style={{ padding: '6px 11px', fontSize: '0.78rem' }}
-                                onClick={() => setDeleteTarget(u)}
-                              >
-                                Delete
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
+                            </td>
+                            <td>
+                              <span className={`status-pill ${u.has_played ? 'green' : 'gold'}`}>
+                                {u.has_played ? 'Played' : 'Waiting'}
+                              </span>
+                            </td>
+                            <td>
+                              {u.friend_name ? (
+                                <span>
+                                  <strong>{u.friend_name}</strong>{' '}
+                                  <span style={{ color: 'var(--muted)', fontSize: 12.5 }}>
+                                    ({u.friend_phone})
+                                  </span>
+                                </span>
+                              ) : (
+                                <span style={{ color: 'var(--muted)' }}>—</span>
+                              )}
+                            </td>
+                            <td>
+                              {u.gift_received ? (
+                                <div className="admin-action-row" style={{ gap: 6 }}>
+                                  <span className="status-pill green">🎁 Received</span>
+                                  {u.gift_photo_url ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPhotoPreviewUser(u)}
+                                      className="secondary btn-sm"
+                                    >
+                                      📷 View Photo
+                                    </button>
+                                  ) : null}
+                                </div>
+                              ) : (
+                                <span className="status-pill red">⏳ Not Received</span>
+                              )}
+                            </td>
+                            <td>
+                              <div className="admin-action-row">
+                                {isEditing ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={busyAction}
+                                      onClick={() => handleSaveEdit(u.id)}
+                                      className="primary btn-sm"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingId(null)}
+                                      className="secondary btn-sm"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingId(u.id);
+                                        setEditName(u.name);
+                                        setEditPhone(u.phone);
+                                      }}
+                                      className="secondary btn-sm"
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyAction}
+                                      onClick={() => handleToggleUserActive(u)}
+                                      className="btn-amber-outline btn-sm"
+                                    >
+                                      {u.is_active ? 'Deactivate' : 'Activate'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setResetTarget(u);
+                                        setResetPasswordVal('123456');
+                                      }}
+                                      className="secondary btn-sm"
+                                    >
+                                      Reset PW
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setDeleteTarget(u)}
+                                      className="btn-danger-outline btn-sm"
+                                    >
+                                      Delete
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Christmas Friend Pairings Table */}
+            <section className="card" style={{ marginTop: 20 }}>
+              <div className="heading-row" style={{ marginBottom: 14 }}>
+                <div>
+                  <span className="small-title">Confidential Matches</span>
+                  <h2>Christmas Friend Pairings ({pairings.length})</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLogs((v) => !v)}
+                  className="secondary btn-sm"
+                >
+                  {showLogs ? 'Hide Activity Logs' : `View Activity Logs (${logs.length})`}
+                </button>
+              </div>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Player Phone</th>
+                      <th>→ Assigned Christmas Friend</th>
+                      <th>Friend Phone</th>
+                      <th>Paired At</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                  </thead>
+                  <tbody>
+                    {pairings.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)', padding: 20 }}>
+                          No pairings completed yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      pairings.map((p, idx) => (
+                        <tr key={idx}>
+                          <td>
+                            <strong>{p.hero}</strong>
+                          </td>
+                          <td>{p.hero_phone}</td>
+                          <td>
+                            <strong style={{ color: 'var(--crimson)' }}>🎄 {p.friend}</strong>
+                            {p.is_mutual ? (
+                              <span className="status-pill gold" style={{ marginLeft: 8 }}>
+                                Mutual
+                              </span>
+                            ) : null}
+                          </td>
+                          <td>{p.friend_phone}</td>
+                          <td style={{ color: 'var(--muted)', fontSize: 13 }}>
+                            {p.paired_at ? new Date(p.paired_at).toLocaleString() : '—'}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
 
-        {/* 4. Christmas Friend Pairings */}
-        <section className="xmas-panel">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px',
-              marginBottom: '16px',
-            }}
-          >
-            <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '4px' }}>
-                Christmas Friend Pairings ({pairings.length})
-              </h2>
-              <p style={{ fontSize: '0.84rem' }}>
-                All completed Hero + Christmas Friend matches recorded in the database.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-blue"
-              style={{ padding: '9px 16px', fontSize: '0.84rem' }}
-              onClick={() => handleExportExcel('paired')}
-              disabled={busyAction || pairings.length === 0}
-              title={
-                pairings.length === 0
-                  ? 'No paired candidates to export yet'
-                  : 'Download Excel (.xlsx) of paired candidates only'
-              }
-            >
-              ⬇ Export Paired Candidates (.xlsx)
-            </button>
-          </div>
-
-          {pairings.length === 0 ? (
-            <p style={{ color: '#71717a', padding: '12px 0' }}>
-              No pairings yet. Pairings will appear here once players capture the mountain.
-            </p>
-          ) : (
-            <div className="xmas-table-wrap">
-              <table className="xmas-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Hero</th>
-                    <th>Hero Phone</th>
-                    <th>Christmas Friend</th>
-                    <th>Friend Phone</th>
-                    <th>Type</th>
-                    <th>Paired At</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pairings.map((p, idx) => (
-                    <tr key={`${p.hero_phone}-${p.friend_phone}`}>
-                      <td>{idx + 1}</td>
-                      <td>
-                        <strong style={{ color: '#ffffff' }}>{p.hero}</strong>
-                      </td>
-                      <td>{p.hero_phone}</td>
-                      <td>
-                        <strong style={{ color: '#ff5a00' }}>🎄 {p.friend}</strong>
-                      </td>
-                      <td>{p.friend_phone}</td>
-                      <td>
-                        {p.is_mutual ? (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 9px',
-                              borderRadius: '9999px',
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              background: 'rgba(255, 176, 0, 0.16)',
-                              color: '#ffb000',
-                              border: '1px solid rgba(255, 176, 0, 0.4)',
-                            }}
-                          >
-                            ↔ Mutual
-                          </span>
-                        ) : (
-                          <span style={{ fontSize: '0.76rem', color: '#a1a1aa' }}>→ Secret</span>
-                        )}
-                      </td>
-                      <td style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>
-                        {p.paired_at ? new Date(p.paired_at).toLocaleString() : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {/* 5. Database Activity Logs */}
-        {showLogs && (
-          <section className="xmas-panel">
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '4px' }}>
-              Database Activity Logs
-            </h2>
-            <p style={{ fontSize: '0.84rem', marginBottom: '16px' }}>
-              Immutable record of registrations, logins, game starts, pairings, and admin actions.
-            </p>
-            <div className="xmas-table-wrap">
-              <table className="xmas-table">
-                <thead>
-                  <tr>
-                    <th>Timestamp</th>
-                    <th>Action</th>
-                    <th>Actor</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {logs.map((l) => (
-                    <tr key={l.id}>
-                      <td style={{ fontSize: '0.78rem', color: '#a1a1aa', whiteSpace: 'nowrap' }}>
-                        {new Date(l.timestamp).toLocaleString()}
-                      </td>
-                      <td>
-                        <code
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: '6px',
-                            background: '#22222a',
-                            color: '#ffb000',
-                            fontSize: '0.78rem',
-                          }}
-                        >
-                          {l.action}
-                        </code>
-                      </td>
-                      <td>{l.user_name}</td>
-                      <td style={{ color: '#d4d4d8' }}>{l.details}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+            {/* Collapsible Activity Logs */}
+            {showLogs ? (
+              <section className="card" style={{ marginTop: 20 }}>
+                <span className="small-title">Audit Trail</span>
+                <h2 style={{ marginBottom: 12 }}>Recent Activity Logs ({logs.length})</h2>
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="roster-table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {logs.map((l) => (
+                        <tr key={l.id}>
+                          <td style={{ whiteSpace: 'nowrap', fontSize: 12.5, color: 'var(--muted)' }}>
+                            {new Date(l.timestamp).toLocaleString()}
+                          </td>
+                          <td>
+                            <strong>{l.user_name}</strong>
+                          </td>
+                          <td>
+                            <span className="status-pill slate">{l.action}</span>
+                          </td>
+                          <td style={{ fontSize: 13.5 }}>{l.details}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : null}
+          </>
         )}
       </main>
 
+      {/* Footer */}
+      <footer>
+        <div>
+          <strong>Secret Santa 2026</strong> · Organizer Console
+        </div>
+        <div>
+          <Link href="/christmas" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
+            ← Back to Public Secret Santa Page
+          </Link>
+        </div>
+      </footer>
+
       {/* Reset Password Modal */}
-      {resetTarget && (
-        <div className="xmas-modal-backdrop" onClick={() => setResetTarget(null)}>
-          <div className="xmas-modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '8px' }}>
-              Reset Password for {resetTarget.name}
-            </h3>
-            <p style={{ fontSize: '0.85rem', marginBottom: '16px' }}>
-              Phone: <strong>{resetTarget.phone}</strong>. Leave default or enter a new password (min 4 characters).
+      {resetTarget ? (
+        <div className="cinematic-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card-light">
+            <span className="small-title">Reset Player Password</span>
+            <h2 style={{ marginBottom: 8 }}>{resetTarget.name}</h2>
+            <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 14 }}>
+              Set a new temporary password for <strong>{resetTarget.phone}</strong>.
             </p>
-            <form onSubmit={handleConfirmResetPassword}>
-              <div className="xmas-field">
-                <label className="xmas-label" htmlFor="xmas-reset-pw">
-                  New Password
-                </label>
+            <form onSubmit={handleConfirmResetPassword} className="form-stack">
+              <div className="field-card">
+                <label htmlFor="reset-pw-input">NEW PASSWORD</label>
                 <input
-                  id="xmas-reset-pw"
-                  className="xmas-input"
+                  id="reset-pw-input"
                   type="text"
+                  required
                   value={resetPasswordVal}
                   onChange={(e) => setResetPasswordVal(e.target.value)}
-                  minLength={4}
-                  required
+                  className="field-input"
                 />
               </div>
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <div className="admin-action-row" style={{ justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className="xmas-btn xmas-btn-ghost"
                   onClick={() => setResetTarget(null)}
+                  className="secondary"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="xmas-btn xmas-btn-amber"
-                  disabled={busyAction}
-                >
-                  Confirm Reset
+                <button type="submit" disabled={busyAction} className="primary">
+                  {busyAction ? 'Saving...' : 'Confirm Reset'}
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {/* Delete User Confirmation Modal */}
-      {deleteTarget && (
-        <div className="xmas-modal-backdrop" onClick={() => setDeleteTarget(null)}>
-          <div className="xmas-modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '8px', color: '#f87171' }}>
-              Delete Player?
-            </h3>
-            <p style={{ fontSize: '0.88rem', marginBottom: '18px' }}>
-              Are you sure you want to permanently delete <strong>{deleteTarget.name}</strong> (
-              {deleteTarget.phone})?
-              {deleteTarget.friend_name
-                ? ` Their paired partner (${deleteTarget.friend_name}) will be unlinked so they can be paired again.`
-                : ''}
+      {/* Delete Player Modal */}
+      {deleteTarget ? (
+        <div className="cinematic-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card-light">
+            <span className="small-title">Confirm Removal</span>
+            <h2 style={{ marginBottom: 8 }}>Delete {deleteTarget.name}?</h2>
+            <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 18 }}>
+              This will permanently remove <strong>{deleteTarget.phone}</strong> from Secret Santa
+              2026.
             </p>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <div className="admin-action-row" style={{ justifyContent: 'flex-end' }}>
               <button
                 type="button"
-                className="xmas-btn xmas-btn-ghost"
                 onClick={() => setDeleteTarget(null)}
+                className="secondary"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="xmas-btn xmas-btn-danger"
-                onClick={handleConfirmDelete}
                 disabled={busyAction}
+                onClick={handleConfirmDelete}
+                className="primary"
               >
-                Delete Permanently
+                {busyAction ? 'Deleting...' : 'Delete Player'}
               </button>
             </div>
           </div>
         </div>
-      )}
-    </div>
+      ) : null}
+
+      {/* Gift Photo Preview Modal */}
+      {photoPreviewUser && photoPreviewUser.gift_photo_url ? (
+        <div
+          className="cinematic-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPhotoPreviewUser(null)}
+        >
+          <div
+            className="modal-card-light gift-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="heading-row" style={{ marginBottom: 12 }}>
+              <div>
+                <span className="small-title">Christmas Gift Received Proof</span>
+                <h2 style={{ margin: '2px 0 0' }}>
+                  🎁 {photoPreviewUser.name}{' '}
+                  <span style={{ fontSize: 14, color: 'var(--muted)', fontWeight: 500 }}>
+                    ({photoPreviewUser.phone})
+                  </span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPhotoPreviewUser(null)}
+                className="secondary btn-sm"
+              >
+                ✕ Close
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoPreviewUser.gift_photo_url}
+              alt={`Christmas gift received by ${photoPreviewUser.name}`}
+              className="gift-modal-img"
+            />
+            {photoPreviewUser.gift_note ? (
+              <div className="gift-note-box" style={{ marginTop: 12 }}>
+                <strong>Participant Note:</strong> {photoPreviewUser.gift_note}
+              </div>
+            ) : null}
+            {photoPreviewUser.gift_received_at ? (
+              <div className="gift-timestamp" style={{ marginTop: 8 }}>
+                Uploaded on {new Date(photoPreviewUser.gift_received_at).toLocaleString()}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {toastText ? (
+        <div id="toast" role="status" aria-live="polite">
+          {toastText}
+        </div>
+      ) : null}
+    </>
   );
 }
