@@ -959,3 +959,452 @@
     height: 118px;
   }
 }
+
+/* ---------- Tactical Fire Controls, Mountain HP & Mega Explosion ---------- */
+
+.xmas-mountain-hp-wrap {
+  margin-top: 6px;
+  width: 190px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 90, 0, 0.55);
+  border-radius: 10px;
+  padding: 5px 8px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+}
+
+.xmas-mountain-hp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd8be;
+  margin-bottom: 4px;
+}
+
+.xmas-mountain-hp-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.xmas-mountain-hp-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #dc2626 0%, #ff5a00 55%, #ffb000 100%);
+  box-shadow: 0 0 10px rgba(255, 90, 0, 0.85);
+  transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Interactive Tactical Controls Bar */
+.xmas-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 14px;
+  max-width: 720px;
+}
+
+.xmas-btn-fire {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  border: 2px solid #ffb000;
+  background: linear-gradient(135deg, #dc2626 0%, #ff5a00 60%, #ffb000 100%);
+  color: #ffffff;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 26px rgba(255, 90, 0, 0.65), 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition: transform 90ms ease, box-shadow 140ms ease, filter 140ms ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-btn-fire:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 36px rgba(255, 120, 0, 0.85), 0 12px 28px rgba(0, 0, 0, 0.75);
+  filter: brightness(1.08);
+}
+
+.xmas-btn-fire:active:not(:disabled) {
+  transform: scale(0.95);
+  box-shadow: 0 0 18px rgba(255, 90, 0, 0.9);
+}
+
+.xmas-btn-fire:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.xmas-btn-ff {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 22px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 176, 0, 0.75);
+  background: rgba(217, 119, 6, 0.22);
+  color: #fde68a;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 18px rgba(255, 176, 0, 0.22);
+  transition: transform 120ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.xmas-btn-ff:hover:not(:disabled) {
+  background: rgba(217, 119, 6, 0.42);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(255, 176, 0, 0.45);
+}
+
+.xmas-btn-ff.is-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0 26px rgba(255, 176, 0, 0.65);
+  animation: xmasFfPulse 0.9s ease-in-out infinite;
+}
+
+.xmas-shots-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f4f4f5;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fast-Forward March Speed Boost */
+.xmas-arena.is-fast-forward .xmas-walker,
+.xmas-arena.is-fast-forward .xmas-leg-left,
+.xmas-arena.is-fast-forward .xmas-leg-right,
+.xmas-arena.is-fast-forward .xmas-arm-rifle,
+.xmas-arena.is-fast-forward .xmas-walker-shadow {
+  animation-duration: 0.18s !important;
+}
+
+.xmas-arena.is-fast-forward .xmas-ridge-path {
+  animation-duration: 0.35s !important;
+}
+
+/* Player Fired Artillery Shell */
+.xmas-player-shell {
+  position: absolute;
+  left: var(--from-x, 42%);
+  top: var(--from-y, 60%);
+  width: 24px;
+  height: 7px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(255, 90, 0, 0) 0%, #ff5a00 40%, #ffb000 78%, #ffffff 100%);
+  box-shadow: 0 0 18px #ff5a00, 0 0 32px #ffb000;
+  z-index: 14;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--shell-angle, -45deg));
+  animation: xmasShellFly 340ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.xmas-impact-burst {
+  position: absolute;
+  z-index: 16;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: xmasImpactPop 560ms ease-out forwards;
+}
+
+.xmas-impact-burst img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: saturate(1.4) brightness(1.2);
+}
+
+.xmas-impact-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffb000;
+  box-shadow: 0 0 22px #ff5a00;
+  transform: translate(-50%, -50%);
+  animation: xmasRingExpand 480ms ease-out forwards;
+}
+
+.xmas-impact-dmg {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translate(-50%, -50%);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fde68a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 12px #ff5a00;
+  white-space: nowrap;
+  animation: xmasDmgFloat 560ms ease-out forwards;
+}
+
+/* Recoil Shake on Each Hit */
+.xmas-arena.is-hit-shake {
+  animation: xmasHitShake 220ms ease-in-out;
+}
+
+/* ---------- Mission Complete: Massive Mountain Explosion Sequence ---------- */
+
+.xmas-arena.is-exploding {
+  animation: xmasMegaShake 0.45s linear infinite;
+}
+
+.xmas-mountain-layer.is-exploding {
+  animation: xmasMountainBlast 2.8s ease-out forwards !important;
+}
+
+.xmas-mountain-layer.is-destroyed {
+  opacity: 0.18;
+  filter: grayscale(0.8) brightness(0.35) contrast(1.4);
+  transform: scale(1.08);
+  animation: none;
+}
+
+.xmas-explosion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xmas-mega-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #ffe08a 26%, #ff5a00 58%, rgba(220, 38, 38, 0.25) 100%);
+  animation: xmasMegaFlash 2.6s ease-out forwards;
+}
+
+.xmas-mega-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 6px solid rgba(255, 220, 140, 0.95);
+  box-shadow: 0 0 60px #ff5a00, inset 0 0 40px #ffb000;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: xmasMegaShockwave 1.5s cubic-bezier(0.12, 0.85, 0.22, 1) forwards;
+}
+
+.xmas-mega-shockwave.is-wave-2 {
+  animation-delay: 240ms;
+  border-color: rgba(255, 90, 0, 0.9);
+}
+
+.xmas-mega-fireball {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(85vw, 680px);
+  height: min(85vw, 680px);
+  object-fit: contain;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%) scale(0.15);
+  filter: saturate(1.5) brightness(1.3);
+  animation: xmasMegaFireball 2.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.xmas-mega-fireball.is-fire-2 {
+  width: min(95vw, 760px);
+  height: min(95vw, 760px);
+  animation-delay: 180ms;
+  filter: saturate(1.7) hue-rotate(-10deg) brightness(1.25);
+}
+
+.xmas-debris-shard {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: var(--size, 14px);
+  height: var(--size, 14px);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #fde68a 0%, #ff5a00 55%, #27272a 100%);
+  box-shadow: 0 0 16px #ff5a00;
+  transform: translate(-50%, -50%);
+  animation: xmasDebrisFly 1.9s cubic-bezier(0.14, 0.78, 0.25, 1) var(--delay, 0ms) forwards;
+}
+
+.xmas-explosion-banner {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(92vw, 640px);
+  padding: 20px 26px;
+  border-radius: 20px;
+  background: rgba(10, 10, 14, 0.78);
+  border: 1.5px solid rgba(255, 176, 0, 0.65);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 60px rgba(255, 90, 0, 0.55);
+  animation: xmasBannerPop 500ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+@keyframes xmasFfPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes xmasShellFly {
+  0% {
+    left: var(--from-x, 42%);
+    top: var(--from-y, 60%);
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--shell-angle, -45deg)) scale(0.9);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--to-x, 50%);
+    top: var(--to-y, 28%);
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--shell-angle, -45deg)) scale(1.35);
+  }
+}
+
+@keyframes xmasImpactPop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.45); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+}
+
+@keyframes xmasRingExpand {
+  0% { width: 24px; height: 24px; opacity: 1; }
+  100% { width: 170px; height: 170px; opacity: 0; }
+}
+
+@keyframes xmasDmgFloat {
+  0% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -44px); }
+}
+
+@keyframes xmasHitShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(5px, -4px); }
+  75% { transform: translate(-3px, -2px); }
+}
+
+@keyframes xmasMegaShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-10px, 6px) rotate(-0.5deg); }
+  30% { transform: translate(11px, -7px) rotate(0.6deg); }
+  45% { transform: translate(-8px, -6px) rotate(-0.4deg); }
+  60% { transform: translate(9px, 7px) rotate(0.5deg); }
+  75% { transform: translate(-6px, 4px) rotate(-0.3deg); }
+}
+
+@keyframes xmasMountainBlast {
+  0% {
+    filter: brightness(1) saturate(1);
+    transform: scale(1.03);
+    opacity: 0.95;
+  }
+  18% {
+    filter: brightness(2.8) saturate(2.2) contrast(1.4);
+    transform: scale(1.14) translateY(-8px);
+    opacity: 1;
+  }
+  55% {
+    filter: brightness(1.3) sepia(0.75) hue-rotate(-25deg) contrast(1.35);
+    transform: scale(1.12) translateY(10px);
+    opacity: 0.72;
+  }
+  100% {
+    filter: grayscale(0.85) brightness(0.28) contrast(1.5);
+    transform: scale(1.08) translateY(22px);
+    opacity: 0.18;
+  }
+}
+
+@keyframes xmasMegaFlash {
+  0% { opacity: 0; }
+  12% { opacity: 0.96; }
+  38% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+@keyframes xmasMegaShockwave {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(11); }
+}
+
+@keyframes xmasMegaFireball {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(0deg); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(12deg); }
+  72% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.42) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7) rotate(16deg); }
+}
+
+@keyframes xmasDebrisFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) scale(1);
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx, 180px), var(--dy, -160px)) rotate(var(--rot, 240deg)) scale(0.25);
+  }
+}
+
+@keyframes xmasBannerPop {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.85); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (max-width: 640px) {
+  .xmas-btn-fire {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+  }
+  .xmas-btn-ff {
+    flex: 1;
+    min-width: 150px;
+  }
+  .xmas-mountain-hp-wrap {
+    width: 165px;
+  }
+}

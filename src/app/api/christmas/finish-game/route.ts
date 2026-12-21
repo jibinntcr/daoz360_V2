@@ -36,16 +36,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Test fast-forward is disabled in production so only the real 5-minute countdown runs
-  const isProduction = process.env.NODE_ENV === 'production';
+  // Support fast-forward or early completion when the mountain is destroyed by player fire
   let fastForward = false;
-  if (!isProduction) {
-    try {
-      const body = await req.json();
-      fastForward = Boolean(body?.fastForward);
-    } catch {
-      // empty body is valid
+  let shotsFired = 0;
+  let mountainDestroyed = false;
+  try {
+    const body = await req.json();
+    fastForward = Boolean(body?.fastForward);
+    mountainDestroyed = Boolean(body?.mountainDestroyed);
+    if (typeof body?.shotsFired === 'number' && Number.isFinite(body.shotsFired)) {
+      shotsFired = Math.max(0, Math.min(999, Math.floor(body.shotsFired)));
     }
+  } catch {
+    // empty body is valid
   }
 
   // One chance only per player
@@ -78,7 +81,7 @@ export async function POST(req: NextRequest) {
     (Date.now() - new Date(user.gameStartedAt).getTime()) / 1000
   );
 
-  if (!fastForward && elapsedSeconds < CHRISTMAS_MIN_ELAPSED_SECONDS) {
+  if (!fastForward && !mountainDestroyed && elapsedSeconds < CHRISTMAS_MIN_ELAPSED_SECONDS) {
     const remaining = Math.max(1, 300 - elapsedSeconds);
     return NextResponse.json(
       {
@@ -147,7 +150,7 @@ export async function POST(req: NextRequest) {
     userId: user._id,
     userName: user.name,
     action: 'select_friend',
-    details: `Mountain captured! "${user.name}" (${user.phone}) drew "${selected.name}" (${selected.phone})${isMutual ? ' [mutual pair]' : ''}${fastForward ? ' [dev fast-forward]' : ''}`,
+    details: `Mountain exploded & captured! "${user.name}" (${user.phone}) drew "${selected.name}" (${selected.phone})${isMutual ? ' [mutual pair]' : ''}${mountainDestroyed ? ` [destroyed in ${shotsFired} shots]` : ''}${fastForward ? ' [fast-forward]' : ''}`,
   });
 
   return NextResponse.json({

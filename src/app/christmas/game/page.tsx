@@ -10,7 +10,26 @@ interface PairedFriend {
   phone: string;
 }
 
+interface FiredShell {
+  id: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  angle: number;
+}
+
+interface PeakImpact {
+  id: number;
+  x: number;
+  y: number;
+  damage: number;
+}
+
 const TOTAL_SECONDS = 300;
+const DAMAGE_PER_SHOT = 5; // 20 direct hits destroys the mountain fortress early!
+const FAST_FORWARD_STEP_SECONDS = 15; // 15s per 0.5s tick = 30x speed!
+const EXPLOSION_DURATION_MS = 2800;
 
 const EMBER_POSITIONS = [
   { left: '14%', bottom: '18%', delay: '0s' },
@@ -19,6 +38,25 @@ const EMBER_POSITIONS = [
   { left: '61%', bottom: '16%', delay: '0.6s' },
   { left: '77%', bottom: '20%', delay: '1.8s' },
   { left: '88%', bottom: '14%', delay: '2.9s' },
+];
+
+const EXPLOSION_DEBRIS = [
+  { dx: '-36vw', dy: '-28vh', size: '16px', rot: '-260deg', delay: '0ms' },
+  { dx: '-22vw', dy: '-38vh', size: '12px', rot: '180deg', delay: '40ms' },
+  { dx: '-8vw', dy: '-42vh', size: '18px', rot: '-320deg', delay: '20ms' },
+  { dx: '10vw', dy: '-40vh', size: '14px', rot: '290deg', delay: '60ms' },
+  { dx: '26vw', dy: '-34vh', size: '17px', rot: '-210deg', delay: '30ms' },
+  { dx: '38vw', dy: '-22vh', size: '13px', rot: '340deg', delay: '80ms' },
+  { dx: '42vw', dy: '-4vh', size: '15px', rot: '220deg', delay: '50ms' },
+  { dx: '34vw', dy: '18vh', size: '19px', rot: '-190deg', delay: '100ms' },
+  { dx: '20vw', dy: '30vh', size: '12px', rot: '260deg', delay: '70ms' },
+  { dx: '4vw', dy: '34vh', size: '15px', rot: '-280deg', delay: '110ms' },
+  { dx: '-16vw', dy: '32vh', size: '16px', rot: '310deg', delay: '90ms' },
+  { dx: '-32vw', dy: '22vh', size: '14px', rot: '-240deg', delay: '40ms' },
+  { dx: '-42vw', dy: '6vh', size: '18px', rot: '200deg', delay: '60ms' },
+  { dx: '-30vw', dy: '-14vh', size: '11px', rot: '-350deg', delay: '130ms' },
+  { dx: '18vw', dy: '-24vh', size: '10px', rot: '280deg', delay: '140ms' },
+  { dx: '-12vw', dy: '-26vh', size: '13px', rot: '-170deg', delay: '120ms' },
 ];
 
 const UNIFORM_COLORS = [
@@ -105,17 +143,103 @@ function MarchingSoldier({
 export default function ChristmasGamePage() {
   const router = useRouter();
   const [status, setStatus] = useState<
-    'loading' | 'locked' | 'playing' | 'capturing' | 'victory' | 'error'
+    'loading' | 'locked' | 'playing' | 'capturing' | 'exploding' | 'victory' | 'error'
   >('loading');
   const [heroName, setHeroName] = useState('Hero');
   const [friendsCount, setFriendsCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(TOTAL_SECONDS);
   const [pairedFriend, setPairedFriend] = useState<PairedFriend | null>(null);
-  const [allowFastForward, setAllowFastForward] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [checkingStatus, setCheckingStatus] = useState(false);
 
+  // Interactive combat & fast-forward states
+  const [fastForwarding, setFastForwarding] = useState(false);
+  const [mountainHp, setMountainHp] = useState(100);
+  const [shotsFired, setShotsFired] = useState(0);
+  const [shells, setShells] = useState<FiredShell[]>([]);
+  const [impacts, setImpacts] = useState<PeakImpact[]>([]);
+  const [hitShake, setHitShake] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
+  const [mountainExploded, setMountainExploded] = useState(false);
+
   const finishTriggeredRef = useRef(false);
+  const usedFastForwardRef = useRef(false);
+  const shotsFiredRef = useRef(0);
+  const shellIdRef = useRef(1);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const soundMutedRef = useRef(false);
+
+  useEffect(() => {
+    soundMutedRef.current = soundMuted;
+  }, [soundMuted]);
+
+  const playSound = useCallback((type: 'fire' | 'megaExplosion') => {
+    if (soundMutedRef.current || typeof window === 'undefined') return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+
+      if (type === 'fire') {
+        // Punchy artillery thump + whoosh
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else {
+        // Deep booming mountain detonation (sub-bass drop + white-noise blast)
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 1.4);
+        oscGain.gain.setValueAtTime(0.38, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.65);
+
+        const bufferSize = ctx.sampleRate * 1.5;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.45));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 1.4);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.32, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+      }
+    } catch {
+      // Ignore Web Audio restrictions
+    }
+  }, []);
 
   const getAuthHeaders = useCallback((): Record<string, string> => {
     const token =
@@ -133,11 +257,22 @@ export default function ChristmasGamePage() {
   };
 
   const finishBattle = useCallback(
-    async (fastForward = false) => {
+    async (fastForward = false, mountainDestroyed = false) => {
       if (finishTriggeredRef.current) return;
       finishTriggeredRef.current = true;
-      setStatus('capturing');
+      setFastForwarding(false);
+      setMountainHp(0);
+      setTimeLeft(0);
       setErrorMsg('');
+
+      // Immediately trigger the dramatic Mountain Explosion sequence!
+      setStatus('exploding');
+      setMountainExploded(true);
+      playSound('megaExplosion');
+
+      const explosionWait = new Promise<void>((resolve) =>
+        setTimeout(resolve, EXPLOSION_DURATION_MS)
+      );
 
       try {
         const res = await fetch('/api/christmas/finish-game', {
@@ -146,7 +281,11 @@ export default function ChristmasGamePage() {
             'Content-Type': 'application/json',
             ...getAuthHeaders(),
           },
-          body: JSON.stringify({ fastForward }),
+          body: JSON.stringify({
+            fastForward: fastForward || usedFastForwardRef.current,
+            mountainDestroyed,
+            shotsFired: shotsFiredRef.current,
+          }),
         });
         const data = await res.json();
 
@@ -156,6 +295,7 @@ export default function ChristmasGamePage() {
         }
 
         if (res.status === 403 && data.friend) {
+          await explosionWait;
           setPairedFriend(data.friend);
           setStatus('victory');
           return;
@@ -163,21 +303,24 @@ export default function ChristmasGamePage() {
 
         if (!res.ok) {
           finishTriggeredRef.current = false;
+          setMountainExploded(false);
           setErrorMsg(data.message || 'Could not complete mountain capture.');
           setStatus('playing');
           return;
         }
 
+        // Wait until the mountain explosion animation finishes before revealing the Christmas Friend
+        await explosionWait;
         setPairedFriend(data.friend);
-        setTimeLeft(0);
         setStatus('victory');
       } catch {
         finishTriggeredRef.current = false;
+        setMountainExploded(false);
         setErrorMsg('Connection interrupted while capturing the mountain. Please retry.');
         setStatus('playing');
       }
     },
-    [getAuthHeaders, router]
+    [getAuthHeaders, playSound, router]
   );
 
   const initGame = useCallback(
@@ -204,6 +347,7 @@ export default function ChristmasGamePage() {
 
         if (meData.user?.hasPlayed) {
           setPairedFriend(meData.user.friend || null);
+          setMountainExploded(true);
           setStatus('victory');
           setCheckingStatus(false);
           return;
@@ -235,6 +379,7 @@ export default function ChristmasGamePage() {
             setStatus('locked');
           } else if (startData.code === 'ALREADY_PLAYED') {
             setPairedFriend(startData.friend || null);
+            setMountainExploded(true);
             setStatus('victory');
           } else {
             setErrorMsg(startData.message || 'Access denied.');
@@ -254,7 +399,6 @@ export default function ChristmasGamePage() {
         setFriendsCount(
           typeof startData.friendsCount === 'number' ? startData.friendsCount : 0
         );
-        setAllowFastForward(Boolean(startData.allowFastForward));
         const remaining =
           typeof startData.remainingSeconds === 'number'
             ? startData.remainingSeconds
@@ -264,7 +408,7 @@ export default function ChristmasGamePage() {
         setCheckingStatus(false);
 
         if (remaining <= 0) {
-          finishBattle(false);
+          finishBattle(false, false);
         }
       } catch {
         setErrorMsg('Failed to connect to mission command.');
@@ -288,21 +432,24 @@ export default function ChristmasGamePage() {
     return () => clearInterval(poll);
   }, [status, initGame]);
 
-  // 5-minute countdown timer
+  // Countdown timer (1x normal speed, or 30x speed when Fast Forward is active)
   useEffect(() => {
     if (status !== 'playing') return;
+    const tickMs = fastForwarding ? 500 : 1000;
+    const decrement = fastForwarding ? FAST_FORWARD_STEP_SECONDS : 1;
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
-        if (prev <= 1) {
+        if (prev <= decrement) {
           clearInterval(timer);
-          finishBattle(false);
+          finishBattle(usedFastForwardRef.current, false);
           return 0;
         }
-        return prev - 1;
+        return prev - decrement;
       });
-    }, 1000);
+    }, tickMs);
     return () => clearInterval(timer);
-  }, [status, finishBattle]);
+  }, [status, fastForwarding, finishBattle]);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -312,6 +459,72 @@ export default function ChristmasGamePage() {
   const groupLeftPct = 36 + (progressPct / 100) * 14;
   const groupTopPct = 66 - (progressPct / 100) * 35;
   const altitudeMeters = Math.round(1200 + (progressPct / 100) * 1800);
+
+  // Fire at the mountain! Launches shell from hero -> summit, shakes screen, damages mountain HP
+  const fireAtMountain = useCallback(() => {
+    if (status !== 'playing' || finishTriggeredRef.current) return;
+
+    const id = shellIdRef.current++;
+    const fromX = groupLeftPct;
+    const fromY = groupTopPct - 4;
+    // Slight random spread around the mountain summit
+    const toX = 46 + Math.random() * 8;
+    const toY = 23 + Math.random() * 7;
+    const angle = (Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI;
+
+    playSound('fire');
+    shotsFiredRef.current += 1;
+    setShotsFired(shotsFiredRef.current);
+
+    setShells((prev) => [...prev.slice(-10), { id, fromX, fromY, toX, toY, angle }]);
+
+    // Trigger screen recoil + peak impact explosion when shell lands
+    setTimeout(() => {
+      setShells((prev) => prev.filter((s) => s.id !== id));
+      setHitShake(true);
+      setTimeout(() => setHitShake(false), 220);
+
+      setImpacts((prev) => [...prev.slice(-8), { id, x: toX, y: toY, damage: DAMAGE_PER_SHOT }]);
+      setTimeout(() => {
+        setImpacts((prev) => prev.filter((imp) => imp.id !== id));
+      }, 580);
+
+      setMountainHp((prev) => {
+        const nextHp = Math.max(0, prev - DAMAGE_PER_SHOT);
+        if (nextHp === 0 && !finishTriggeredRef.current) {
+          finishBattle(false, true);
+        }
+        return nextHp;
+      });
+    }, 310);
+  }, [status, groupLeftPct, groupTopPct, playSound, finishBattle]);
+
+  // Keyboard shortcut: press Space to fire at the mountain!
+  useEffect(() => {
+    if (status !== 'playing') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !e.repeat) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+        e.preventDefault();
+        fireAtMountain();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [status, fireAtMountain]);
+
+  const handleFastForward = () => {
+    if (status !== 'playing' || finishTriggeredRef.current) return;
+    usedFastForwardRef.current = true;
+    if (!fastForwarding) {
+      // 1st click: engage 30x fast-forward sprint up the mountain!
+      setFastForwarding(true);
+    } else {
+      // 2nd click: skip directly to mission completion & mountain explosion!
+      finishBattle(true, false);
+    }
+  };
 
   // Show up to 4 anonymous marching squadmates alongside the Hero (no names revealed until mountain capture!)
   const squadSpriteCount = Math.min(4, Math.max(2, friendsCount));
@@ -396,12 +609,29 @@ export default function ChristmasGamePage() {
     );
   }
 
+  const arenaClasses = [
+    'xmas-arena',
+    hitShake ? 'is-hit-shake' : '',
+    fastForwarding ? 'is-fast-forward' : '',
+    status === 'exploding' ? 'is-exploding' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const mountainClasses = [
+    'xmas-mountain-layer',
+    status === 'exploding' ? 'is-exploding' : '',
+    status === 'victory' && mountainExploded ? 'is-destroyed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="xmas-arena">
+    <div className={arenaClasses}>
       {/* Pitch-black Mountain War Scene */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        className="xmas-mountain-layer"
+        className={mountainClasses}
         src="/christmas/mountain.jpg"
         alt="Night mountain under fire"
       />
@@ -434,6 +664,39 @@ export default function ChristmasGamePage() {
         <div className="xmas-tracer xmas-tracer-3" />
       </div>
 
+      {/* Player-Fired Artillery Shells Flying Toward the Mountain */}
+      {shells.map((s) => (
+        <span
+          key={s.id}
+          className="xmas-player-shell"
+          style={
+            {
+              '--from-x': `${s.fromX}%`,
+              '--from-y': `${s.fromY}%`,
+              '--to-x': `${s.toX}%`,
+              '--to-y': `${s.toY}%`,
+              '--shell-angle': `${s.angle}deg`,
+            } as React.CSSProperties
+          }
+          aria-hidden="true"
+        />
+      ))}
+
+      {/* Mountain Peak Impact Explosions */}
+      {impacts.map((imp) => (
+        <div
+          key={imp.id}
+          className="xmas-impact-burst"
+          style={{ left: `${imp.x}%`, top: `${imp.y}%` }}
+          aria-hidden="true"
+        >
+          <span className="xmas-impact-ring" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/christmas/explosion.jpg" alt="" />
+          <span className="xmas-impact-dmg">-{imp.damage}% HIT!</span>
+        </div>
+      ))}
+
       {/* Floating Glowing Battle Embers */}
       {EMBER_POSITIONS.map((e, i) => (
         <span
@@ -448,7 +711,11 @@ export default function ChristmasGamePage() {
         <div>
           <div className="xmas-badge" style={{ marginBottom: '6px' }}>
             <span className="xmas-badge-dot" />
-            Live Assault · Mountain Capture
+            {status === 'exploding'
+              ? 'Detonation In Progress!'
+              : fastForwarding
+                ? 'Fast-Forward Assault · 30× Speed'
+                : 'Live Assault · Mountain Capture'}
           </div>
           <div style={{ fontSize: '0.9rem', color: '#d4d4d8' }}>
             Hero Unit: <strong style={{ color: '#ffffff' }}>{heroName}</strong>
@@ -466,7 +733,7 @@ export default function ChristmasGamePage() {
                 fontWeight: 700,
               }}
             >
-              Summit Capture Countdown
+              {fastForwarding ? '⏩ Fast-Forwarding Countdown' : 'Summit Capture Countdown'}
             </div>
             <div className="xmas-timer-digits">
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
@@ -475,17 +742,15 @@ export default function ChristmasGamePage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          {status === 'playing' && allowFastForward && (
-            <button
-              type="button"
-              className="xmas-btn xmas-btn-amber"
-              style={{ padding: '8px 14px', fontSize: '0.8rem' }}
-              onClick={() => finishBattle(true)}
-              title="Development testing only — hidden in production"
-            >
-              ⚡ Test: Fast-Forward Capture
-            </button>
-          )}
+          <button
+            type="button"
+            className="xmas-btn xmas-btn-ghost"
+            style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+            onClick={() => setSoundMuted((m) => !m)}
+            title={soundMuted ? 'Unmute battle sound effects' : 'Mute battle sound effects'}
+          >
+            {soundMuted ? '🔇 Muted' : '🔊 SFX On'}
+          </button>
           <button
             type="button"
             className="xmas-btn xmas-btn-ghost"
@@ -507,10 +772,21 @@ export default function ChristmasGamePage() {
           />
         </svg>
 
-        {/* Target Summit Beacon on Top of Mountain */}
+        {/* Target Summit Beacon + Mountain Fortress HP Bar */}
         <div className="xmas-summit-beacon">
-          <span className="xmas-summit-label">⛰ Summit Target · {altitudeMeters}m / 3000m</span>
+          <span className="xmas-summit-label">
+            {mountainHp <= 0 ? '💥 SUMMIT DESTROYED!' : `⛰ Summit Target · ${altitudeMeters}m / 3000m`}
+          </span>
           <span className="xmas-summit-ring" />
+          <div className="xmas-mountain-hp-wrap">
+            <div className="xmas-mountain-hp-meta">
+              <span>Mountain Fortress</span>
+              <span>{mountainHp}%</span>
+            </div>
+            <div className="xmas-mountain-hp-track">
+              <div className="xmas-mountain-hp-fill" style={{ width: `${mountainHp}%` }} />
+            </div>
+          </div>
         </div>
 
         {/* Upper Ridge Vanguard Group visibly walking across the top of the mountain */}
@@ -523,7 +799,7 @@ export default function ChristmasGamePage() {
 
         {/* Main Hero + Anonymous Squad Walking Group Climbing Uphill (Only Hero Name Shown) */}
         <div
-          className={`xmas-march-group ${status === 'capturing' ? 'is-charging' : ''}`}
+          className={`xmas-march-group ${status === 'capturing' || status === 'exploding' ? 'is-charging' : ''}`}
           style={{
             left: `${groupLeftPct}%`,
             top: `${groupTopPct}%`,
@@ -576,21 +852,50 @@ export default function ChristmasGamePage() {
         </div>
       </main>
 
-      {/* Bottom Progress & Squad Roster */}
+      {/* Bottom Interactive Combat Bar, Progress & Status */}
       <footer className="xmas-hud-bottom">
+        {/* Interactive Fire & Fast-Forward Tactical Controls */}
+        {status === 'playing' && (
+          <div className="xmas-controls-bar">
+            <button
+              type="button"
+              className="xmas-btn-fire"
+              onClick={fireAtMountain}
+              aria-label="Fire at Mountain"
+            >
+              <span>🔥 FIRE AT MOUNTAIN</span>
+            </button>
+
+            <button
+              type="button"
+              className={`xmas-btn-ff ${fastForwarding ? 'is-active' : ''}`}
+              onClick={handleFastForward}
+              aria-label={fastForwarding ? 'Skip to Explosion' : 'Fast Forward Mission'}
+            >
+              {fastForwarding ? '⏭ Skip to Explosion' : '⏩ Fast Forward'}
+            </button>
+
+            <span className="xmas-shots-pill" title="Press Spacebar or click Fire to bombard the mountain">
+              🎯 Hits: {shotsFired}
+            </span>
+          </div>
+        )}
+
         <div className="xmas-progress-track">
           <div className="xmas-progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
 
         <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto' }}>
           <h2 style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.45rem)', fontWeight: 800, marginBottom: '6px' }}>
-            {status === 'capturing'
-              ? 'Breaching the Summit... Selecting Your Christmas Friend!'
-              : 'You are the Hero! Advancing up the Mountain Under Fire...'}
+            {status === 'exploding'
+              ? '💥 Mountain Fortress Exploding! Securing Your Christmas Friend...'
+              : status === 'capturing'
+                ? 'Breaching the Summit... Selecting Your Christmas Friend!'
+                : 'Fire at the Mountain or Hold Until 00:00 to Detonate the Summit!'}
           </h2>
           <p style={{ fontSize: '0.88rem', color: '#a1a1aa' }}>
-            Hold the line until 00:00 — your Christmas Friend&apos;s identity stays secret until the
-            mountain is captured!
+            Tap <strong>🔥 FIRE AT MOUNTAIN</strong> (or press <strong>Space</strong>) to blast the
+            fortress, or click <strong>⏩ Fast Forward</strong> to speed up the assault.
           </p>
 
           {errorMsg && (
@@ -601,19 +906,70 @@ export default function ChristmasGamePage() {
 
           <div className="xmas-friends-chips">
             <span className="xmas-friend-chip" style={{ borderColor: 'rgba(255, 176, 0, 0.35)', color: '#fde68a' }}>
-              🔒 Christmas Friend Name Locked · Reveals on Summit Capture
+              🔒 Christmas Friend Name Locked · Reveals When the Mountain Explodes
             </span>
           </div>
         </div>
       </footer>
 
-      {/* Victory Overlay — Mountain Captured & Christmas Friend Reveal */}
+      {/* Cinematic Mountain Explosion Overlay (plays for 2.8s on Mission Complete!) */}
+      {status === 'exploding' && (
+        <div className="xmas-explosion-overlay" role="status" aria-live="assertive">
+          <div className="xmas-mega-flash" />
+          <div className="xmas-mega-shockwave" />
+          <div className="xmas-mega-shockwave is-wave-2" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="xmas-mega-fireball" src="/christmas/explosion.jpg" alt="Mountain exploding" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="xmas-mega-fireball is-fire-2" src="/christmas/explosion.jpg" alt="" />
+
+          {EXPLOSION_DEBRIS.map((d, idx) => (
+            <span
+              key={idx}
+              className="xmas-debris-shard"
+              style={
+                {
+                  '--dx': d.dx,
+                  '--dy': d.dy,
+                  '--size': d.size,
+                  '--rot': d.rot,
+                  '--delay': d.delay,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+
+          <div className="xmas-explosion-banner">
+            <div className="xmas-badge" style={{ margin: '0 auto 10px' }}>
+              <span className="xmas-badge-dot" />
+              Mission Complete · Target Obliterated
+            </div>
+            <h1
+              style={{
+                fontSize: 'clamp(1.6rem, 4.5vw, 2.4rem)',
+                fontWeight: 900,
+                marginBottom: '6px',
+                background: 'linear-gradient(135deg, #FEF08A 0%, #FFB000 45%, #FF5A00 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              💥 MOUNTAIN EXPLODED!
+            </h1>
+            <p style={{ fontSize: '0.95rem', color: '#f4f4f5' }}>
+              Summit breached! Revealing your Christmas Friend...
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Victory Overlay — Mountain Exploded & Christmas Friend Reveal */}
       {status === 'victory' && (
         <div className="xmas-victory-overlay">
           <div className="xmas-victory-card">
             <div className="xmas-badge" style={{ margin: '0 auto 14px' }}>
               <span className="xmas-badge-dot" />
-              Mission Accomplished · One Chance Complete
+              Mission Accomplished · Mountain Destroyed
             </div>
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -633,12 +989,12 @@ export default function ChristmasGamePage() {
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              Mountain Captured!
+              💥 Mountain Exploded &amp; Captured!
             </h1>
 
             <p style={{ fontSize: '0.95rem', color: '#d4d4d8', marginBottom: '18px' }}>
-              <strong>{heroName}</strong>, you and your partner planted the flag at the summit.
-              Your Christmas Friend is:
+              <strong>{heroName}</strong>, the summit fortress is destroyed and your flag is planted
+              {shotsFired > 0 ? ` (${shotsFired} artillery hits!)` : ''}. Your Christmas Friend is:
             </p>
 
             {pairedFriend ? (

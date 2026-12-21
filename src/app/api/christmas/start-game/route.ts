@@ -99,6 +99,6 @@ export async function POST(req: NextRequest) {
     startedAt: startedAt.toISOString(),
     durationSeconds: CHRISTMAS_GAME_DURATION_SECONDS,
     remainingSeconds,
-    allowFastForward: process.env.NODE_ENV !== 'production',
+    allowFastForward: true,
   });
 }
