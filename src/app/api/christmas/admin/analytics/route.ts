@@ -1,0 +1,39 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireChristmasAdmin } from '@/lib/christmas/auth';
+import {
+  getChristmasSettings,
+  isPlayerActive,
+  listAllChristmasPlayers,
+  listRecentChristmasLogs,
+} from '@/lib/christmas/store';
+
+export async function GET(req: NextRequest) {
+  const auth = await requireChristmasAdmin(req);
+  if (auth.errorResponse) return auth.errorResponse;
+
+  const [players, settings, logs] = await Promise.all([
+    listAllChristmasPlayers(),
+    getChristmasSettings(),
+    listRecentChristmasLogs(200),
+  ]);
+
+  const totalRegistered = players.length;
+  const activePlayers = players.filter(isPlayerActive);
+  const activeCount = activePlayers.length;
+  const deactivatedCount = totalRegistered - activeCount;
+  const played = activePlayers.filter((u) => u.hasPlayed).length;
+  const notPlayed = activeCount - played;
+
+  return NextResponse.json({
+    total_registered: totalRegistered,
+    active_players: activeCount,
+    deactivated_players: deactivatedCount,
+    is_even_active: activeCount >= 2 && activeCount % 2 === 0,
+    played,
+    not_played: notPlayed,
+    pairings_count: played,
+    game_started: settings.gameStarted,
+    started_at: settings.startedAt ? new Date(settings.startedAt).toISOString() : null,
+    logs_count: logs.length,
+  });
+}

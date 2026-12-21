@@ -30,6 +30,11 @@ import {
 } from './types';
 import { hashPassword, encryptSecret } from './security-crypto';
 import { ADMIN_SERVICES_CATALOG, SavedServiceConfig } from './services-catalog';
+import {
+  ChristmasUserRecord,
+  ChristmasSettingsRecord,
+  ChristmasLogRecord,
+} from './christmas/types';
 
 let cachedClient: MongoClient | null = null;
 let cachedDb: Db | null = null;
@@ -63,6 +68,9 @@ interface FallbackStoreData {
   chat_messages: ChatMessageRecord[];
   audit_events: AuditEventRecord[];
   rate_limits: Array<{ _id: string; key: string; count: number; expiresAt: Date }>;
+  christmas_users: ChristmasUserRecord[];
+  christmas_settings: ChristmasSettingsRecord[];
+  christmas_logs: ChristmasLogRecord[];
 }
 
 const FALLBACK_FILE =
@@ -1059,6 +1067,9 @@ function getDefaultSeedStore(): FallbackStoreData {
     chat_messages: [],
     audit_events: auditEvents,
     rate_limits: [],
+    christmas_users: [],
+    christmas_settings: [],
+    christmas_logs: [],
   };
 }
 
@@ -1067,7 +1078,11 @@ function loadFallbackStore(): FallbackStoreData {
   try {
     if (fs.existsSync(FALLBACK_FILE)) {
       const raw = fs.readFileSync(FALLBACK_FILE, 'utf8');
-      memoryStore = reviveDates(JSON.parse(raw)) as FallbackStoreData;
+      const parsed = reviveDates(JSON.parse(raw)) as FallbackStoreData;
+      if (!Array.isArray(parsed.christmas_users)) parsed.christmas_users = [];
+      if (!Array.isArray(parsed.christmas_settings)) parsed.christmas_settings = [];
+      if (!Array.isArray(parsed.christmas_logs)) parsed.christmas_logs = [];
+      memoryStore = parsed;
       return memoryStore;
     }
   } catch {
@@ -1487,6 +1502,11 @@ export async function ensureDatabaseIndexes(): Promise<{
   // Audit events: workspace + timestamp
   await db.collection('audit_events').createIndex({ workspaceId: 1, createdAt: -1 });
   created.push('audit_events.workspace_createdAt');
+
+  // Christmas Friend Selector collections
+  await db.collection('christmas_users').createIndex({ phone: 1 }, { unique: true });
+  await db.collection('christmas_logs').createIndex({ timestamp: -1 });
+  created.push('christmas_users.phone_unique', 'christmas_logs.timestamp_desc');
 
   return {
     mode: db.isMongoConnected ? 'mongodb' : 'local_document_store',

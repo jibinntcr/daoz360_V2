@@ -1,0 +1,29 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireChristmasAdmin } from '@/lib/christmas/auth';
+import { isPlayerActive, listAllChristmasPlayers } from '@/lib/christmas/store';
+
+export async function GET(req: NextRequest) {
+  const auth = await requireChristmasAdmin(req);
+  if (auth.errorResponse) return auth.errorResponse;
+
+  const players = await listAllChristmasPlayers();
+  const byId = new Map(players.map((u) => [u._id, u]));
+
+  const result = players.map((u) => {
+    const friend = u.selectedFriendId ? byId.get(u.selectedFriendId) : null;
+    return {
+      id: u._id,
+      name: u.name,
+      phone: u.phone,
+      is_active: isPlayerActive(u),
+      has_played: u.hasPlayed,
+      friend_id: friend?._id || null,
+      friend_name: friend?.name || null,
+      friend_phone: friend?.phone || null,
+      paired_at: u.pairedAt ? new Date(u.pairedAt).toISOString() : null,
+      created_at: new Date(u.createdAt).toISOString(),
+    };
+  });
+
+  return NextResponse.json(result);
+}

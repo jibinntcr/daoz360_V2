@@ -1,0 +1,50 @@
+export interface ChristmasUserRecord {
+  _id: string;
+  name: string;
+  phone: string;
+  passwordHash: string;
+  isAdmin: boolean;
+  isActive?: boolean;
+  hasPlayed: boolean;
+  selectedFriendId: string | null;
+  pairedAt: Date | null;
+  gameStartedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ChristmasSettingsRecord {
+  _id: string;
+  gameStarted: boolean;
+  startedAt: Date | null;
+  updatedAt: Date;
+}
+
+export interface ChristmasLogRecord {
+  _id: string;
+  userId: string | null;
+  userName?: string;
+  action:
+    | 'register'
+    | 'login'
+    | 'start_game'
+    | 'select_friend'
+    | 'admin_start_play'
+    | 'admin_pause_play'
+    | 'admin_edit_user'
+    | 'admin_toggle_active'
+    | 'admin_delete_user'
+    | 'admin_reset_password'
+    | 'admin_export_excel';
+  details: string;
+  timestamp: Date;
+}
+
+export interface ChristmasJwtPayload {
+  sub: string;
+  phone: string;
+  name: string;
+  isAdmin: boolean;
+  iat: number;
+  exp: number;
+}
