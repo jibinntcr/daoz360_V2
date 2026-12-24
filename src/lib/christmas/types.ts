@@ -2,6 +2,12 @@ export interface ChristmasUserRecord {
   _id: string;
   name: string;
   phone: string;
+  email?: string;
+  deliveryAddress?: string;
+  city?: string;
+  state?: string;
+  department?: string;
+  wishlist?: string;
   passwordHash: string;
   isAdmin: boolean;
   isActive?: boolean;
@@ -13,6 +19,11 @@ export interface ChristmasUserRecord {
   giftPhotoUrl?: string | null;
   giftNote?: string | null;
   giftReceivedAt?: Date | null;
+  score?: number;
+  activityPoints?: Record<string, number>;
+  puzzleSolved?: boolean;
+  puzzleAttempts?: number;
+  puzzleCluesUnlocked?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -20,6 +31,7 @@ export interface ChristmasUserRecord {
 export interface ChristmasSettingsRecord {
   _id: string;
   gameStarted: boolean;
+  puzzleEnabled?: boolean;
   startedAt: Date | null;
   updatedAt: Date;
 }
@@ -31,16 +43,21 @@ export interface ChristmasLogRecord {
   action:
     | 'register'
     | 'login'
+    | 'change_password'
     | 'start_game'
     | 'select_friend'
     | 'upload_gift_photo'
     | 'remove_gift_photo'
+    | 'activity_score'
+    | 'puzzle_guess'
     | 'admin_start_play'
     | 'admin_pause_play'
+    | 'admin_toggle_puzzle'
     | 'admin_edit_user'
     | 'admin_toggle_active'
     | 'admin_delete_user'
     | 'admin_reset_password'
+    | 'admin_import_users'
     | 'admin_export_excel';
   details: string;
   timestamp: Date;

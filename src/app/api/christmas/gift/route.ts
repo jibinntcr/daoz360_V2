@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { requireChristmasUser } from '@/lib/christmas/auth';
-import { logChristmasAction } from '@/lib/christmas/store';
+import { awardChristmasActivity, logChristmasAction } from '@/lib/christmas/store';
 
 const MAX_PHOTO_DATA_URL_LENGTH = 2_000_000; // ~1.5 MB base64 image payload
 const MAX_NOTE_LENGTH = 240;
@@ -74,9 +74,15 @@ export async function POST(req: NextRequest) {
       : 'Uploaded Christmas gift received photo',
   });
 
+  const reward = await awardChristmasActivity(user._id, user.name, 'upload_gift_photo');
+
   return NextResponse.json({
     ok: true,
-    message: 'Christmas gift photo uploaded! Marked as Gift Received.',
+    message: reward.awarded
+      ? `Christmas gift photo uploaded! Marked as Gift Received (+${reward.pointsAdded} pts).`
+      : 'Christmas gift photo uploaded! Marked as Gift Received.',
+    pointsAdded: reward.pointsAdded,
+    totalScore: reward.totalScore,
     gift: {
       giftReceived: true,
       giftPhotoUrl: photoDataUrl,

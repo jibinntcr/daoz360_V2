@@ -9,12 +9,14 @@ interface AnalyticsData {
   active_players: number;
   deactivated_players: number;
   is_even_active: boolean;
+  can_start_play?: boolean;
   played: number;
   not_played: number;
   pairings_count: number;
   gift_received: number;
   gift_not_received: number;
   game_started: boolean;
+  puzzle_enabled?: boolean;
   started_at: string | null;
   logs_count: number;
 }
@@ -23,23 +25,35 @@ interface AdminUserRow {
   id: string;
   name: string;
   phone: string;
+  email: string;
+  delivery_address: string;
+  city: string;
+  state: string;
+  department: string;
+  wishlist: string;
   is_active: boolean;
   has_played: boolean;
   friend_name: string | null;
   friend_phone: string | null;
+  friend_email: string | null;
   paired_at: string | null;
   gift_received: boolean;
   gift_photo_url: string | null;
   gift_note: string;
   gift_received_at: string | null;
+  score?: number;
+  puzzle_solved?: boolean;
   created_at: string;
 }
 
 interface PairingRow {
   hero: string;
   hero_phone: string;
+  hero_email?: string;
   friend: string;
   friend_phone: string;
+  friend_email?: string;
+  friend_address?: string;
   is_mutual?: boolean;
   paired_at: string | null;
 }
@@ -75,7 +89,9 @@ export default function ChristmasAdminPage() {
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [editAddress, setEditAddress] = useState('');
 
   // Modal states
   const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
@@ -215,6 +231,29 @@ export default function ChristmasAdminPage() {
     setBusyAction(false);
   };
 
+  const handleTogglePuzzle = async (nextEnabled: boolean) => {
+    setBusyAction(true);
+    setBanner(null);
+    try {
+      const res = await fetch('/api/christmas/admin/puzzle-toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ puzzleEnabled: nextEnabled }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBanner({ type: 'error', text: data.message || 'Could not update puzzle visibility.' });
+      } else {
+        setBanner({ type: 'success', text: data.message });
+        notify(data.message);
+        await loadAll();
+      }
+    } catch {
+      setBanner({ type: 'error', text: 'Network error while toggling puzzle.' });
+    }
+    setBusyAction(false);
+  };
+
   const handleSaveEdit = async (id: string) => {
     setBusyAction(true);
     setBanner(null);
@@ -222,7 +261,12 @@ export default function ChristmasAdminPage() {
       const res = await fetch(`/api/christmas/admin/users/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify({ name: editName, phone: editPhone }),
+        body: JSON.stringify({
+          name: editName,
+          email: editEmail,
+          phone: editPhone,
+          deliveryAddress: editAddress,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -364,7 +408,11 @@ export default function ChristmasAdminPage() {
     if (!q) return true;
     return (
       u.name.toLowerCase().includes(q) ||
-      u.phone.toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.phone || '').toLowerCase().includes(q) ||
+      (u.delivery_address || '').toLowerCase().includes(q) ||
+      (u.city || '').toLowerCase().includes(q) ||
+      (u.state || '').toLowerCase().includes(q) ||
       (u.friend_name || '').toLowerCase().includes(q) ||
       (u.gift_note || '').toLowerCase().includes(q)
     );
@@ -375,17 +423,17 @@ export default function ChristmasAdminPage() {
       {/* Sticky Midnight Winter 3D Admin Topbar */}
       <div className="topbar-wrap">
         <header>
-          <Link href="/christmas" className="brand" aria-label="Go to Secret Santa 2026 Home">
+          <Link href="/secret-santa-2026" className="brand" aria-label="Go to Secret Santa 2026 Home">
             <SecretSantaGiftLogo />
             <div className="wordmark-row">
               <span className="wordmark">Secret Santa</span>
-              <span className="year-pill">Admin</span>
+              <span className="year-pill">2026 Admin</span>
             </div>
           </Link>
 
           <div className="nav-3d-dock">
-            <Link href="/christmas" className="nav-3d-item" style={{ textDecoration: 'none' }}>
-              ← Public Christmas Page
+            <Link href="/secret-santa-2026" className="nav-3d-item" style={{ textDecoration: 'none' }}>
+              ← Public Secret Santa 2026
             </Link>
             {isAuthed ? (
               <button
@@ -472,7 +520,7 @@ export default function ChristmasAdminPage() {
                   <p>
                     {analytics?.game_started
                       ? 'Play is currently LIVE! Active players can play the festive games and unwrap their Christmas Friend.'
-                      : 'Play is locked in standby. Ensure an even number of active players, then click START PLAY.'}
+                      : 'Play is locked in standby. Odd or even groups (2+ active players) are supported — click START PLAY when ready.'}
                   </p>
                 </div>
               </div>
@@ -495,6 +543,26 @@ export default function ChristmasAdminPage() {
                     className="btn-green-solid"
                   >
                     ▶ START PLAY
+                  </button>
+                )}
+                {analytics?.puzzle_enabled ? (
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleTogglePuzzle(false)}
+                    className="gold-cta-btn"
+                    style={{ minHeight: 44, padding: '10px 16px', fontSize: 13.5 }}
+                  >
+                    🧩 Santa Puzzle: ON (Hide)
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => handleTogglePuzzle(true)}
+                    className="header-btn"
+                  >
+                    🔒 Enable Santa Puzzle
                   </button>
                 )}
                 <button
@@ -520,17 +588,23 @@ export default function ChristmasAdminPage() {
                 <div className="kpi-top">
                   <span className="kpi-label">Active Players</span>
                   <span
-                    className={`status-pill ${analytics?.is_even_active ? 'green' : 'gold'}`}
+                    className={`status-pill ${
+                      (analytics?.can_start_play ?? (analytics?.active_players ?? 0) >= 2)
+                        ? 'green'
+                        : 'gold'
+                    }`}
                   >
-                    {analytics?.is_even_active ? 'Even ✓' : 'Odd — Adjust!'}
+                    {(analytics?.can_start_play ?? (analytics?.active_players ?? 0) >= 2)
+                      ? 'Ready ✓'
+                      : 'Need 2+'}
                   </span>
                 </div>
                 <div className="kpi-value">
                   {analytics?.active_players ?? 0} Active / {analytics?.total_registered ?? 0} Total
                 </div>
                 <p className="kpi-sub">
-                  {analytics?.deactivated_players ?? 0} deactivated · Even active count required to
-                  START PLAY
+                  {analytics?.deactivated_players ?? 0} deactivated · Odd &amp; even groups
+                  supported (no mutual A↔B loops)
                 </p>
               </div>
 
@@ -623,9 +697,9 @@ export default function ChristmasAdminPage() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name, phone, friend, or note..."
+                  placeholder="Search by name, email, phone, address..."
                   className="field-input"
-                  style={{ maxWidth: 290 }}
+                  style={{ maxWidth: 310 }}
                 />
               </div>
 
@@ -676,18 +750,21 @@ export default function ChristmasAdminPage() {
                   <thead>
                     <tr>
                       <th>Name</th>
+                      <th>Email</th>
                       <th>Phone</th>
+                      <th>Delivery Address</th>
                       <th>Status</th>
                       <th>Game</th>
                       <th>Christmas Friend</th>
                       <th>Christmas Gift</th>
+                      <th>Score</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>
+                        <td colSpan={10} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>
                           No participants match this filter.
                         </td>
                       </tr>
@@ -703,10 +780,23 @@ export default function ChristmasAdminPage() {
                                   value={editName}
                                   onChange={(e) => setEditName(e.target.value)}
                                   className="field-input"
-                                  style={{ padding: '6px 10px', fontSize: 13.5 }}
+                                  style={{ padding: '6px 10px', fontSize: 13.5, minWidth: 140 }}
                                 />
                               ) : (
                                 <strong>{u.name}</strong>
+                              )}
+                            </td>
+                            <td>
+                              {isEditing ? (
+                                <input
+                                  type="email"
+                                  value={editEmail}
+                                  onChange={(e) => setEditEmail(e.target.value)}
+                                  className="field-input"
+                                  style={{ padding: '6px 10px', fontSize: 13.5, minWidth: 180 }}
+                                />
+                              ) : (
+                                u.email || <span style={{ color: 'var(--muted)' }}>—</span>
                               )}
                             </td>
                             <td>
@@ -716,10 +806,29 @@ export default function ChristmasAdminPage() {
                                   value={editPhone}
                                   onChange={(e) => setEditPhone(e.target.value)}
                                   className="field-input"
-                                  style={{ padding: '6px 10px', fontSize: 13.5 }}
+                                  style={{ padding: '6px 10px', fontSize: 13.5, minWidth: 120 }}
                                 />
                               ) : (
-                                u.phone
+                                u.phone || <span style={{ color: 'var(--muted)' }}>—</span>
+                              )}
+                            </td>
+                            <td style={{ maxWidth: 240, whiteSpace: 'normal', fontSize: 13 }}>
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={editAddress}
+                                  onChange={(e) => setEditAddress(e.target.value)}
+                                  className="field-input"
+                                  style={{ padding: '6px 10px', fontSize: 13.5, minWidth: 200 }}
+                                />
+                              ) : u.delivery_address ? (
+                                <span title={u.delivery_address}>
+                                  {u.delivery_address.length > 58
+                                    ? `${u.delivery_address.slice(0, 58)}…`
+                                    : u.delivery_address}
+                                </span>
+                              ) : (
+                                <span style={{ color: 'var(--muted)' }}>—</span>
                               )}
                             </td>
                             <td>
@@ -763,6 +872,11 @@ export default function ChristmasAdminPage() {
                               )}
                             </td>
                             <td>
+                              <strong style={{ color: 'var(--midnight)' }}>
+                                🏆 {u.score ?? 0}
+                              </strong>
+                            </td>
+                            <td>
                               <div className="admin-action-row">
                                 {isEditing ? (
                                   <>
@@ -789,7 +903,9 @@ export default function ChristmasAdminPage() {
                                       onClick={() => {
                                         setEditingId(u.id);
                                         setEditName(u.name);
-                                        setEditPhone(u.phone);
+                                        setEditEmail(u.email || '');
+                                        setEditPhone(u.phone || '');
+                                        setEditAddress(u.delivery_address || '');
                                       }}
                                       className="secondary btn-sm"
                                     >
@@ -854,9 +970,9 @@ export default function ChristmasAdminPage() {
                   <thead>
                     <tr>
                       <th>Player</th>
-                      <th>Player Phone</th>
+                      <th>Player Contact</th>
                       <th>→ Assigned Christmas Friend</th>
-                      <th>Friend Phone</th>
+                      <th>Friend Contact</th>
                       <th>Paired At</th>
                     </tr>
                   </thead>
@@ -873,16 +989,11 @@ export default function ChristmasAdminPage() {
                           <td>
                             <strong>{p.hero}</strong>
                           </td>
-                          <td>{p.hero_phone}</td>
+                          <td>{p.hero_email || p.hero_phone || '—'}</td>
                           <td>
                             <strong style={{ color: 'var(--crimson)' }}>🎄 {p.friend}</strong>
-                            {p.is_mutual ? (
-                              <span className="status-pill gold" style={{ marginLeft: 8 }}>
-                                Mutual
-                              </span>
-                            ) : null}
                           </td>
-                          <td>{p.friend_phone}</td>
+                          <td>{p.friend_email || p.friend_phone || '—'}</td>
                           <td style={{ color: 'var(--muted)', fontSize: 13 }}>
                             {p.paired_at ? new Date(p.paired_at).toLocaleString() : '—'}
                           </td>
@@ -939,8 +1050,8 @@ export default function ChristmasAdminPage() {
           <strong>Secret Santa 2026</strong> · Organizer Console
         </div>
         <div>
-          <Link href="/christmas" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-            ← Back to Public Secret Santa Page
+          <Link href="/secret-santa-2026" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
+            ← Back to Public Secret Santa 2026 Page
           </Link>
         </div>
       </footer>

@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     // default is START PLAY (true)
   }
 
-  // Enforce even number of active players before opening the game
+  // Allow any group of 2 or more active players (odd or even — single-cycle pairing prevents deadlocks & A<->B loops)
   if (nextState) {
     const activePlayers = await listActiveChristmasPlayers();
     const activeCount = activePlayers.length;
@@ -29,16 +29,6 @@ export async function POST(req: NextRequest) {
         {
           code: 'NOT_ENOUGH_PLAYERS',
           message: `Need at least 2 active players to start the game (currently ${activeCount}).`,
-          active_players: activeCount,
-        },
-        { status: 400 }
-      );
-    }
-    if (activeCount % 2 !== 0) {
-      return NextResponse.json(
-        {
-          code: 'ODD_PLAYER_COUNT',
-          message: `Cannot start with an odd number of active players (${activeCount}). Only an even number of players can participate — please deactivate 1 player in the user table (or wait for 1 more registration) first.`,
           active_players: activeCount,
         },
         { status: 400 }

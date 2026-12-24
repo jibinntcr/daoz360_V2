@@ -1,6 +1,5 @@
-import React from 'react';
-import { SecretSantaApp } from '@/components/christmas/SecretSantaApp';
+import { redirect } from 'next/navigation';
 
-export default function ChristmasLoginPage() {
-  return <SecretSantaApp initialAuthTab="login" initialLoggedInView="overview" />;
+export default function ChristmasLoginRedirectPage() {
+  redirect('/secret-santa-2026');
 }

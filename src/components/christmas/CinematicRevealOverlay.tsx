@@ -7,6 +7,12 @@ export interface RevealedFriendDetails {
   id?: string;
   name: string;
   phone: string;
+  email?: string;
+  deliveryAddress?: string;
+  city?: string;
+  state?: string;
+  department?: string;
+  wishlist?: string;
 }
 
 function getInitials(name: string): string {
@@ -266,7 +272,11 @@ export function CinematicRevealOverlay({
 
             <div className="grand-avatar">{getInitials(friend.name)}</div>
             <h1 className="grand-friend-name">{friend.name}</h1>
-            <div className="grand-friend-loc">📞 {friend.phone}</div>
+            <div className="grand-friend-loc">
+              {[friend.email ? `✉ ${friend.email}` : '', friend.phone ? `📞 ${friend.phone}` : '']
+                .filter(Boolean)
+                .join('  ·  ')}
+            </div>
           </div>
 
           <div className="grand-reveal-body">
@@ -275,16 +285,49 @@ export function CinematicRevealOverlay({
                 <span className="detail-label">Assigned Christmas Friend</span>
                 <p>
                   <strong>Name:</strong> {friend.name}
-                  <br />
-                  <strong>Phone Number:</strong> {friend.phone}
+                  {friend.email ? (
+                    <>
+                      <br />
+                      <strong>Email:</strong> {friend.email}
+                    </>
+                  ) : null}
+                  {friend.phone ? (
+                    <>
+                      <br />
+                      <strong>Phone:</strong> {friend.phone}
+                    </>
+                  ) : null}
+                  {friend.department ? (
+                    <>
+                      <br />
+                      <strong>Department:</strong> {friend.department}
+                    </>
+                  ) : null}
                 </p>
               </div>
 
               <div className="grand-detail-card">
-                <span className="detail-label">One Chance · Permanent Match</span>
+                <span className="detail-label">Delivery Address &amp; Wishlist</span>
                 <p>
-                  Your confidential Secret Santa pairing has been locked in and recorded. Keep the
-                  identity a surprise until gift exchange day!
+                  {friend.deliveryAddress ? (
+                    <>
+                      <strong>Address:</strong> {friend.deliveryAddress}
+                      {friend.city || friend.state
+                        ? ` (${[friend.city, friend.state].filter(Boolean).join(', ')})`
+                        : ''}
+                    </>
+                  ) : (
+                    <span>
+                      Your confidential Secret Santa pairing has been locked in and recorded. Keep
+                      the identity a surprise until gift exchange day!
+                    </span>
+                  )}
+                  {friend.wishlist ? (
+                    <>
+                      <br />
+                      <strong>Wishlist:</strong> {friend.wishlist}
+                    </>
+                  ) : null}
                 </p>
               </div>
             </div>

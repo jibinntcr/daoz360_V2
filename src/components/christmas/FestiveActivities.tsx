@@ -954,7 +954,8 @@ export function FestiveActivities({
   soundEnabled,
   onTriggerReveal,
   onViewFriendInstant,
-  onOpenGreetingCard
+  onOpenGreetingCard,
+  onActivityComplete,
 }: {
   firstName: string;
   hasRevealedFriend: boolean;
@@ -963,15 +964,21 @@ export function FestiveActivities({
   onTriggerReveal: () => void;
   onViewFriendInstant: () => void;
   onOpenGreetingCard: () => void;
+  onActivityComplete?: (activityId: Exclude<ActivityId, 'hub'>) => void;
 }) {
   const [active, setActive] = useState<ActivityId>('hub');
+
+  const handleComplete = (activityId: Exclude<ActivityId, 'hub'>) => {
+    onActivityComplete?.(activityId);
+    onTriggerReveal();
+  };
 
   if (active === 'wheel') {
     return (
       <MagicWheelActivity
         reducedMotion={reducedMotion}
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('wheel')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />
@@ -983,7 +990,7 @@ export function FestiveActivities({
       <MysteryGiftBoxActivity
         reducedMotion={reducedMotion}
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('mystery_box')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />
@@ -994,7 +1001,7 @@ export function FestiveActivities({
     return (
       <GiftDashActivity
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('gift_dash')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />
@@ -1006,7 +1013,7 @@ export function FestiveActivities({
       <GoldenEnvelopeActivity
         reducedMotion={reducedMotion}
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('golden_envelope')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />
@@ -1018,7 +1025,7 @@ export function FestiveActivities({
       <MagicSnowGlobeActivity
         reducedMotion={reducedMotion}
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('snow_globe')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />
@@ -1029,7 +1036,7 @@ export function FestiveActivities({
     return (
       <FestiveMemoryActivity
         soundEnabled={soundEnabled}
-        onUnlockReveal={onTriggerReveal}
+        onUnlockReveal={() => handleComplete('memory_match')}
         onSkip={onTriggerReveal}
         onBack={() => setActive('hub')}
       />

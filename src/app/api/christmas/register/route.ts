@@ -4,8 +4,10 @@ import { hashPassword } from '@/lib/security-crypto';
 import {
   ensureChristmasInitialized,
   generateChristmasId,
+  getChristmasUserByEmail,
   getChristmasUserByPhone,
   logChristmasAction,
+  normalizeEmail,
   normalizePhone,
   phoneDigitsOnly,
 } from '@/lib/christmas/store';
@@ -15,12 +17,15 @@ export async function POST(req: NextRequest) {
     await ensureChristmasInitialized();
     const body = await req.json();
     const name = String(body?.name || '').trim();
-    const phone = normalizePhone(String(body?.phone || ''));
+    const rawPhone = String(body?.phone || '').trim();
+    const phone = rawPhone ? normalizePhone(rawPhone) : '';
+    const email = normalizeEmail(String(body?.email || ''));
+    const deliveryAddress = String(body?.deliveryAddress || body?.address || '').trim();
     const password = String(body?.password || '');
 
-    if (!name || !phone || !password) {
+    if (!name || (!phone && !email) || !password) {
       return NextResponse.json(
-        { message: 'Name, phone number, and password are all required.' },
+        { message: 'Name, email or phone number, and password are required.' },
         { status: 400 }
       );
     }
@@ -32,33 +37,50 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (phone.toLowerCase() === 'admin') {
+    if (phone.toLowerCase() === 'admin' || email === 'admin') {
       return NextResponse.json(
-        { message: 'That phone identifier is reserved.' },
+        { message: 'That identifier is reserved.' },
         { status: 400 }
       );
     }
 
-    const digits = phoneDigitsOnly(phone);
-    if (digits.length < 6 || digits.length > 15) {
-      return NextResponse.json(
-        { message: 'Please enter a valid phone number (6 to 15 digits).' },
-        { status: 400 }
-      );
+    if (phone) {
+      const digits = phoneDigitsOnly(phone);
+      if (digits.length < 6 || digits.length > 15) {
+        return NextResponse.json(
+          { message: 'Please enter a valid phone number (6 to 15 digits).' },
+          { status: 400 }
+        );
+      }
+      const existingByPhone = await getChristmasUserByPhone(phone);
+      if (existingByPhone) {
+        return NextResponse.json(
+          { message: 'This phone number is already registered.' },
+          { status: 409 }
+        );
+      }
+    }
+
+    if (email) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return NextResponse.json(
+          { message: 'Please enter a valid email address.' },
+          { status: 400 }
+        );
+      }
+      const existingByEmail = await getChristmasUserByEmail(email);
+      if (existingByEmail) {
+        return NextResponse.json(
+          { message: 'This email address is already registered.' },
+          { status: 409 }
+        );
+      }
     }
 
     if (password.length < 4) {
       return NextResponse.json(
         { message: 'Password must be at least 4 characters long.' },
         { status: 400 }
-      );
-    }
-
-    const existing = await getChristmasUserByPhone(phone);
-    if (existing) {
-      return NextResponse.json(
-        { message: 'This phone number is already registered.' },
-        { status: 409 }
       );
     }
 
@@ -70,6 +92,12 @@ export async function POST(req: NextRequest) {
       _id: userId,
       name,
       phone,
+      email,
+      deliveryAddress,
+      city: '',
+      state: '',
+      department: '',
+      wishlist: '',
       passwordHash: hashPassword(password),
       isAdmin: false,
       isActive: true,
@@ -77,6 +105,10 @@ export async function POST(req: NextRequest) {
       selectedFriendId: null,
       pairedAt: null,
       gameStartedAt: null,
+      giftReceived: false,
+      giftPhotoUrl: null,
+      giftNote: null,
+      giftReceivedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -85,7 +117,7 @@ export async function POST(req: NextRequest) {
       userId,
       userName: name,
       action: 'register',
-      details: `Registered player "${name}" (${phone})`,
+      details: `Registered player "${name}" (${email || phone})`,
     });
 
     return NextResponse.json(
@@ -95,6 +127,8 @@ export async function POST(req: NextRequest) {
           id: userId,
           name,
           phone,
+          email,
+          deliveryAddress,
         },
       },
       { status: 201 }
@@ -102,7 +136,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     if (err?.code === 11000) {
       return NextResponse.json(
-        { message: 'This phone number is already registered.' },
+        { message: 'This email or phone number is already registered.' },
         { status: 409 }
       );
     }

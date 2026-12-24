@@ -100,11 +100,13 @@ function wrapCanvasParagraphs(
 export function GreetingCardStudio({
   open,
   friendName,
-  onClose
+  onClose,
+  onCardDownloaded,
 }: {
   open: boolean;
   friendName: string;
   onClose: () => void;
+  onCardDownloaded?: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<string>('midnight');
   const [salutation, setSalutation] = useState<string>(
@@ -203,6 +205,7 @@ export function GreetingCardStudio({
     link.download = 'Secret-Santa-2026-Greeting-Card.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
+    onCardDownloaded?.();
   };
 
   return (

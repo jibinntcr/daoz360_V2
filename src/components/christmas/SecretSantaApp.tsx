@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FestiveActivities } from '@/components/christmas/FestiveActivities';
+import { FestiveActivities, type ActivityId } from '@/components/christmas/FestiveActivities';
 import { HumorousLoadingModal } from '@/components/christmas/HumorousLoadingModal';
 import {
   CinematicRevealOverlay,
@@ -11,12 +11,21 @@ import {
 } from '@/components/christmas/CinematicRevealOverlay';
 import { GreetingCardStudio } from '@/components/christmas/GreetingCardStudio';
 import { SecretSantaGiftLogo } from '@/components/christmas/SecretSantaGiftLogo';
+import { SocialPromoCardStudio } from '@/components/christmas/SocialPromoCardStudio';
+import { SecretSantaPuzzleCard } from '@/components/christmas/SecretSantaPuzzleCard';
+import { ScoreboardPanel } from '@/components/christmas/ScoreboardPanel';
 import { playFestiveSound } from '@/lib/christmas/festiveAudio';
 
 interface ChristmasPlayer {
   id: string;
   name: string;
   phone: string;
+  email: string;
+  deliveryAddress: string;
+  city: string;
+  state: string;
+  department: string;
+  wishlist: string;
   isAdmin: boolean;
   isActive: boolean;
   hasPlayed: boolean;
@@ -25,6 +34,8 @@ interface ChristmasPlayer {
   giftPhotoUrl: string | null;
   giftNote: string;
   giftReceivedAt: string | null;
+  score: number;
+  puzzleSolved: boolean;
 }
 
 async function resizeGiftPhotoToDataUrl(file: File, maxDimension = 960): Promise<string> {
@@ -201,12 +212,14 @@ export function SecretSantaApp({
   initialLoggedInView = 'overview',
 }: {
   initialAuthTab?: 'register' | 'login';
-  initialLoggedInView?: 'overview' | 'games' | 'about';
+  initialLoggedInView?: 'overview' | 'games' | 'promo' | 'scoreboard' | 'about';
 }) {
   const router = useRouter();
   const [initializing, setInitializing] = useState(true);
   const [user, setUser] = useState<ChristmasPlayer | null>(null);
   const [gameStarted, setGameStarted] = useState(false);
+  const [puzzleEnabled, setPuzzleEnabled] = useState(false);
+  const [scoreboardRefresh, setScoreboardRefresh] = useState(0);
 
   // Sound is muted by default
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -218,7 +231,9 @@ export function SecretSantaApp({
     if (mq.matches) setReducedMotion(true);
   }, []);
 
-  const [view, setView] = useState<'overview' | 'games' | 'about'>(initialLoggedInView);
+  const [view, setView] = useState<'overview' | 'games' | 'promo' | 'scoreboard' | 'about'>(
+    initialLoggedInView
+  );
   const [publicPage, setPublicPage] = useState<'home' | 'about'>('home');
   const [authTab, setAuthTab] = useState<'register' | 'login'>(initialAuthTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -229,14 +244,26 @@ export function SecretSantaApp({
 
   const [regForm, setRegForm] = useState({
     name: '',
+    email: '',
     phone: '',
+    deliveryAddress: '',
     password: '',
   });
 
   const [loginForm, setLoginForm] = useState({
-    phone: '',
+    identifier: '',
     password: '',
   });
+
+  // Change Password Modal State
+  const [changePwOpen, setChangePwOpen] = useState(false);
+  const [changePwForm, setChangePwForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [changePwBusy, setChangePwBusy] = useState(false);
+  const [changePwError, setChangePwError] = useState<string | null>(null);
 
   // Modals: Humorous Loading, Cinematic Reveal & Greeting Card Studio
   const [humorousLoading, setHumorousLoading] = useState(false);
@@ -288,13 +315,19 @@ export function SecretSantaApp({
         }
         const data = await res.json();
         if (data.user?.isAdmin) {
-          router.push('/christmas/admin');
+          router.push('/secret-santa-2026/admin');
           return;
         }
         const loadedUser: ChristmasPlayer = {
           id: data.user.id,
           name: data.user.name,
-          phone: data.user.phone,
+          phone: data.user.phone || '',
+          email: data.user.email || '',
+          deliveryAddress: data.user.deliveryAddress || '',
+          city: data.user.city || '',
+          state: data.user.state || '',
+          department: data.user.department || '',
+          wishlist: data.user.wishlist || '',
           isAdmin: false,
           isActive: data.user.isActive !== false,
           hasPlayed: Boolean(data.user.hasPlayed),
@@ -303,10 +336,13 @@ export function SecretSantaApp({
           giftPhotoUrl: data.user.giftPhotoUrl || null,
           giftNote: data.user.giftNote || '',
           giftReceivedAt: data.user.giftReceivedAt || null,
+          score: typeof data.user.score === 'number' ? data.user.score : 0,
+          puzzleSolved: Boolean(data.user.puzzleSolved),
         };
         setUser(loadedUser);
         setGiftNoteInput((prev) => (prev ? prev : loadedUser.giftNote));
         setGameStarted(Boolean(data.gameStarted));
+        setPuzzleEnabled(Boolean(data.puzzleEnabled));
         if (loadedUser.hasPlayed && loadedUser.friend) {
           setRevealedFriend(loadedUser.friend);
         }
@@ -344,7 +380,9 @@ export function SecretSantaApp({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: regForm.name.trim(),
+          email: regForm.email.trim(),
           phone: regForm.phone.trim(),
+          deliveryAddress: regForm.deliveryAddress.trim(),
           password: regForm.password,
         }),
       });
@@ -355,11 +393,12 @@ export function SecretSantaApp({
       }
 
       // Auto-login immediately after registering so experience feels seamless
+      const loginIdentifier = regForm.email.trim() || regForm.phone.trim();
       const loginRes = await fetch('/api/christmas/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phone: regForm.phone.trim(),
+          identifier: loginIdentifier,
           password: regForm.password,
         }),
       });
@@ -375,7 +414,7 @@ export function SecretSantaApp({
         notify(`Welcome, ${getFirstName(regForm.name.trim())}!`);
       } else {
         setAuthTab('login');
-        setLoginForm({ phone: regForm.phone.trim(), password: '' });
+        setLoginForm({ identifier: loginIdentifier, password: '' });
         notify('Account created! Please sign in.');
       }
     } catch {
@@ -394,13 +433,13 @@ export function SecretSantaApp({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phone: loginForm.phone.trim(),
+          identifier: loginForm.identifier.trim(),
           password: loginForm.password,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setAuthError(data.message || 'Invalid phone number or password.');
+        setAuthError(data.message || 'Invalid email/phone or password.');
         return;
       }
 
@@ -411,7 +450,7 @@ export function SecretSantaApp({
       }
 
       if (isAdmin) {
-        router.push('/christmas/admin');
+        router.push('/secret-santa-2026/admin');
         return;
       }
 
@@ -560,8 +599,89 @@ export function SecretSantaApp({
     [user, revealedFriend, gameStarted, reducedMotion, getAuthHeaders, loadSession, notify]
   );
 
+  const recordActivity = useCallback(
+    async (activityKey: string) => {
+      try {
+        const res = await fetch('/api/christmas/activity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+          body: JSON.stringify({ activityKey }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.totalScore === 'number') {
+          setUser((prev) => (prev ? { ...prev, score: data.totalScore } : prev));
+          setScoreboardRefresh((v) => v + 1);
+        }
+        if (data.awarded && data.pointsAdded > 0) {
+          notify(`🏆 +${data.pointsAdded} Scoreboard pts · ${data.label}`);
+        }
+      } catch {
+        // ignore network hiccup
+      }
+    },
+    [getAuthHeaders, notify]
+  );
+
+  const handleMiniGameComplete = useCallback(
+    (activityId: Exclude<ActivityId, 'hub'>) => {
+      recordActivity(`play_game_${activityId}`);
+    },
+    [recordActivity]
+  );
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChangePwError(null);
+    if (changePwForm.newPassword.length < 4) {
+      setChangePwError('New password must be at least 4 characters long.');
+      return;
+    }
+    if (changePwForm.newPassword !== changePwForm.confirmPassword) {
+      setChangePwError('New password and confirmation do not match.');
+      return;
+    }
+    setChangePwBusy(true);
+    try {
+      const res = await fetch('/api/christmas/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({
+          currentPassword: changePwForm.currentPassword,
+          newPassword: changePwForm.newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setChangePwError(data.message || 'Could not update password.');
+        return;
+      }
+      setChangePwOpen(false);
+      setChangePwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      if (typeof data.totalScore === 'number') {
+        setUser((prev) => (prev ? { ...prev, score: data.totalScore } : prev));
+        setScoreboardRefresh((v) => v + 1);
+      }
+      notify(data.message || '🔑 Password updated successfully!');
+    } catch {
+      setChangePwError('Network error while updating password.');
+    } finally {
+      setChangePwBusy(false);
+    }
+  };
+
   const handleCopyFriendDetails = (f: RevealedFriendDetails) => {
-    const text = `My Secret Santa 2026 Christmas Friend:\nName: ${f.name}\nPhone: ${f.phone}`;
+    const lines = [
+      'My Secret Santa 2026 Christmas Friend:',
+      `Name: ${f.name}`,
+      f.email ? `Email: ${f.email}` : '',
+      f.phone ? `Phone: ${f.phone}` : '',
+      f.deliveryAddress ? `Delivery Address: ${f.deliveryAddress}` : '',
+      f.city || f.state ? `Location: ${[f.city, f.state].filter(Boolean).join(', ')}` : '',
+      f.department ? `Department: ${f.department}` : '',
+      f.wishlist ? `Wishlist: ${f.wishlist}` : '',
+    ].filter(Boolean);
+    const text = lines.join('\n');
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(
         () => notify('Christmas Friend details copied!'),
@@ -629,9 +749,11 @@ export function SecretSantaApp({
               giftPhotoUrl: data.gift.giftPhotoUrl,
               giftNote: data.gift.giftNote || '',
               giftReceivedAt: data.gift.giftReceivedAt,
+              score: typeof data.totalScore === 'number' ? data.totalScore : prev.score,
             }
           : prev
       );
+      setScoreboardRefresh((v) => v + 1);
       setGiftDraftUrl(null);
       setGiftEditing(false);
       setGiftNoteInput(data.gift.giftNote || '');
@@ -746,7 +868,7 @@ export function SecretSantaApp({
                   About
                 </button>
                 <Link
-                  href="/christmas/admin"
+                  href="/secret-santa-2026/admin"
                   className="nav-3d-item"
                   style={{ textDecoration: 'none' }}
                 >
@@ -767,7 +889,21 @@ export function SecretSantaApp({
                   onClick={() => setView('games')}
                   className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
                 >
-                  🎁 Festive Games
+                  🎁 Games
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('promo')}
+                  className={`nav-3d-item ${view === 'promo' ? 'active' : ''}`}
+                >
+                  🎨 Share Card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('scoreboard')}
+                  className={`nav-3d-item ${view === 'scoreboard' ? 'active' : ''}`}
+                >
+                  🏆 Score ({user.score})
                 </button>
                 <button
                   type="button"
@@ -775,6 +911,16 @@ export function SecretSantaApp({
                   className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
                 >
                   About
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChangePwError(null);
+                    setChangePwOpen(true);
+                  }}
+                  className="nav-3d-item"
+                >
+                  🔑 Password
                 </button>
                 <button
                   type="button"
@@ -846,7 +992,7 @@ export function SecretSantaApp({
                   About
                 </button>
                 <Link
-                  href="/christmas/admin"
+                  href="/secret-santa-2026/admin"
                   onClick={() => setMobileMenuOpen(false)}
                   className="nav-3d-item"
                   style={{ textDecoration: 'none', textAlign: 'center' }}
@@ -879,12 +1025,43 @@ export function SecretSantaApp({
                 <button
                   type="button"
                   onClick={() => {
+                    setView('promo');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`nav-3d-item ${view === 'promo' ? 'active' : ''}`}
+                >
+                  🎨 Share Promo Card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('scoreboard');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`nav-3d-item ${view === 'scoreboard' ? 'active' : ''}`}
+                >
+                  🏆 Scoreboard ({user.score} pts)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setView('about');
                     setMobileMenuOpen(false);
                   }}
                   className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
                 >
                   About
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChangePwError(null);
+                    setChangePwOpen(true);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="nav-3d-item"
+                >
+                  🔑 Change Password
                 </button>
                 <button
                   type="button"
@@ -1015,17 +1192,49 @@ export function SecretSantaApp({
                       </div>
 
                       <div className="field-card">
+                        <label htmlFor="xmas-reg-email">
+                          EMAIL ADDRESS <span className="req">*</span>
+                        </label>
+                        <input
+                          id="xmas-reg-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          placeholder="e.g. alex@example.com"
+                          value={regForm.email}
+                          onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+                          className="field-input"
+                        />
+                      </div>
+
+                      <div className="field-card">
                         <label htmlFor="xmas-reg-phone">
-                          PHONE NUMBER <span className="req">*</span>
+                          PHONE NUMBER <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(Optional)</span>
                         </label>
                         <input
                           id="xmas-reg-phone"
                           type="tel"
-                          required
                           autoComplete="tel"
                           placeholder="e.g. 9876543210"
                           value={regForm.phone}
                           onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+                          className="field-input"
+                        />
+                      </div>
+
+                      <div className="field-card">
+                        <label htmlFor="xmas-reg-address">
+                          DELIVERY ADDRESS <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(Optional)</span>
+                        </label>
+                        <input
+                          id="xmas-reg-address"
+                          type="text"
+                          autoComplete="street-address"
+                          placeholder="Full postal delivery address for your Secret Santa gift"
+                          value={regForm.deliveryAddress}
+                          onChange={(e) =>
+                            setRegForm({ ...regForm, deliveryAddress: e.target.value })
+                          }
                           className="field-input"
                         />
                       </div>
@@ -1056,21 +1265,24 @@ export function SecretSantaApp({
                       <span className="small-title">Returning Participant</span>
                       <h2>Sign In to Your Account</h2>
                       <p style={{ color: 'var(--muted)', marginBottom: 4 }}>
-                        Use the phone number and password you registered with.
+                        Sign in using your registered <strong>email address</strong> or{' '}
+                        <strong>phone number</strong> and password.
                       </p>
 
                       <div className="field-card">
                         <label htmlFor="xmas-login-phone">
-                          PHONE NUMBER <span className="req">*</span>
+                          EMAIL OR PHONE NUMBER <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-login-phone"
                           type="text"
                           required
                           autoComplete="username"
-                          placeholder="Your registered phone number"
-                          value={loginForm.phone}
-                          onChange={(e) => setLoginForm({ ...loginForm, phone: e.target.value })}
+                          placeholder="Your registered email or phone number"
+                          value={loginForm.identifier}
+                          onChange={(e) =>
+                            setLoginForm({ ...loginForm, identifier: e.target.value })
+                          }
                           className="field-input"
                         />
                       </div>
@@ -1098,7 +1310,7 @@ export function SecretSantaApp({
                       <p style={{ fontSize: 13.5, color: 'var(--muted)', textAlign: 'center', marginTop: 4 }}>
                         Organizer?{' '}
                         <Link
-                          href="/christmas/admin"
+                          href="/secret-santa-2026/admin"
                           style={{ color: 'var(--crimson)', fontWeight: 700, textDecoration: 'none' }}
                         >
                           Sign in on the Admin Console →
@@ -1117,6 +1329,25 @@ export function SecretSantaApp({
           <>
             {view === 'about' ? (
               <AboutSection isLoggedIn onNavigateStart={() => setView('overview')} />
+            ) : view === 'promo' ? (
+              <SocialPromoCardStudio
+                userName={user.name}
+                userTagline={
+                  [user.department, user.city].filter(Boolean).join(' · ') ||
+                  'Secret Santa 2026 Participant'
+                }
+                userScore={user.score}
+                onCardGenerated={() => recordActivity('create_promo_card')}
+                onNotify={notify}
+              />
+            ) : view === 'scoreboard' ? (
+              <ScoreboardPanel
+                getAuthHeaders={getAuthHeaders}
+                refreshTrigger={scoreboardRefresh}
+                onNavigateGames={() => setView('games')}
+                onNavigatePromoCard={() => setView('promo')}
+                onNavigateOverview={() => setView('overview')}
+              />
             ) : view === 'games' ? (
               !gameStarted && !user.hasPlayed ? (
                 <section className="card" style={{ textAlign: 'center', padding: '44px 28px' }}>
@@ -1137,6 +1368,13 @@ export function SecretSantaApp({
                     </button>
                     <button
                       type="button"
+                      className="gold-outline-btn"
+                      onClick={() => setView('promo')}
+                    >
+                      🎨 Create Social Share Card While Waiting
+                    </button>
+                    <button
+                      type="button"
                       className="secondary"
                       onClick={() => setView('overview')}
                     >
@@ -1153,6 +1391,7 @@ export function SecretSantaApp({
                   onTriggerReveal={() => triggerRevealFlow(false)}
                   onViewFriendInstant={() => triggerRevealFlow(true)}
                   onOpenGreetingCard={() => setGreetingStudioOpen(true)}
+                  onActivityComplete={handleMiniGameComplete}
                 />
               )
             ) : (
@@ -1218,11 +1457,18 @@ export function SecretSantaApp({
                         {checkingStatus ? 'Checking...' : '🔄 Check Event Status'}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setView('promo')}
+                      className="header-btn"
+                    >
+                      🎨 Share Social Card
+                    </button>
                   </div>
                 </section>
 
-                {/* 3-Column KPI Strip */}
-                <div className="kpi-grid">
+                {/* 4-Column KPI Strip */}
+                <div className="kpi-grid kpi-grid-4">
                   <div className="kpi-card">
                     <div className="kpi-top">
                       <span className="kpi-label">Participant Account</span>
@@ -1230,8 +1476,23 @@ export function SecretSantaApp({
                         {user.isActive ? 'Active' : 'Paused'}
                       </span>
                     </div>
-                    <div className="kpi-value">{user.phone}</div>
-                    <p className="kpi-sub">Registered as {user.name}</p>
+                    <div className="kpi-value" style={{ fontSize: 16, wordBreak: 'break-word' }}>
+                      {user.email || user.phone}
+                    </div>
+                    <p className="kpi-sub">
+                      {user.phone && user.email ? `📞 ${user.phone} · ` : ''}
+                      Registered as {user.name}
+                    </p>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setChangePwError(null);
+                        setChangePwOpen(true);
+                      }}
+                    >
+                      🔑 Change Password →
+                    </button>
                   </div>
 
                   <div className="kpi-card">
@@ -1281,6 +1542,22 @@ export function SecretSantaApp({
                       <p className="kpi-sub">Unlocks once the round starts.</p>
                     )}
                   </div>
+
+                  <div className="kpi-card">
+                    <div className="kpi-top">
+                      <span className="kpi-label">Festive Scoreboard</span>
+                      <span className="status-pill green">🏆 Live</span>
+                    </div>
+                    <div className="kpi-value">{user.score} pts</div>
+                    <p className="kpi-sub">Earn pts from games, cards, gift photo &amp; puzzle</p>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => setView('scoreboard')}
+                    >
+                      Open Scoreboard &amp; Rank →
+                    </button>
+                  </div>
                 </div>
 
                 {/* Main Dashboard Workspace */}
@@ -1313,22 +1590,82 @@ export function SecretSantaApp({
                           <div className="info-block-val">{revealedFriend.name}</div>
                         </div>
 
-                        <div className="info-block">
-                          <div className="info-block-head">
-                            <span className="info-block-label">Phone Number</span>
-                            <button
-                              type="button"
-                              className="mini-copy-btn"
-                              onClick={() => {
-                                navigator.clipboard?.writeText(revealedFriend.phone);
-                                notify('Phone number copied!');
-                              }}
-                            >
-                              Copy
-                            </button>
+                        {revealedFriend.email ? (
+                          <div className="info-block">
+                            <div className="info-block-head">
+                              <span className="info-block-label">Email Address</span>
+                              <button
+                                type="button"
+                                className="mini-copy-btn"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(revealedFriend.email || '');
+                                  notify('Email address copied!');
+                                }}
+                              >
+                                Copy
+                              </button>
+                            </div>
+                            <div className="info-block-val" style={{ wordBreak: 'break-word' }}>
+                              {revealedFriend.email}
+                            </div>
                           </div>
-                          <div className="info-block-val">{revealedFriend.phone}</div>
-                        </div>
+                        ) : null}
+
+                        {revealedFriend.phone ? (
+                          <div className="info-block">
+                            <div className="info-block-head">
+                              <span className="info-block-label">Phone Number</span>
+                              <button
+                                type="button"
+                                className="mini-copy-btn"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(revealedFriend.phone);
+                                  notify('Phone number copied!');
+                                }}
+                              >
+                                Copy
+                              </button>
+                            </div>
+                            <div className="info-block-val">{revealedFriend.phone}</div>
+                          </div>
+                        ) : null}
+
+                        {revealedFriend.deliveryAddress ? (
+                          <div className="info-block">
+                            <div className="info-block-head">
+                              <span className="info-block-label">Delivery Address</span>
+                              <button
+                                type="button"
+                                className="mini-copy-btn"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(
+                                    revealedFriend.deliveryAddress || ''
+                                  );
+                                  notify('Delivery address copied!');
+                                }}
+                              >
+                                Copy
+                              </button>
+                            </div>
+                            <div className="info-block-val">
+                              {revealedFriend.deliveryAddress}
+                              {revealedFriend.city || revealedFriend.state
+                                ? ` — ${[revealedFriend.city, revealedFriend.state]
+                                    .filter(Boolean)
+                                    .join(', ')}`
+                                : ''}
+                            </div>
+                          </div>
+                        ) : null}
+
+                        {revealedFriend.wishlist ? (
+                          <div className="info-block">
+                            <div className="info-block-head">
+                              <span className="info-block-label">Wishlist / Gift Ideas</span>
+                            </div>
+                            <div className="info-block-val">{revealedFriend.wishlist}</div>
+                          </div>
+                        ) : null}
 
                         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
                           <button
@@ -1556,6 +1893,46 @@ export function SecretSantaApp({
                     )}
                   </aside>
                 </div>
+
+                {/* Admin-Controlled "Guess Your Secret Santa" Mystery Puzzle Window */}
+                {puzzleEnabled ? (
+                  <SecretSantaPuzzleCard
+                    getAuthHeaders={getAuthHeaders}
+                    onSolved={(newScore) => {
+                      if (typeof newScore === 'number') {
+                        setUser((prev) =>
+                          prev ? { ...prev, score: newScore, puzzleSolved: true } : prev
+                        );
+                      }
+                      setScoreboardRefresh((v) => v + 1);
+                    }}
+                    onNotify={notify}
+                  />
+                ) : null}
+
+                {/* Social Media Promo Card Banner right on Home Dashboard */}
+                <section className="card promo-banner-strip" style={{ marginTop: 22 }}>
+                  <div className="heading-row">
+                    <div>
+                      <span className="small-title">Promote the Celebration · +25 Scoreboard Pts</span>
+                      <h2 style={{ margin: '2px 0 4px' }}>
+                        🎨 Create Your Secret Santa 2026 Social Share Card
+                      </h2>
+                      <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14.5 }}>
+                        Generate a personalized HD festive badge announcing you&apos;re playing
+                        Secret Santa 2026 on DAOZ360 — ready for Instagram, WhatsApp, LinkedIn &amp;
+                        X!
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setView('promo')}
+                      className="gold-cta-btn"
+                    >
+                      ✨ Open Card Designer →
+                    </button>
+                  </div>
+                </section>
               </>
             )}
           </>
@@ -1565,14 +1942,11 @@ export function SecretSantaApp({
       {/* Clean Footer */}
       <footer>
         <div>
-          <strong>Secret Santa 2026</strong> · DAOZ360 Christmas Friend Exchange
+          <strong>Secret Santa 2026</strong>
         </div>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href="/" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-            ← Back to daoz360.ai
-          </Link>
           <Link
-            href="/christmas/admin"
+            href="/secret-santa-2026/admin"
             style={{ color: 'var(--midnight)', fontWeight: 700, textDecoration: 'none' }}
           >
             Organizer Admin Console
@@ -1603,7 +1977,104 @@ export function SecretSantaApp({
         open={greetingStudioOpen}
         friendName={revealedFriend?.name || ''}
         onClose={() => setGreetingStudioOpen(false)}
+        onCardDownloaded={() => recordActivity('create_greeting_card')}
       />
+
+      {/* Change Password Modal */}
+      {changePwOpen ? (
+        <div
+          className="cinematic-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !changePwBusy && setChangePwOpen(false)}
+        >
+          <div className="modal-card-light" onClick={(e) => e.stopPropagation()}>
+            <span className="small-title">Account Security</span>
+            <h2 style={{ marginBottom: 6 }}>🔑 Change Your Password</h2>
+            <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 14 }}>
+              Update your Secret Santa 2026 password to keep your match private.
+            </p>
+
+            {changePwError ? (
+              <div className="alert-error" role="alert">
+                {changePwError}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleChangePassword} className="form-stack">
+              <div className="field-card">
+                <label htmlFor="xmas-cur-pw">
+                  CURRENT PASSWORD <span className="req">*</span>
+                </label>
+                <input
+                  id="xmas-cur-pw"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter your current password"
+                  value={changePwForm.currentPassword}
+                  onChange={(e) =>
+                    setChangePwForm({ ...changePwForm, currentPassword: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="xmas-new-pw">
+                  NEW PASSWORD <span className="req">*</span>
+                </label>
+                <input
+                  id="xmas-new-pw"
+                  type="password"
+                  required
+                  minLength={4}
+                  autoComplete="new-password"
+                  placeholder="Choose a new password (min 4 chars)"
+                  value={changePwForm.newPassword}
+                  onChange={(e) =>
+                    setChangePwForm({ ...changePwForm, newPassword: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="xmas-confirm-pw">
+                  CONFIRM NEW PASSWORD <span className="req">*</span>
+                </label>
+                <input
+                  id="xmas-confirm-pw"
+                  type="password"
+                  required
+                  minLength={4}
+                  autoComplete="new-password"
+                  placeholder="Re-enter your new password"
+                  value={changePwForm.confirmPassword}
+                  onChange={(e) =>
+                    setChangePwForm({ ...changePwForm, confirmPassword: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div className="admin-action-row" style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  disabled={changePwBusy}
+                  onClick={() => setChangePwOpen(false)}
+                  className="secondary"
+                >
+                  Cancel
+                </button>
+                <button type="submit" disabled={changePwBusy} className="primary">
+                  {changePwBusy ? 'Updating...' : 'Save New Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
 
       {/* Full-size Received Gift Photo Lightbox */}
       {giftLightboxOpen && user?.giftPhotoUrl ? (

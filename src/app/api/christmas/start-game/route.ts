@@ -8,6 +8,7 @@ import {
   isPlayerActive,
   listAvailableChristmasFriends,
   logChristmasAction,
+  serializeChristmasFriend,
 } from '@/lib/christmas/store';
 
 export async function POST(req: NextRequest) {
@@ -46,11 +47,11 @@ export async function POST(req: NextRequest) {
   }
 
   if (user.hasPlayed) {
-    let friend: { id: string; name: string; phone: string } | null = null;
+    let friend = null;
     if (user.selectedFriendId) {
       const paired = await getChristmasUserById(user.selectedFriendId);
       if (paired) {
-        friend = { id: paired._id, name: paired.name, phone: paired.phone };
+        friend = serializeChristmasFriend(paired);
       }
     }
     return NextResponse.json(

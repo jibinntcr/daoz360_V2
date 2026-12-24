@@ -5,33 +5,34 @@ import {
   signChristmasJwt,
 } from '@/lib/christmas/auth';
 import {
+  awardChristmasActivity,
   ensureChristmasInitialized,
   getChristmasSettings,
   getChristmasUserById,
-  getChristmasUserByPhone,
+  getChristmasUserByIdentifier,
   isPlayerActive,
   logChristmasAction,
-  normalizePhone,
+  serializeChristmasFriend,
 } from '@/lib/christmas/store';
 
 export async function POST(req: NextRequest) {
   try {
     await ensureChristmasInitialized();
     const body = await req.json();
-    const phone = normalizePhone(String(body?.phone || ''));
+    const identifier = String(body?.identifier || body?.phone || body?.email || '').trim();
     const password = String(body?.password || '');
 
-    if (!phone || !password) {
+    if (!identifier || !password) {
       return NextResponse.json(
-        { message: 'Phone and password are required.' },
+        { message: 'Email or phone number and password are required.' },
         { status: 400 }
       );
     }
 
-    const user = await getChristmasUserByPhone(phone);
+    const user = await getChristmasUserByIdentifier(identifier);
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json(
-        { message: 'Invalid phone number or password.' },
+        { message: 'Invalid email/phone or password.' },
         { status: 401 }
       );
     }
@@ -46,11 +47,11 @@ export async function POST(req: NextRequest) {
     const token = signChristmasJwt(user);
     const settings = await getChristmasSettings();
 
-    let friend: { id: string; name: string; phone: string } | null = null;
+    let friend = null;
     if (user.selectedFriendId) {
       const paired = await getChristmasUserById(user.selectedFriendId);
       if (paired) {
-        friend = { id: paired._id, name: paired.name, phone: paired.phone };
+        friend = serializeChristmasFriend(paired);
       }
     }
 
@@ -61,12 +62,22 @@ export async function POST(req: NextRequest) {
       details: user.isAdmin ? 'Admin logged in' : `Player "${user.name}" logged in`,
     });
 
+    if (!user.isAdmin) {
+      await awardChristmasActivity(user._id, user.name, 'login_welcome');
+    }
+
     const res = NextResponse.json({
       token,
       user: {
         id: user._id,
         name: user.name,
-        phone: user.phone,
+        phone: user.phone || '',
+        email: user.email || '',
+        deliveryAddress: user.deliveryAddress || '',
+        city: user.city || '',
+        state: user.state || '',
+        department: user.department || '',
+        wishlist: user.wishlist || '',
         isAdmin: user.isAdmin,
         hasPlayed: user.hasPlayed,
         friend,

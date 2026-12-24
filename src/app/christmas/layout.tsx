@@ -3,7 +3,7 @@ import React from 'react';
 import './christmas.css';
 
 export const metadata: Metadata = {
-  title: 'Secret Santa 2026 | DAOZ360',
+  title: 'Secret Santa 2026',
   description:
     'Join Secret Santa 2026 — play festive mini-games and unwrap your confidential Christmas Friend.',
 };

@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { requireChristmasAdmin } from '@/lib/christmas/auth';
 import {
+  getChristmasUserByEmail,
   getChristmasUserById,
   getChristmasUserByPhone,
   logChristmasAction,
+  normalizeEmail,
   normalizePhone,
   phoneDigitsOnly,
+  withChristmasDrawLock,
 } from '@/lib/christmas/store';
 
 export async function PUT(
@@ -17,16 +20,18 @@ export async function PUT(
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
-  const user = await getChristmasUserById(id);
-  if (!user) {
-    return NextResponse.json({ message: 'User not found.' }, { status: 404 });
-  }
-  if (user.isAdmin) {
-    return NextResponse.json({ message: 'Cannot edit default admin via player table.' }, { status: 400 });
-  }
-
   const body = await req.json();
-  const updates: Record<string, unknown> = { updatedAt: new Date() };
+
+  return withChristmasDrawLock(async () => {
+    const user = await getChristmasUserById(id);
+    if (!user) {
+      return NextResponse.json({ message: 'User not found.' }, { status: 404 });
+    }
+    if (user.isAdmin) {
+      return NextResponse.json({ message: 'Cannot edit default admin via player table.' }, { status: 400 });
+    }
+
+    const updates: Record<string, unknown> = { updatedAt: new Date() };
 
   if (typeof body?.name === 'string') {
     const cleanName = body.name.trim();
@@ -36,17 +41,54 @@ export async function PUT(
     updates.name = cleanName;
   }
 
+  if (typeof body?.email === 'string') {
+    const cleanEmail = normalizeEmail(body.email);
+    if (cleanEmail) {
+      if (cleanEmail === 'admin' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 400 });
+      }
+      const existingEmail = await getChristmasUserByEmail(cleanEmail);
+      if (existingEmail && existingEmail._id !== user._id) {
+        return NextResponse.json({ message: 'Email address is already used by another player.' }, { status: 409 });
+      }
+    }
+    updates.email = cleanEmail;
+  }
+
+  if (typeof body?.deliveryAddress === 'string') {
+    updates.deliveryAddress = body.deliveryAddress.trim();
+  }
+
   if (typeof body?.phone === 'string') {
-    const cleanPhone = normalizePhone(body.phone);
-    const digits = phoneDigitsOnly(cleanPhone);
-    if (!cleanPhone || cleanPhone.toLowerCase() === 'admin' || digits.length < 6 || digits.length > 15) {
-      return NextResponse.json({ message: 'Please enter a valid phone number (6 to 15 digits).' }, { status: 400 });
+    const trimmedPhone = body.phone.trim();
+    const effectiveEmail =
+      typeof updates.email === 'string' ? updates.email : user.email || '';
+    if (!trimmedPhone) {
+      if (!effectiveEmail) {
+        return NextResponse.json(
+          { message: 'Either phone number or email address is required.' },
+          { status: 400 }
+        );
+      }
+      updates.phone = '';
+    } else {
+      const cleanPhone = normalizePhone(trimmedPhone);
+      const digits = phoneDigitsOnly(cleanPhone);
+      if (cleanPhone.toLowerCase() === 'admin' || digits.length < 6 || digits.length > 15) {
+        return NextResponse.json(
+          { message: 'Please enter a valid phone number (6 to 15 digits).' },
+          { status: 400 }
+        );
+      }
+      const existing = await getChristmasUserByPhone(cleanPhone);
+      if (existing && existing._id !== user._id) {
+        return NextResponse.json(
+          { message: 'Phone number is already used by another player.' },
+          { status: 409 }
+        );
+      }
+      updates.phone = cleanPhone;
     }
-    const existing = await getChristmasUserByPhone(cleanPhone);
-    if (existing && existing._id !== user._id) {
-      return NextResponse.json({ message: 'Phone number is already used by another player.' }, { status: 409 });
-    }
-    updates.phone = cleanPhone;
   }
 
   const db = await getDb();
@@ -89,14 +131,15 @@ export async function PUT(
     });
   }
 
-  await logChristmasAction({
-    userId: auth.admin._id,
-    userName: auth.admin.name,
-    action: 'admin_edit_user',
-    details: `Edited player "${user.name}" (${user.phone}) -> "${updates.name || user.name}" (${updates.phone || user.phone})`,
-  });
+    await logChristmasAction({
+      userId: auth.admin._id,
+      userName: auth.admin.name,
+      action: 'admin_edit_user',
+      details: `Edited player "${user.name}" (${user.phone}) -> "${updates.name || user.name}" (${updates.phone || user.phone})`,
+    });
 
-  return NextResponse.json({ message: 'User updated successfully.' });
+    return NextResponse.json({ message: 'User updated successfully.' });
+  });
 }
 
 export async function DELETE(
@@ -107,44 +150,46 @@ export async function DELETE(
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
-  const user = await getChristmasUserById(id);
-  if (!user) {
-    return NextResponse.json({ message: 'User not found.' }, { status: 404 });
-  }
-  if (user.isAdmin) {
-    return NextResponse.json({ message: 'Cannot delete Admin account.' }, { status: 400 });
-  }
+  return withChristmasDrawLock(async () => {
+    const user = await getChristmasUserById(id);
+    if (!user) {
+      return NextResponse.json({ message: 'User not found.' }, { status: 404 });
+    }
+    if (user.isAdmin) {
+      return NextResponse.json({ message: 'Cannot delete Admin account.' }, { status: 400 });
+    }
 
-  const db = await getDb();
+    const db = await getDb();
 
-  // If another player had drawn this deleted user as their Christmas Friend, reset that player so they can draw again
-  const picker = await db
-    .collection('christmas_users')
-    .findOne({ selectedFriendId: user._id });
+    // If another player had drawn this deleted user as their Christmas Friend, reset that player so they can draw again
+    const picker = await db
+      .collection('christmas_users')
+      .findOne({ selectedFriendId: user._id });
 
-  if (picker) {
-    await db.collection('christmas_users').updateOne(
-      { _id: picker._id },
-      {
-        $set: {
-          hasPlayed: false,
-          selectedFriendId: null,
-          pairedAt: null,
-          gameStartedAt: null,
-          updatedAt: new Date(),
-        },
-      }
-    );
-  }
+    if (picker) {
+      await db.collection('christmas_users').updateOne(
+        { _id: picker._id },
+        {
+          $set: {
+            hasPlayed: false,
+            selectedFriendId: null,
+            pairedAt: null,
+            gameStartedAt: null,
+            updatedAt: new Date(),
+          },
+        }
+      );
+    }
 
-  await db.collection('christmas_users').deleteOne({ _id: user._id });
+    await db.collection('christmas_users').deleteOne({ _id: user._id });
 
-  await logChristmasAction({
-    userId: auth.admin._id,
-    userName: auth.admin.name,
-    action: 'admin_delete_user',
-    details: `Deleted player "${user.name}" (${user.phone})${picker ? ` and reset "${picker.name}" to draw again` : ''}`,
+    await logChristmasAction({
+      userId: auth.admin._id,
+      userName: auth.admin.name,
+      action: 'admin_delete_user',
+      details: `Deleted player "${user.name}" (${user.phone || user.email || ''})${picker ? ` and reset "${picker.name}" to draw again` : ''}`,
+    });
+
+    return NextResponse.json({ message: 'User deleted successfully.' });
   });
-
-  return NextResponse.json({ message: 'User deleted successfully.' });
 }

@@ -4,6 +4,7 @@ import {
   CHRISTMAS_GAME_DURATION_SECONDS,
   getChristmasSettings,
   getChristmasUserById,
+  serializeChristmasFriend,
 } from '@/lib/christmas/store';
 
 export async function GET(req: NextRequest) {
@@ -13,11 +14,11 @@ export async function GET(req: NextRequest) {
   const { user } = auth;
   const settings = await getChristmasSettings();
 
-  let friend: { id: string; name: string; phone: string } | null = null;
+  let friend = null;
   if (user.selectedFriendId) {
     const paired = await getChristmasUserById(user.selectedFriendId);
     if (paired) {
-      friend = { id: paired._id, name: paired.name, phone: paired.phone };
+      friend = serializeChristmasFriend(paired);
     }
   }
 
@@ -31,7 +32,13 @@ export async function GET(req: NextRequest) {
     user: {
       id: user._id,
       name: user.name,
-      phone: user.phone,
+      phone: user.phone || '',
+      email: user.email || '',
+      deliveryAddress: user.deliveryAddress || '',
+      city: user.city || '',
+      state: user.state || '',
+      department: user.department || '',
+      wishlist: user.wishlist || '',
       isAdmin: user.isAdmin,
       isActive: user.isActive !== false,
       hasPlayed: user.hasPlayed,
@@ -42,8 +49,12 @@ export async function GET(req: NextRequest) {
       giftPhotoUrl: user.giftPhotoUrl || null,
       giftNote: user.giftNote || '',
       giftReceivedAt: user.giftReceivedAt ? new Date(user.giftReceivedAt).toISOString() : null,
+      score: typeof user.score === 'number' ? user.score : 0,
+      activityPoints: user.activityPoints || {},
+      puzzleSolved: Boolean(user.puzzleSolved),
     },
     gameStarted: settings.gameStarted,
+    puzzleEnabled: Boolean(settings.puzzleEnabled),
     gameStartedGlobalAt: settings.startedAt,
     remainingSeconds,
   });

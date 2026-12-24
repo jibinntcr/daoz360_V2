@@ -32,7 +32,6 @@ export async function GET(req: NextRequest) {
   );
   const byId = new Map(sortedPlayers.map((u) => [u._id, u]));
 
-  // All Secret Santa Pairings (Hero -> Christmas Friend, with Mutual + Gift status)
   const pairingRows: Array<Array<string | number>> = [];
   let pairNum = 1;
   for (const u of sortedPlayers) {
@@ -43,10 +42,13 @@ export async function GET(req: NextRequest) {
     pairingRows.push([
       pairNum++,
       u.name,
-      u.phone,
+      u.email || '',
+      u.phone || '',
       u.giftReceived ? 'Yes' : 'No',
       friend.name,
-      friend.phone,
+      friend.email || '',
+      friend.phone || '',
+      friend.deliveryAddress || '',
       friend.giftReceived ? 'Yes' : 'No',
       isMutual,
       formatDate(u.pairedAt),
@@ -59,11 +61,14 @@ export async function GET(req: NextRequest) {
         name: 'Paired Candidates',
         headers: [
           '#',
-          'Hero Name',
-          'Hero Phone',
-          'Hero Got Gift',
+          'Participant Name',
+          'Participant Email',
+          'Participant Phone',
+          'Participant Got Gift',
           'Christmas Friend Name',
-          'Christmas Friend Phone',
+          'Friend Email',
+          'Friend Phone',
+          'Friend Delivery Address',
           'Friend Got Gift',
           'Match Type',
           'Paired At (UTC)',
@@ -96,10 +101,17 @@ export async function GET(req: NextRequest) {
       return [
         idx + 1,
         u.name,
-        u.phone,
+        u.email || '',
+        u.phone || '',
+        u.deliveryAddress || '',
+        u.city || '',
+        u.state || '',
+        u.department || '',
+        u.wishlist || '',
         isPlayerActive(u) ? 'Active' : 'Deactivated',
         u.hasPlayed ? 'Yes' : 'No',
         friend?.name || '',
+        friend?.email || '',
         friend?.phone || '',
         u.giftReceived ? 'Yes' : 'No',
         formatDate(u.giftReceivedAt),
@@ -107,7 +119,26 @@ export async function GET(req: NextRequest) {
       ];
     });
 
-  // Filtered Gift Report Export (?giftStatus=received or ?giftStatus=not_received)
+  const giftHeaders = [
+    '#',
+    'Name',
+    'Email',
+    'Phone',
+    'Delivery Address',
+    'City',
+    'State',
+    'Department',
+    'Wishlist',
+    'Participation',
+    'Played',
+    'Christmas Friend',
+    'Friend Email',
+    'Friend Phone',
+    'Gift Received',
+    'Gift Uploaded At (UTC)',
+    'Gift Note',
+  ];
+
   if (giftStatus === 'received' || giftStatus === 'not_received') {
     const wantReceived = giftStatus === 'received';
     const filtered = sortedPlayers.filter((u) => Boolean(u.giftReceived) === wantReceived);
@@ -119,18 +150,7 @@ export async function GET(req: NextRequest) {
     const filteredWorkbook = buildXlsxWorkbook([
       {
         name: sheetName,
-        headers: [
-          '#',
-          'Name',
-          'Phone',
-          'Participation',
-          'Played',
-          'Christmas Friend',
-          'Friend Phone',
-          'Gift Received',
-          'Gift Uploaded At (UTC)',
-          'Gift Note',
-        ],
+        headers: giftHeaders,
         rows: buildGiftStatusRows(filtered),
       },
     ]);
@@ -153,30 +173,35 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Full Workbook
-  // Sheet 1: All Users & Gift Status
   const usersRows = sortedPlayers.map((u, idx) => {
     const friend = u.selectedFriendId ? byId.get(u.selectedFriendId) : null;
     return [
       idx + 1,
       u.name,
-      u.phone,
+      u.email || '',
+      u.phone || '',
+      u.deliveryAddress || '',
+      u.city || '',
+      u.state || '',
+      u.department || '',
+      u.wishlist || '',
       isPlayerActive(u) ? 'Active' : 'Deactivated',
       u.hasPlayed ? 'Yes' : 'No',
       friend?.name || '',
+      friend?.email || '',
       friend?.phone || '',
+      friend?.deliveryAddress || '',
       u.giftReceived ? 'Yes' : 'No',
       formatDate(u.giftReceivedAt),
       u.giftNote || '',
+      typeof u.score === 'number' ? u.score : 0,
       formatDate(u.pairedAt),
       formatDate(u.createdAt),
     ];
   });
 
-  // Sheet 2: Gift Status Report (Summary of who got a present vs who did not)
   const giftReportRows = buildGiftStatusRows(sortedPlayers);
 
-  // Sheet 4: Activity Logs
   const logRows = logs.map((l) => [
     formatDate(l.timestamp),
     l.action,
@@ -190,14 +215,23 @@ export async function GET(req: NextRequest) {
       headers: [
         '#',
         'Name',
+        'Email',
         'Phone',
+        'Delivery Address',
+        'City',
+        'State',
+        'Department',
+        'Wishlist',
         'Participation',
         'Played',
         'Christmas Friend',
+        'Friend Email',
         'Friend Phone',
+        'Friend Address',
         'Gift Received',
         'Gift Uploaded At (UTC)',
         'Gift Note',
+        'Activity Score',
         'Paired At (UTC)',
         'Registered At (UTC)',
       ],
@@ -205,29 +239,21 @@ export async function GET(req: NextRequest) {
     },
     {
       name: 'Gift Status Report',
-      headers: [
-        '#',
-        'Name',
-        'Phone',
-        'Participation',
-        'Played',
-        'Christmas Friend',
-        'Friend Phone',
-        'Gift Received',
-        'Gift Uploaded At (UTC)',
-        'Gift Note',
-      ],
+      headers: giftHeaders,
       rows: giftReportRows,
     },
     {
       name: 'Pairings Summary',
       headers: [
         'Match #',
-        'Hero',
-        'Hero Phone',
-        'Hero Got Gift',
+        'Participant',
+        'Participant Email',
+        'Participant Phone',
+        'Participant Got Gift',
         'Christmas Friend',
+        'Friend Email',
         'Friend Phone',
+        'Friend Address',
         'Friend Got Gift',
         'Match Type',
         'Paired At (UTC)',

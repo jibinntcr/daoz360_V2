@@ -12,8 +12,11 @@ export async function GET(req: NextRequest) {
   const pairs: Array<{
     hero: string;
     hero_phone: string;
+    hero_email: string;
     friend: string;
     friend_phone: string;
+    friend_email: string;
+    friend_address: string;
     is_mutual: boolean;
     paired_at: string | null;
   }> = [];
@@ -25,9 +28,12 @@ export async function GET(req: NextRequest) {
 
     pairs.push({
       hero: u.name,
-      hero_phone: u.phone,
+      hero_phone: u.phone || '',
+      hero_email: u.email || '',
       friend: friend.name,
-      friend_phone: friend.phone,
+      friend_phone: friend.phone || '',
+      friend_email: friend.email || '',
+      friend_address: friend.deliveryAddress || '',
       is_mutual: friend.selectedFriendId === u._id,
       paired_at: u.pairedAt ? new Date(u.pairedAt).toISOString() : null,
     });
