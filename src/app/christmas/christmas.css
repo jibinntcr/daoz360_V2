@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Secret Santa 2026 — Midnight Winter & Festive Gold Theme (Scoped .xmas-root)
-   Ported from github.com/jibinntcr/Christmas
-   ========================================================================== */
-
 .xmas-root {
   --midnight: #0f2940;
   --midnight-deep: #091a2a;
@@ -13,26 +8,26 @@
   --gold-bright: #f2cf7c;
   --gold-deep: #966d1b;
   --evergreen: #166048;
-  --snow: #f6f8fb;
+  --snow: #f7f4ec;
   --surface: #ffffff;
-  --surface-muted: #f9fafc;
-  --ink: #0f2336;
-  --muted: #5b6e82;
-  --line: #e3e8ef;
+  --surface-muted: #fbf8f1;
+  --ink: #14261f;
+  --muted: #52635b;
+  --line: #e6dfd0;
 }
 
-.xmas-root, .xmas-root * {
+.xmas-root * {
   box-sizing: border-box;
 }
 
-.xmas-root {
+.xmas-root, .xmas-root {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
   background-color: var(--snow);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto,
-    sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -411,7 +406,7 @@
   z-index: 5;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 24px 16px;
+  padding: 20px 24px 16px;
 }
 
 /* ============================================================================
@@ -424,10 +419,11 @@
   gap: 20px;
   flex-wrap: wrap;
   padding: 24px 28px;
-  border-radius: 18px;
-  background: linear-gradient(125deg, var(--midnight) 0%, #163d5c 65%, var(--evergreen) 100%);
-  color: #fff;
-  box-shadow: 0 12px 28px rgba(15, 41, 64, 0.12);
+  border-radius: 22px;
+  border: 1px solid rgba(212, 175, 106, 0.42);
+  background: linear-gradient(135deg, #0c261d 0%, #12382a 58%, #1b4d3a 100%);
+  color: #fbf8f1;
+  box-shadow: 0 14px 32px rgba(12, 38, 29, 0.14);
 }
 
 .xmas-root .dash-welcome-user {
@@ -1917,12 +1913,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 36px 20px;
+  justify-content: center;
+  padding: 20px;
   overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .xmas-root .cinematic-lights {
@@ -2123,8 +2116,7 @@
   position: relative;
   width: 100%;
   max-width: 700px;
-  flex-shrink: 0;
-  margin: auto 0;
+  margin: auto;
   border-radius: 22px;
   border: 2px solid var(--gold);
   background: var(--surface);
@@ -2295,8 +2287,7 @@
 .xmas-root .greeting-studio-modal {
   width: 100%;
   max-width: 940px;
-  flex-shrink: 0;
-  margin: auto 0;
+  margin: auto;
   border-radius: 20px;
   background: #fff;
   border: 2px solid var(--gold);
@@ -2518,6 +2509,9 @@
 }
 
 @media (max-width: 780px) {
+  .xmas-root .lux-hdr-outer {
+    padding: 0 14px;
+  }
   .xmas-root header {
     padding: 10px 16px;
     flex-wrap: nowrap;
@@ -2660,13 +2654,4799 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas-root, .xmas-root *, .xmas-root *::before, .xmas-root *::after {
+  .xmas-root *, .xmas-root *::before, .xmas-root *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
   .xmas-root .ambient-snow-layer {
     display: none !important;
+  }
+}
+
+
+/* ============================================================================
+ * REDESIGNED ABOUT SECTION — FESTIVE INVITATION EXPERIENCE
+ * Palette: Deep Forest Green, Rich Burgundy, Champagne Gold, Warm Ivory
+ * ============================================================================ */
+.xmas-root .ss-about-invitation {
+  --ab-forest-deep: #0c261d;
+  --ab-forest: #12382a;
+  --ab-forest-soft: #1b4b39;
+  --ab-burgundy-deep: #4f121e;
+  --ab-burgundy: #6e1d2c;
+  --ab-burgundy-soft: #882638;
+  --ab-gold: #d4af6a;
+  --ab-gold-light: #efd7a3;
+  --ab-gold-deep: #8c6623;
+  --ab-ivory: #fbf8f1;
+  --ab-ivory-warm: #f4ede0;
+  --ab-ink: #1a2822;
+  --ab-muted: #4b5c54;
+  --ab-border: rgba(180, 146, 84, 0.28);
+
+  display: grid;
+  gap: 44px;
+  padding-bottom: 24px;
+  color: var(--ab-ink);
+}
+
+/* Smooth Section Entrance Animation (Never Blanks Visible Content) */
+.xmas-root .ss-about-reveal {
+  opacity: 0.96;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-root .ss-about-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 1. HERO */
+.xmas-root .ss-about-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      circle at 86% 18%,
+      rgba(212, 175, 106, 0.22),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 12% 88%,
+      rgba(110, 29, 44, 0.55),
+      transparent 52%
+    ),
+    linear-gradient(135deg, var(--ab-forest-deep) 0%, var(--ab-forest) 56%, #173c2e 100%);
+  border: 1px solid rgba(212, 175, 106, 0.42);
+  box-shadow:
+    0 24px 52px rgba(12, 38, 29, 0.22),
+    inset 0 1px 0 rgba(255, 248, 231, 0.16);
+  padding: clamp(28px, 4.5vw, 54px);
+  color: var(--ab-ivory);
+}
+
+.xmas-root .ss-about-hero-glow {
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(239, 215, 163, 0.22) 0%,
+    rgba(212, 175, 106, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.xmas-root .ss-about-sparkle {
+  position: absolute;
+  color: var(--ab-gold-light);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.55;
+  animation: ssAboutTwinkle 4.4s ease-in-out infinite;
+}
+
+.xmas-root .ss-about-sparkle.sp-1 {
+  top: 24px;
+  right: 36px;
+  font-size: 16px;
+}
+
+.xmas-root .ss-about-sparkle.sp-2 {
+  bottom: 26px;
+  left: 34px;
+  font-size: 13px;
+  animation-delay: 1.5s;
+}
+
+.xmas-root .ss-about-sparkle.sp-3 {
+  top: 44%;
+  left: 52%;
+  font-size: 12px;
+  animation-delay: 2.6s;
+}
+
+@keyframes ssAboutTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.14);
+  }
+}
+
+.xmas-root .ss-about-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: clamp(26px, 4vw, 48px);
+  align-items: center;
+}
+
+.xmas-root .ss-about-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.xmas-root .ss-about-gold-rule {
+  width: 34px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--ab-gold), rgba(212, 175, 106, 0.2));
+  flex-shrink: 0;
+}
+
+.xmas-root .ss-about-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--ab-gold-light);
+}
+
+.xmas-root .ss-about-hero-copy h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(32px, 4.4vw, 50px);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.5px;
+  color: #fffdf8;
+  margin: 0 0 12px;
+}
+
+.xmas-root .ss-about-hero-subtitle {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(18px, 2.1vw, 22px);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ab-gold-light);
+  margin: 0 0 22px;
+}
+
+.xmas-root .ss-about-hero-body {
+  display: grid;
+  gap: 14px;
+}
+
+.xmas-root .ss-about-hero-body p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: rgba(251, 248, 241, 0.92);
+}
+
+.xmas-root .ss-about-hero-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.xmas-root .ss-about-hero-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  padding: 10px;
+  background: linear-gradient(
+    145deg,
+    rgba(239, 215, 163, 0.35),
+    rgba(110, 29, 44, 0.4)
+  );
+  border: 1px solid rgba(239, 215, 163, 0.42);
+  box-shadow: 0 20px 44px rgba(6, 20, 15, 0.45);
+}
+
+.xmas-root .ss-about-hero-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 13px;
+}
+
+.xmas-root .ss-about-hero-ribbon-badge {
+  margin-top: 10px;
+  padding: 11px 15px;
+  border-radius: 13px;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 18, 30, 0.92),
+    rgba(110, 29, 44, 0.92)
+  );
+  border: 1px solid rgba(239, 215, 163, 0.36);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.xmas-root .ss-about-floating-gift {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  animation: ssAboutFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes ssAboutFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.xmas-root .ss-about-hero-ribbon-badge strong {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  color: #fffdf7;
+}
+
+.xmas-root .ss-about-hero-ribbon-badge span {
+  display: block;
+  font-size: 13px;
+  color: var(--ab-gold-light);
+}
+
+/* SHARED SECTION HEADERS */
+.xmas-root .ss-about-section {
+  display: grid;
+  gap: 28px;
+}
+
+.xmas-root .ss-about-section-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.xmas-root .ss-about-section-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--ab-burgundy);
+  margin-bottom: 10px;
+}
+
+.xmas-root .ss-about-section-header h2, .xmas-root .ss-about-joy-story h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ab-forest-deep);
+  margin: 0;
+}
+
+.xmas-root .ss-about-section-lead {
+  margin: 14px auto 0;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--ab-muted);
+}
+
+/* 2. THE JOY BEHIND THE TRADITION */
+.xmas-root .ss-about-joy {
+  background: linear-gradient(180deg, var(--ab-ivory) 0%, var(--ab-ivory-warm) 100%);
+  border: 1px solid var(--ab-border);
+  border-radius: 24px;
+  padding: clamp(26px, 4vw, 46px);
+  box-shadow: 0 12px 32px rgba(18, 56, 42, 0.06);
+}
+
+.xmas-root .ss-about-joy-inner {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: clamp(24px, 4vw, 44px);
+  align-items: center;
+}
+
+.xmas-root .ss-about-joy-story h2 {
+  margin-bottom: 18px;
+}
+
+.xmas-root .ss-about-joy-story p {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: #2c3d35;
+}
+
+.xmas-root .ss-about-joy-story p:last-child {
+  margin-bottom: 0;
+}
+
+.xmas-root .ss-about-quote-panel {
+  position: relative;
+  background: linear-gradient(150deg, var(--ab-burgundy-deep) 0%, var(--ab-burgundy) 100%);
+  border: 1px solid rgba(212, 175, 106, 0.48);
+  border-radius: 20px;
+  padding: clamp(26px, 3.5vw, 38px);
+  color: var(--ab-ivory);
+  box-shadow: 0 18px 36px rgba(79, 18, 30, 0.2);
+  text-align: center;
+}
+
+.xmas-root .ss-about-quote-ornament {
+  display: inline-block;
+  color: var(--ab-gold-light);
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.xmas-root .ss-about-quote-panel blockquote {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-style: italic;
+  line-height: 1.55;
+  color: #fffdf8;
+}
+
+.xmas-root .ss-about-quote-line {
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 20px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ab-gold-light),
+    transparent
+  );
+}
+
+/* 3. HOW THE CELEBRATION WORKS (4 STEPS) */
+.xmas-root .ss-about-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.xmas-root .ss-about-step-card {
+  background: var(--ab-ivory);
+  border: 1px solid var(--ab-border);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 26px rgba(18, 56, 42, 0.06);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.xmas-root .ss-about-step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(18, 56, 42, 0.11);
+}
+
+.xmas-root .ss-about-step-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-step-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-root .ss-about-step-card:hover .ss-about-step-media img {
+  transform: scale(1.04);
+}
+
+.xmas-root .ss-about-step-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(12, 38, 29, 0.86);
+  border: 1px solid rgba(239, 215, 163, 0.55);
+  color: var(--ab-gold-light);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.xmas-root .ss-about-step-body {
+  padding: 20px 20px 22px;
+  display: grid;
+  gap: 8px;
+}
+
+.xmas-root .ss-about-step-body h3 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18.5px;
+  line-height: 1.3;
+  color: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-step-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ab-muted);
+}
+
+.xmas-root .ss-about-supporting-banner {
+  margin: 0 auto;
+  text-align: center;
+  padding: 16px 26px;
+  border-radius: 999px;
+  background: var(--ab-ivory);
+  border: 1px solid var(--ab-border);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ab-burgundy);
+  box-shadow: 0 6px 18px rgba(18, 56, 42, 0.05);
+}
+
+/* 4. GIFT INSPIRATION GALLERY (10 ITEMS) */
+.xmas-root .ss-about-gallery-wrap {
+  background: linear-gradient(180deg, #fdfbf6 0%, var(--ab-ivory-warm) 100%);
+  border: 1px solid var(--ab-border);
+  border-radius: 26px;
+  padding: clamp(28px, 4vw, 48px);
+  box-shadow: 0 12px 32px rgba(18, 56, 42, 0.05);
+}
+
+.xmas-root .ss-about-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.xmas-root .ss-about-gift-tile {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid rgba(180, 146, 84, 0.24);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(18, 56, 42, 0.05);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.xmas-root .ss-about-gift-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(18, 56, 42, 0.1);
+}
+
+.xmas-root .ss-about-gift-photo {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-gift-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-root .ss-about-gift-tile:hover .ss-about-gift-photo img {
+  transform: scale(1.045);
+}
+
+.xmas-root .ss-about-gift-tile figcaption {
+  padding: 13px 14px 15px;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-gallery-note {
+  margin: 0;
+  text-align: center;
+  font-size: 15.5px;
+  font-style: italic;
+  color: var(--ab-muted);
+}
+
+/* 5. MEET THE ORGANISER (CLEAN TYPOGRAPHIC PROFILE CARD) */
+.xmas-root .ss-about-organiser-card {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--ab-ivory);
+  border: 1px solid rgba(180, 146, 84, 0.36);
+  box-shadow: 0 16px 40px rgba(18, 56, 42, 0.08);
+}
+
+.xmas-root .ss-about-organiser-profile {
+  padding: clamp(26px, 3.8vw, 42px);
+  background: #ffffff;
+}
+
+.xmas-root .ss-about-organiser-role {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f8f1e1;
+  border: 1px solid rgba(180, 146, 84, 0.4);
+  color: var(--ab-burgundy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.xmas-root .ss-about-organiser-header h3 {
+  margin: 0 0 10px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 2.8vw, 30px);
+  color: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-organiser-affiliation {
+  display: grid;
+  gap: 3px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ab-muted);
+}
+
+.xmas-root .ss-about-organiser-affiliation span:first-child {
+  font-weight: 600;
+  color: var(--ab-ink);
+}
+
+.xmas-root .ss-about-organiser-divider {
+  height: 1px;
+  margin: 22px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(180, 146, 84, 0.45),
+    rgba(180, 146, 84, 0.08)
+  );
+}
+
+.xmas-root .ss-about-contact-list {
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.xmas-root .ss-about-contact-row {
+  display: grid;
+  gap: 4px;
+}
+
+.xmas-root .ss-about-contact-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--ab-gold-deep);
+}
+
+.xmas-root .ss-about-contact-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ab-burgundy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.xmas-root .ss-about-contact-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.xmas-root .ss-about-contact-row dd {
+  margin: 0;
+  padding-left: 26px;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--ab-ink);
+}
+
+.xmas-root .ss-about-contact-row dd a {
+  display: inline-block;
+  padding: 2px 0;
+  color: var(--ab-forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(212, 175, 106, 0.75);
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.xmas-root .ss-about-contact-row dd a:hover {
+  color: var(--ab-burgundy);
+}
+
+.xmas-root .ss-about-appreciation-panel {
+  padding: clamp(26px, 3.8vw, 42px);
+  background: linear-gradient(
+    160deg,
+    var(--ab-forest-deep) 0%,
+    var(--ab-forest) 100%
+  );
+  color: var(--ab-ivory);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  border-left: 1px solid rgba(212, 175, 106, 0.3);
+}
+
+.xmas-root .ss-about-appreciation-label {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ab-gold-light);
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(239, 215, 163, 0.4);
+}
+
+.xmas-root .ss-about-appreciation-panel p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.74;
+  color: rgba(251, 248, 241, 0.92);
+}
+
+/* 6. CELEBRATING THREE WONDERFUL YEARS (TIMELINE) */
+.xmas-root .ss-about-timeline-section {
+  display: grid;
+  gap: 28px;
+}
+
+.xmas-root .ss-about-timeline-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.xmas-root .ss-about-timeline-card {
+  position: relative;
+  background: var(--ab-ivory);
+  border: 1px solid var(--ab-border);
+  border-radius: 20px;
+  padding: 26px 24px;
+  box-shadow: 0 8px 24px rgba(18, 56, 42, 0.05);
+}
+
+.xmas-root .ss-about-timeline-card.is-current {
+  background: linear-gradient(180deg, #fffdf8 0%, #f8efdc 100%);
+  border-color: rgba(180, 134, 48, 0.55);
+  box-shadow: 0 12px 30px rgba(140, 102, 35, 0.12);
+}
+
+.xmas-root .ss-about-timeline-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.xmas-root .ss-about-timeline-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ab-burgundy);
+  box-shadow: 0 0 0 4px rgba(212, 175, 106, 0.32);
+}
+
+.xmas-root .ss-about-timeline-card.is-current .ss-about-timeline-dot {
+  background: var(--ab-forest);
+  box-shadow: 0 0 0 4px rgba(212, 175, 106, 0.5);
+}
+
+.xmas-root .ss-about-timeline-year {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--ab-gold-deep);
+}
+
+.xmas-root .ss-about-timeline-card h3 {
+  margin: 0 0 10px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  line-height: 1.32;
+  color: var(--ab-forest-deep);
+}
+
+.xmas-root .ss-about-timeline-card p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.66;
+  color: var(--ab-muted);
+}
+
+/* 7. CLOSING SECTION */
+.xmas-root .ss-about-closing {
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(239, 215, 163, 0.2),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      var(--ab-burgundy-deep) 0%,
+      var(--ab-burgundy) 52%,
+      var(--ab-forest-deep) 100%
+    );
+  border: 1px solid rgba(239, 215, 163, 0.45);
+  padding: clamp(32px, 5vw, 56px) clamp(22px, 4vw, 44px);
+  text-align: center;
+  color: var(--ab-ivory);
+  box-shadow: 0 22px 48px rgba(40, 14, 21, 0.24);
+}
+
+.xmas-root .ss-about-closing-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.xmas-root .ss-about-sparkle-inline {
+  color: var(--ab-gold-light);
+  font-size: 18px;
+}
+
+.xmas-root .ss-about-closing h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.2;
+  color: #fffdf8;
+}
+
+.xmas-root .ss-about-closing p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: rgba(251, 248, 241, 0.92);
+}
+
+.xmas-root .ss-about-closing-highlight {
+  margin: 10px auto 8px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.1);
+  border: 1px solid rgba(239, 215, 163, 0.45);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(16.5px, 2vw, 20px);
+  font-weight: 700;
+  color: var(--ab-gold-light);
+}
+
+.xmas-root .ss-about-closing-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .ss-about-btn-primary {
+  min-height: 48px;
+  padding: 13px 28px;
+  border-radius: 13px;
+  border: 1px solid #f7e3b3;
+  background: linear-gradient(180deg, #f3da9e 0%, #d4af6a 100%);
+  color: var(--ab-forest-deep);
+  font-weight: 800;
+  font-size: 15.5px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease;
+}
+
+.xmas-root .ss-about-btn-primary:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+}
+
+.xmas-root .ss-about-btn-secondary {
+  min-height: 48px;
+  padding: 13px 26px;
+  border-radius: 13px;
+  border: 1px solid rgba(239, 215, 163, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fffdf8;
+  font-weight: 700;
+  font-size: 15.5px;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.xmas-root .ss-about-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--ab-gold-light);
+}
+
+/* ABOUT RESPONSIVE BREAKPOINTS */
+@media (max-width: 1060px) {
+  .xmas-root .ss-about-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xmas-root .ss-about-gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .xmas-root .ss-about-hero-grid, .xmas-root .ss-about-joy-inner, .xmas-root .ss-about-organiser-card, .xmas-root .ss-about-timeline-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .xmas-root .ss-about-appreciation-panel {
+    border-left: none;
+    border-top: 1px solid rgba(212, 175, 106, 0.3);
+  }
+}
+
+@media (max-width: 680px) {
+  .xmas-root .ss-about-invitation {
+    gap: 32px;
+  }
+
+  .xmas-root .ss-about-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .xmas-root .ss-about-supporting-banner, .xmas-root .ss-about-closing-highlight {
+    border-radius: 16px;
+    padding: 14px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .xmas-root .ss-about-steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .xmas-root .ss-about-hero, .xmas-root .ss-about-joy, .xmas-root .ss-about-gallery-wrap, .xmas-root .ss-about-organiser-profile, .xmas-root .ss-about-appreciation-panel, .xmas-root .ss-about-closing {
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  .xmas-root .ss-about-closing-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .xmas-root .ss-about-btn-primary, .xmas-root .ss-about-btn-secondary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .xmas-root .ss-about-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================================================
+ * CONTAINED FLOATING LUXURY 3D HEADER (MATCHES 1200px PAGE CONTAINER)
+ * ============================================================================ */
+.xmas-root .lux-hdr-outer {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  max-width: 1200px;
+  margin: 14px auto 0;
+  padding: 0 24px;
+}
+
+.xmas-root .lux-hdr-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      ellipse 260px 90px at 12% 0%,
+      rgba(230, 201, 139, 0.32),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 260px 90px at 88% 0%,
+      rgba(212, 175, 55, 0.22),
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(253, 250, 242, 0.96) 0%,
+      rgba(249, 243, 230, 0.96) 100%
+    );
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 175, 55, 0.52);
+  box-shadow:
+    0 14px 34px rgba(12, 38, 29, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.xmas-root .lux-hdr-decor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.xmas-root .lux-hdr-warm-glow {
+  position: absolute;
+  top: -36px;
+  width: 180px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.22) 0%,
+    rgba(212, 175, 55, 0) 72%
+  );
+}
+
+.xmas-root .lux-hdr-warm-glow.glow-left {
+  left: -20px;
+}
+
+.xmas-root .lux-hdr-warm-glow.glow-right {
+  right: -20px;
+}
+
+.xmas-root .lux-hdr-sparkle {
+  position: absolute;
+  color: #d4af37;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.45;
+  animation: luxSparklePulse 4.6s ease-in-out infinite;
+}
+
+.xmas-root .lux-hdr-sparkle.sp-a {
+  top: 12px;
+  left: 16px;
+}
+
+.xmas-root .lux-hdr-sparkle.sp-b {
+  bottom: 12px;
+  right: 16px;
+  animation-delay: 2.3s;
+}
+
+@keyframes luxSparklePulse {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.12);
+  }
+}
+
+.xmas-root .lux-hdr-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  height: 80px;
+  margin: 0;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: nowrap;
+}
+
+/* Brand Identity: 3D Emerald Gift Box + Secret Santa 2026 */
+.xmas-root .lux-hdr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+  border-radius: 12px;
+  padding: 4px 2px;
+}
+
+.xmas-root .lux-hdr-gift-stage {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.xmas-root .lux-hdr-emerald-gift {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 5px 9px rgba(9, 43, 35, 0.22));
+  animation: luxGiftFloat 4.6s ease-in-out infinite;
+  transition: transform 0.28s ease;
+}
+
+.xmas-root .lux-hdr-brand:hover .lux-hdr-emerald-gift {
+  transform: translateY(-2.5px) scale(1.03);
+}
+
+.xmas-root .lux-hdr-gift-shadow {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 30px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(9, 43, 35, 0.24) 0%,
+    rgba(9, 43, 35, 0) 75%
+  );
+  animation: luxGiftShadow 4.6s ease-in-out infinite;
+}
+
+.xmas-root .lux-hdr-gift-sparkle {
+  position: absolute;
+  color: #d4af37;
+  font-size: 9.5px;
+  line-height: 1;
+  pointer-events: none;
+  animation: luxSparklePulse 4.2s ease-in-out infinite;
+}
+
+.xmas-root .lux-hdr-gift-sparkle.gs-1 {
+  top: 0;
+  right: -2px;
+}
+
+@keyframes luxGiftFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes luxGiftShadow {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateX(-50%) scale(0.86);
+    opacity: 0.55;
+  }
+}
+
+.xmas-root .lux-hdr-brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: clamp(21px, 2.15vw, 27px);
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.xmas-root .lux-hdr-brand-name {
+  font-weight: 700;
+  color: #092b23;
+  background: linear-gradient(180deg, #154639 0%, #092b23 68%, #061d17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85))
+    drop-shadow(0 2px 5px rgba(9, 43, 35, 0.12));
+}
+
+.xmas-root .lux-hdr-brand-year {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  background: linear-gradient(
+    110deg,
+    #9f751d 0%,
+    #d4af37 22%,
+    #f6e3ad 44%,
+    #fff7dc 50%,
+    #e6c98b 58%,
+    #c6992c 80%,
+    #936a17 100%
+  );
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: luxGoldShine 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 1.5px 0 rgba(124, 88, 18, 0.46))
+    drop-shadow(0 3px 6px rgba(140, 102, 24, 0.18));
+}
+
+@keyframes luxGoldShine {
+  0%,
+  100% {
+    background-position: 85% 50%;
+  }
+  50% {
+    background-position: 15% 50%;
+  }
+}
+
+/* Contained Pill Navigation Dock */
+.xmas-root .lux-hdr-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.xmas-root .lux-hdr-pill-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(18, 56, 42, 0.055);
+  border: 1px solid rgba(180, 146, 84, 0.28);
+  box-shadow: inset 0 1px 2px rgba(12, 38, 29, 0.05);
+}
+
+.xmas-root .lux-hdr-pill {
+  position: relative;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 8px 15px;
+  min-height: 38px;
+  border-radius: 10px;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  color: #123d32;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.xmas-root .lux-hdr-pill:hover {
+  color: #092b23;
+  background: rgba(255, 253, 248, 0.72);
+}
+
+.xmas-root .lux-hdr-pill.is-active {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf4e4 100%);
+  color: #092b23;
+  font-weight: 700;
+  border-color: rgba(212, 175, 55, 0.62);
+  box-shadow:
+    0 3px 10px rgba(12, 38, 29, 0.08),
+    inset 0 1px 0 #ffffff;
+}
+
+/* Primary CTA Button: Join the Celebration */
+.xmas-root .lux-hdr-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 18px 9px 14px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #174b3e 0%, #123d32 52%, #092b23 100%);
+  color: #faf5e9;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 16px rgba(9, 43, 35, 0.18),
+    0 1.5px 0 #072019,
+    inset 0 1px 0 rgba(230, 201, 139, 0.36);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    filter 0.2s ease;
+}
+
+.xmas-root .lux-hdr-cta:hover {
+  transform: translateY(-1.5px);
+  border-color: #e6c98b;
+  filter: brightness(1.05);
+  box-shadow:
+    0 10px 22px rgba(9, 43, 35, 0.24),
+    0 2px 0 #072019,
+    inset 0 1px 0 rgba(246, 227, 173, 0.52);
+}
+
+.xmas-root .lux-hdr-cta-icon {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32));
+}
+
+/* Logged-in Account Pill & Sign Out */
+.xmas-root .lux-hdr-account-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xmas-root .lux-hdr-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.94);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #092b23;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.xmas-root .lux-hdr-avatar {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #123d32, #092b23);
+  border: 1px solid #d4af37;
+  color: #e6c98b;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.xmas-root .lux-hdr-signout {
+  border: 1px solid rgba(139, 38, 59, 0.34);
+  background: rgba(255, 250, 248, 0.9);
+  color: #8b263b;
+  border-radius: 10px;
+  padding: 7px 13px;
+  min-height: 38px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.xmas-root .lux-hdr-signout:hover {
+  background: #8b263b;
+  color: #faf5e9;
+}
+
+/* Fine Metallic Gold Bottom Accent Inside Card */
+.xmas-root .lux-hdr-gold-line {
+  position: relative;
+  z-index: 2;
+  height: 1.5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    #d4af37 22%,
+    #f2dc9c 50%,
+    #d4af37 78%,
+    transparent 96%
+  );
+}
+
+/* Mobile Controls & Contained Dropdown Card */
+.xmas-root .lux-hdr-mobile-controls {
+  display: none;
+  align-items: center;
+}
+
+.xmas-root .lux-hdr-hamburger {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+  box-shadow:
+    0 3px 10px rgba(9, 43, 35, 0.09),
+    inset 0 1px 0 #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.xmas-root .lux-hdr-bars {
+  position: relative;
+  width: 19px;
+  height: 14px;
+  display: block;
+}
+
+.xmas-root .lux-hdr-bars .bar {
+  position: absolute;
+  left: 0;
+  width: 19px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #092b23 0%, #123d32 65%, #b38722 100%);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.xmas-root .lux-hdr-bars .b1 {
+  top: 0;
+}
+
+.xmas-root .lux-hdr-bars .b2 {
+  top: 6px;
+}
+
+.xmas-root .lux-hdr-bars .b3 {
+  top: 12px;
+}
+
+.xmas-root .lux-hdr-hamburger.is-open .b1 {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+.xmas-root .lux-hdr-hamburger.is-open .b2 {
+  opacity: 0;
+}
+
+.xmas-root .lux-hdr-hamburger.is-open .b3 {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+.xmas-root .lux-hdr-mobile-panel {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .xmas-root .lux-hdr-outer {
+    top: 8px;
+    margin: 10px auto 0;
+  }
+
+  .xmas-root .lux-hdr-card {
+    border-radius: 18px;
+  }
+
+  .xmas-root .lux-hdr-inner {
+    height: 68px;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .xmas-root .lux-hdr-nav {
+    display: none;
+  }
+
+  .xmas-root .lux-hdr-mobile-controls {
+    display: inline-flex;
+  }
+
+  .xmas-root .lux-hdr-gift-stage {
+    width: 42px;
+    height: 42px;
+  }
+
+  .xmas-root .lux-hdr-emerald-gift {
+    width: 40px;
+    height: 40px;
+  }
+
+  .xmas-root .lux-hdr-brand {
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .xmas-root .lux-hdr-brand-title {
+    font-size: clamp(18.5px, 5vw, 23px);
+    gap: 6px;
+  }
+
+  .xmas-root .lux-hdr-mobile-panel {
+    display: block;
+    margin-top: 8px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fdf9f0 0%, #f5ecda 100%);
+    border: 1px solid rgba(212, 175, 55, 0.58);
+    box-shadow: 0 18px 36px rgba(9, 43, 35, 0.16);
+    overflow: hidden;
+  }
+
+  .xmas-root .lux-hdr-mobile-inner {
+    padding: 14px 16px 18px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .xmas-root .lux-hdr-mobile-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+    font-weight: 700;
+    color: #092b23;
+    font-size: 14.5px;
+  }
+
+  .xmas-root .lux-hdr-mobile-link {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: #123d32;
+  }
+
+  .xmas-root .lux-hdr-mobile-link span:last-child {
+    font-size: 11.5px;
+    color: #d4af37;
+    opacity: 0.65;
+  }
+
+  .xmas-root .lux-hdr-mobile-link:hover, .xmas-root .lux-hdr-mobile-link.is-active {
+    background: rgba(255, 253, 247, 0.92);
+    border-color: rgba(212, 175, 55, 0.55);
+    color: #092b23;
+    font-weight: 700;
+  }
+
+  .xmas-root .lux-hdr-mobile-cta-wrap {
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(212, 175, 55, 0.32);
+  }
+
+  .xmas-root .lux-hdr-cta-full {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .xmas-root .lux-hdr-mobile-signout {
+    margin-top: 6px;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 11px;
+    border: 1px solid rgba(139, 38, 59, 0.4);
+    background: rgba(255, 250, 248, 0.9);
+    color: #8b263b;
+    font-family: var(--font-playfair), Georgia, serif;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 370px) {
+  .xmas-root .lux-hdr-inner {
+    padding: 0 11px;
+    height: 64px;
+  }
+  .xmas-root .lux-hdr-gift-stage {
+    width: 36px;
+    height: 36px;
+  }
+  .xmas-root .lux-hdr-emerald-gift {
+    width: 34px;
+    height: 34px;
+  }
+  .xmas-root .lux-hdr-brand-title {
+    font-size: 17px;
+    gap: 5px;
+  }
+}
+
+/* ============================================================================
+ * REDESIGNED LUXURY HOME PAGE (MATCHING ABOUT PAGE EDITORIAL DESIGN)
+ * ============================================================================ */
+.xmas-root .ss-home-wrapper {
+  display: grid;
+  gap: 32px;
+  padding-bottom: 18px;
+}
+
+/* 1. Home Hero */
+.xmas-root .ss-home-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      circle at 86% 18%,
+      rgba(212, 175, 106, 0.24),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 10% 90%,
+      rgba(110, 29, 44, 0.56),
+      transparent 52%
+    ),
+    linear-gradient(135deg, #0c261d 0%, #12382a 56%, #173e30 100%);
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  box-shadow:
+    0 24px 52px rgba(12, 38, 29, 0.2),
+    inset 0 1px 0 rgba(255, 248, 231, 0.16);
+  padding: clamp(26px, 4.2vw, 48px);
+  color: #fbf8f1;
+}
+
+.xmas-root .ss-home-hero-glow {
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(239, 215, 163, 0.22) 0%,
+    rgba(212, 175, 106, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.xmas-root .ss-home-sparkle {
+  position: absolute;
+  color: #efd7a3;
+  pointer-events: none;
+  opacity: 0.55;
+  animation: luxSparklePulse 4.6s ease-in-out infinite;
+}
+
+.xmas-root .ss-home-sparkle.sp-1 {
+  top: 22px;
+  right: 32px;
+  font-size: 16px;
+}
+
+.xmas-root .ss-home-sparkle.sp-2 {
+  bottom: 24px;
+  left: 30px;
+  font-size: 13px;
+  animation-delay: 1.8s;
+}
+
+.xmas-root .ss-home-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: clamp(24px, 4vw, 44px);
+  align-items: center;
+}
+
+.xmas-root .ss-home-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.xmas-root .ss-home-gold-rule {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #d4af6a, rgba(212, 175, 106, 0.2));
+}
+
+.xmas-root .ss-home-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 2.1px;
+  text-transform: uppercase;
+  color: #efd7a3;
+}
+
+.xmas-root .ss-home-hero-copy h1 {
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: clamp(34px, 4.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.6px;
+  color: #fffdf8;
+  margin: 0 0 12px;
+}
+
+.xmas-root .ss-home-subtitle {
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: clamp(18px, 2.05vw, 22px);
+  font-style: italic;
+  line-height: 1.42;
+  color: #efd7a3;
+  margin: 0 0 16px;
+}
+
+.xmas-root .ss-home-desc {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(251, 248, 241, 0.9);
+  max-width: 560px;
+}
+
+.xmas-root .ss-home-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.xmas-root .ss-home-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px 12px 18px;
+  border-radius: 13px;
+  border: 1px solid #f7e3b3;
+  background: linear-gradient(180deg, #f3da9e 0%, #d4af6a 100%);
+  color: #0c261d;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 800;
+  font-size: 15.5px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease;
+}
+
+.xmas-root .ss-home-btn-gold:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+}
+
+.xmas-root .ss-home-btn-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.xmas-root .ss-home-btn-glass {
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 13px;
+  border: 1px solid rgba(239, 215, 163, 0.52);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fffdf8;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.xmas-root .ss-home-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #efd7a3;
+}
+
+.xmas-root .ss-home-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(239, 215, 163, 0.92);
+}
+
+.xmas-root .ss-home-hero-frame {
+  border-radius: 20px;
+  padding: 10px;
+  background: linear-gradient(
+    145deg,
+    rgba(239, 215, 163, 0.34),
+    rgba(110, 29, 44, 0.42)
+  );
+  border: 1px solid rgba(239, 215, 163, 0.42);
+  box-shadow: 0 20px 44px rgba(6, 20, 15, 0.44);
+}
+
+.xmas-root .ss-home-hero-frame > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  border-radius: 13px;
+}
+
+.xmas-root .ss-home-hero-caption {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 18, 30, 0.94),
+    rgba(110, 29, 44, 0.94)
+  );
+  border: 1px solid rgba(239, 215, 163, 0.36);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.xmas-root .ss-home-caption-gift {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.xmas-root .ss-home-hero-caption strong {
+  display: block;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 15px;
+  color: #fffdf7;
+}
+
+.xmas-root .ss-home-hero-caption span {
+  display: block;
+  font-size: 12.5px;
+  color: #efd7a3;
+}
+
+/* 2. Two-Column Registration / Login & Journey Workspace */
+.xmas-root .ss-home-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.xmas-root .ss-home-auth-card {
+  background: #ffffff;
+  border: 1px solid rgba(180, 146, 84, 0.34);
+  border-radius: 24px;
+  padding: clamp(22px, 3.4vw, 34px);
+  box-shadow: 0 14px 36px rgba(18, 56, 42, 0.07);
+  scroll-margin-top: 108px;
+}
+
+.xmas-root .ss-home-auth-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #f5efe2;
+  border: 1px solid rgba(180, 146, 84, 0.28);
+  margin-bottom: 24px;
+}
+
+.xmas-root .ss-home-auth-tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #4b5c54;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.xmas-root .ss-home-auth-tab:hover {
+  color: #0c261d;
+}
+
+.xmas-root .ss-home-auth-tab.is-active {
+  background: linear-gradient(180deg, #174b3e 0%, #123d32 55%, #092b23 100%);
+  border-color: #d4af37;
+  color: #faf5e9;
+  box-shadow: 0 4px 12px rgba(9, 43, 35, 0.18);
+}
+
+.xmas-root .ss-home-form-head {
+  margin-bottom: 4px;
+}
+
+.xmas-root .ss-home-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #6e1d2c;
+  margin-bottom: 6px;
+}
+
+.xmas-root .ss-home-form-head h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 30px);
+  color: #0c261d;
+}
+
+.xmas-root .ss-home-form-head p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #4b5c54;
+}
+
+.xmas-root .ss-home-field {
+  border: 1px solid rgba(180, 146, 84, 0.26);
+  background: #fbf8f1;
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.18s ease;
+}
+
+.xmas-root .ss-home-field:focus-within {
+  border-color: #123d32;
+  background: #fffdf8;
+}
+
+.xmas-root .ss-home-field label {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  color: #12382a;
+  margin-bottom: 7px;
+}
+
+.xmas-root .ss-home-field .req {
+  color: #8b263b;
+  margin-left: 2px;
+}
+
+.xmas-root .ss-home-input {
+  width: 100%;
+  border: 1px solid #d9d0be;
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-height: 44px;
+  font-size: 15.5px;
+  color: #14261f;
+  background: #ffffff;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.xmas-root .ss-home-input:focus {
+  outline: none;
+  border-color: #123d32;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+}
+
+.xmas-root .ss-home-submit-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 22px;
+  border-radius: 13px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #174b3e 0%, #123d32 55%, #092b23 100%);
+  color: #faf5e9;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow:
+    0 10px 22px rgba(9, 43, 35, 0.2),
+    inset 0 1px 0 rgba(230, 201, 139, 0.36);
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease;
+}
+
+.xmas-root .ss-home-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+
+/* Right Column: Celebration Journey Card & Story Callout */
+.xmas-root .ss-home-side-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.xmas-root .ss-home-journey-card {
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.34);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(18, 56, 42, 0.06);
+}
+
+.xmas-root .ss-home-journey-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0c261d;
+}
+
+.xmas-root .ss-home-journey-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.xmas-root .ss-home-journey-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(12, 38, 29, 0.86);
+  border: 1px solid rgba(239, 215, 163, 0.55);
+  color: #efd7a3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.xmas-root .ss-home-journey-body {
+  padding: 22px 24px 26px;
+}
+
+.xmas-root .ss-home-journey-body h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 21px;
+  line-height: 1.28;
+  color: #0c261d;
+}
+
+.xmas-root .ss-home-journey-lead {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: #4b5c54;
+}
+
+.xmas-root .ss-home-journey-steps {
+  display: grid;
+  gap: 14px;
+}
+
+.xmas-root .ss-home-j-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(180, 146, 84, 0.24);
+}
+
+.xmas-root .ss-home-j-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #123d32, #092b23);
+  border: 1px solid #d4af37;
+  color: #efd7a3;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.xmas-root .ss-home-j-step strong {
+  display: block;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 16px;
+  color: #0c261d;
+  margin-bottom: 2px;
+}
+
+.xmas-root .ss-home-j-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4b5c54;
+}
+
+.xmas-root .ss-home-story-callout {
+  border-radius: 20px;
+  padding: 20px 22px;
+  background: linear-gradient(145deg, #4f121e 0%, #6e1d2c 100%);
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  color: #fbf8f1;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 12px 28px rgba(79, 18, 30, 0.16);
+}
+
+.xmas-root .ss-home-callout-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #efd7a3;
+  margin-bottom: 4px;
+}
+
+.xmas-root .ss-home-story-callout strong {
+  display: block;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 18px;
+  color: #fffdf8;
+  margin-bottom: 4px;
+}
+
+.xmas-root .ss-home-story-callout p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: rgba(251, 248, 241, 0.88);
+}
+
+.xmas-root .ss-home-callout-link {
+  justify-self: start;
+  border: 1px solid rgba(239, 215, 163, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: #efd7a3;
+  border-radius: 10px;
+  padding: 8px 15px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: background 0.18s ease;
+}
+
+.xmas-root .ss-home-callout-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 3. Bottom Three-Card Editorial Visual Strip */
+.xmas-root .ss-home-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.xmas-root .ss-home-highlight-card {
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.28);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(18, 56, 42, 0.05);
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.xmas-root .ss-home-highlight-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(18, 56, 42, 0.1);
+}
+
+.xmas-root .ss-home-highlight-photo {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0c261d;
+}
+
+.xmas-root .ss-home-highlight-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-root .ss-home-highlight-card:hover .ss-home-highlight-photo img {
+  transform: scale(1.04);
+}
+
+.xmas-root .ss-home-highlight-body {
+  padding: 18px 20px 22px;
+}
+
+.xmas-root .ss-home-highlight-body h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 18.5px;
+  color: #0c261d;
+}
+
+.xmas-root .ss-home-highlight-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #4b5c54;
+}
+
+@media (max-width: 960px) {
+  .xmas-root .ss-home-hero-grid, .xmas-root .ss-home-workspace, .xmas-root .ss-home-highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .xmas-root .ss-home-wrapper {
+    gap: 22px;
+  }
+  .xmas-root .ss-home-hero, .xmas-root .ss-home-auth-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  .xmas-root .ss-home-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .xmas-root .ss-home-btn-gold, .xmas-root .ss-home-btn-glass {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+
+/* ============================================================================
+ * 1. BOLD HIGH-VISIBILITY 2026 ⇄ 2027 3D JEWEL ODOMETER BADGE IN HEADER
+ * ============================================================================ */
+.xmas-root .lux-year-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px 5px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e2bc57;
+  background: linear-gradient(135deg, #0b2e24 0%, #144939 100%);
+  box-shadow:
+    0 3px 0 #071d16,
+    0 6px 14px rgba(9, 43, 35, 0.24),
+    inset 0 1px 0 rgba(255, 245, 206, 0.45);
+  overflow: hidden;
+  vertical-align: middle;
+  transform: translateZ(0);
+  animation: luxYearPlaqueMorph 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.xmas-root .lux-year-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -70%;
+  width: 52%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 244, 198, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: luxYearSheenSweep 4.4s ease-in-out infinite;
+}
+
+.xmas-root .lux-year-digits {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: clamp(17.5px, 1.8vw, 22px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: 0.4px;
+  color: #fff3c4;
+  text-shadow:
+    0 1.5px 0 #5b3d08,
+    0 0 10px rgba(255, 221, 120, 0.45);
+}
+
+.xmas-root .lux-year-prefix {
+  display: inline-block;
+  font-weight: 900;
+}
+
+.xmas-root .lux-year-drum-viewport {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  height: 1.15em;
+  padding: 0 1px;
+}
+
+.xmas-root .lux-year-drum-sizer {
+  visibility: hidden;
+  grid-area: 1 / 1;
+  font-weight: 900;
+}
+
+.xmas-root .lux-year-drum-digit {
+  grid-area: 1 / 1;
+  display: inline-block;
+  font-weight: 900;
+  will-change: transform, opacity;
+}
+
+.xmas-root .lux-year-drum-digit.digit-6 {
+  color: #ffe89e;
+  animation: luxDigitRoll6 4.4s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+}
+
+.xmas-root .lux-year-drum-digit.digit-7 {
+  color: #ffffff;
+  text-shadow:
+    0 1.5px 0 #6e1d2c,
+    0 0 12px rgba(255, 232, 150, 0.85);
+  animation: luxDigitRoll7 4.4s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+}
+
+.xmas-root .lux-year-star {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-size: 12.5px;
+  line-height: 1;
+  color: #ffe58f;
+  text-shadow: 0 0 8px rgba(255, 224, 122, 0.8);
+  animation: luxYearStarPop 4.4s ease-in-out infinite;
+}
+
+@keyframes luxYearPlaqueMorph {
+  0%,
+  36% {
+    background: linear-gradient(135deg, #0b2e24 0%, #154c3b 100%);
+    border-color: #d4af37;
+    transform: scale(1);
+    box-shadow:
+      0 3px 0 #071d16,
+      0 6px 14px rgba(9, 43, 35, 0.24),
+      inset 0 1px 0 rgba(255, 245, 206, 0.4);
+  }
+  44% {
+    transform: scale(1.08);
+    border-color: #fff0b8;
+    box-shadow:
+      0 4px 0 #46101b,
+      0 0 20px rgba(212, 175, 55, 0.65),
+      inset 0 1px 0 rgba(255, 250, 224, 0.75);
+  }
+  50%,
+  86% {
+    background: linear-gradient(135deg, #6e1d2c 0%, #92263a 55%, #5b1523 100%);
+    border-color: #f6dc92;
+    transform: scale(1.03);
+    box-shadow:
+      0 3px 0 #3f0e18,
+      0 8px 18px rgba(110, 29, 44, 0.32),
+      0 0 14px rgba(212, 175, 55, 0.36),
+      inset 0 1px 0 rgba(255, 245, 206, 0.55);
+  }
+  95%,
+  100% {
+    background: linear-gradient(135deg, #0b2e24 0%, #154c3b 100%);
+    border-color: #d4af37;
+    transform: scale(1);
+    box-shadow:
+      0 3px 0 #071d16,
+      0 6px 14px rgba(9, 43, 35, 0.24),
+      inset 0 1px 0 rgba(255, 245, 206, 0.4);
+  }
+}
+
+@keyframes luxDigitRoll6 {
+  0%,
+  36% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  46%,
+  86% {
+    opacity: 0;
+    transform: translateY(-115%) scale(0.88);
+  }
+  96%,
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes luxDigitRoll7 {
+  0%,
+  36% {
+    opacity: 0;
+    transform: translateY(115%) scale(0.88);
+  }
+  47%,
+  86% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(-115%) scale(0.88);
+  }
+}
+
+@keyframes luxYearSheenSweep {
+  0%,
+  34% {
+    left: -75%;
+  }
+  48%,
+  100% {
+    left: 135%;
+  }
+}
+
+@keyframes luxYearStarPop {
+  0%,
+  36% {
+    opacity: 0.65;
+    transform: scale(0.85) rotate(0deg);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1.38) rotate(45deg);
+    color: #ffffff;
+  }
+  54%,
+  86% {
+    opacity: 1;
+    transform: scale(1.1) rotate(18deg);
+    color: #ffe89e;
+  }
+  96%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.85) rotate(0deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .xmas-root .lux-year-badge {
+    padding: 3px 9px 3.5px 10px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+  .xmas-root .lux-year-digits {
+    font-size: clamp(15px, 4.2vw, 18px);
+  }
+  .xmas-root .lux-year-star {
+    font-size: 10.5px;
+  }
+}
+
+@media (max-width: 370px) {
+  .xmas-root .lux-year-badge {
+    padding: 2.5px 7px 3px 8px;
+  }
+  .xmas-root .lux-year-digits {
+    font-size: 14px;
+  }
+}
+
+/* ============================================================================
+ * 2. MOBILE TOP ACTION PILL & 3D FACEBOOK / INSTAGRAM BOTTOM NAVIGATION DOCK
+ * ============================================================================ */
+.xmas-root .lux-hdr-mobile-top-action {
+  display: none;
+  align-items: center;
+}
+
+.xmas-root .lux-mob-3d-dock {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .xmas-root {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .xmas-root #toast {
+    bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .xmas-root .lux-hdr-mobile-top-action {
+    display: inline-flex;
+  }
+
+  .xmas-root .lux-mob-top-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    min-height: 38px;
+    border-radius: 12px;
+    border: 1px solid #d4af37;
+    background: linear-gradient(180deg, #174b3e 0%, #0d3228 100%);
+    color: #faf5e9;
+    font-family: var(--font-playfair), Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow:
+      0 3px 0 #071d17,
+      0 6px 12px rgba(9, 43, 35, 0.18),
+      inset 0 1px 0 rgba(230, 201, 139, 0.4);
+    transition: transform 0.14s ease;
+  }
+
+  .xmas-root .lux-mob-top-pill:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #071d17;
+  }
+
+  .xmas-root .lux-mob-top-pill.is-signout {
+    background: linear-gradient(180deg, #fffdf9 0%, #f5e9dc 100%);
+    border-color: rgba(139, 38, 59, 0.42);
+    color: #8b263b;
+    box-shadow:
+      0 3px 0 #d9c5b2,
+      0 5px 10px rgba(79, 18, 30, 0.08),
+      inset 0 1px 0 #ffffff;
+  }
+
+  .xmas-root .lux-mob-top-pill-icon {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+  }
+
+  /* Fixed Floating 3D Bottom App Bar (Instagram / Facebook Style) */
+  .xmas-root .lux-mob-3d-dock {
+    display: block;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 65;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 7px 8px 6px;
+    border-radius: 24px;
+    background: linear-gradient(
+      180deg,
+      rgba(254, 251, 245, 0.96) 0%,
+      rgba(244, 235, 217, 0.97) 100%
+    );
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    box-shadow:
+      0 4px 0 #c9ae74,
+      0 16px 34px rgba(9, 43, 35, 0.24),
+      inset 0 1.5px 0 #ffffff;
+  }
+
+  .xmas-root .lux-mob-3d-track {
+    display: grid;
+    align-items: end;
+    gap: 6px;
+  }
+
+  .xmas-root .lux-mob-3d-track.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .xmas-root .lux-mob-3d-track.cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .xmas-root .lux-mob-3d-tab {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 2px 2px 1px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    color: #3d5249;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 3D Sculpted Tactile Keycap per Tab */
+  .xmas-root .lux-mob-3d-cap {
+    width: 42px;
+    height: 36px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1e7d3 100%);
+    border: 1px solid rgba(196, 164, 96, 0.48);
+    box-shadow:
+      0 3.5px 0 #d2be92,
+      0 6px 10px rgba(12, 38, 29, 0.09),
+      inset 0 1.5px 0 #ffffff;
+    display: grid;
+    place-items: center;
+    color: #123d32;
+    transform: translateY(0);
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .xmas-root .lux-mob-3d-cap svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .xmas-root .lux-mob-3d-tab:active .lux-mob-3d-cap {
+    transform: translateY(2.5px);
+    box-shadow:
+      0 1px 0 #d2be92,
+      inset 0 1px 2px rgba(12, 38, 29, 0.12);
+  }
+
+  /* Active 3D Elevated Emerald & Gold Tab State */
+  .xmas-root .lux-mob-3d-tab.is-active .lux-mob-3d-cap {
+    transform: translateY(-4px);
+    background: linear-gradient(180deg, #195344 0%, #10382d 62%, #09261f 100%);
+    border-color: #d4af37;
+    color: #f6e3ad;
+    box-shadow:
+      0 4.5px 0 #071b15,
+      0 10px 18px rgba(9, 43, 35, 0.28),
+      inset 0 1px 0 rgba(246, 227, 173, 0.45);
+  }
+
+  .xmas-root .lux-mob-3d-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    line-height: 1.1;
+    color: #42564d;
+    white-space: nowrap;
+  }
+
+  .xmas-root .lux-mob-3d-tab.is-active .lux-mob-3d-label {
+    color: #092b23;
+    font-weight: 800;
+  }
+
+  /* Raised Center 3D Jewel Action Button (Like Instagram Center CTA) */
+  .xmas-root .lux-mob-3d-jewel-cap {
+    width: 48px;
+    height: 44px;
+    margin-top: -14px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #1c5b4b 0%, #113b30 56%, #6e1d2c 100%);
+    border: 1.5px solid #e6c98b;
+    box-shadow:
+      0 4.5px 0 #071e18,
+      0 10px 20px rgba(9, 43, 35, 0.3),
+      inset 0 1.5px 0 rgba(255, 244, 209, 0.55);
+    display: grid;
+    place-items: center;
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s ease;
+  }
+
+  .xmas-root .lux-mob-3d-jewel-cap img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  }
+
+  .xmas-root .lux-mob-3d-tab.is-center-jewel:active .lux-mob-3d-jewel-cap {
+    transform: translateY(2.5px);
+    box-shadow: 0 1.5px 0 #071e18;
+  }
+
+  .xmas-root .lux-mob-3d-tab.is-center-jewel .lux-mob-3d-label {
+    color: #6e1d2c;
+    font-weight: 800;
+  }
+
+  /* Profile Avatar Cap (Like Instagram Profile Tab) */
+  .xmas-root .lux-mob-tab-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #d4af37;
+  }
+
+  .xmas-root .lux-mob-tab-initials {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #123d32, #092b23);
+    border: 1px solid #d4af37;
+    color: #efd7a3;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+}
+
+@media (max-width: 370px) {
+  .xmas-root .lux-mob-3d-dock {
+    left: 8px;
+    right: 8px;
+    padding: 6px 5px 5px;
+  }
+  .xmas-root .lux-mob-3d-cap {
+    width: 38px;
+    height: 34px;
+  }
+  .xmas-root .lux-mob-3d-jewel-cap {
+    width: 44px;
+    height: 40px;
+  }
+  .xmas-root .lux-mob-3d-label {
+    font-size: 10px;
+  }
+}
+
+/* ============================================================================
+ * 3. LUXURY EDITORIAL FOOTER (CONTAINED 1200px FESTIVE CARD)
+ * ============================================================================ */
+.xmas-root footer.lux-ftr-outer {
+  position: relative;
+  z-index: 5;
+  max-width: 1200px;
+  margin: 28px auto 26px;
+  padding: 0 24px;
+  border-top: none;
+  display: block;
+  text-align: left;
+}
+
+.xmas-root .lux-ftr-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(212, 175, 106, 0.18),
+      transparent 46%
+    ),
+    radial-gradient(
+      circle at 12% 92%,
+      rgba(110, 29, 44, 0.45),
+      transparent 52%
+    ),
+    linear-gradient(135deg, #0b231a 0%, #113528 58%, #163d2e 100%);
+  border: 1px solid rgba(212, 175, 106, 0.44);
+  box-shadow: 0 20px 44px rgba(12, 38, 29, 0.18);
+  color: #fbf8f1;
+}
+
+.xmas-root .lux-ftr-gold-top {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    #d4af37 25%,
+    #f5e1ab 50%,
+    #d4af37 75%,
+    transparent 96%
+  );
+}
+
+.xmas-root .lux-ftr-grid {
+  padding: clamp(26px, 3.8vw, 40px) clamp(22px, 3.8vw, 40px) 24px;
+  display: grid;
+  grid-template-columns: 1.45fr 0.75fr 1fr;
+  gap: clamp(24px, 3.5vw, 40px);
+}
+
+.xmas-root .lux-ftr-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.xmas-root .lux-ftr-gift-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.xmas-root .lux-ftr-brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .lux-ftr-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fffdf8;
+}
+
+.xmas-root .lux-ftr-years {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #efd7a3;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(239, 215, 163, 0.36);
+}
+
+.xmas-root .lux-ftr-tagline {
+  margin: 0 0 8px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  color: #efd7a3;
+}
+
+.xmas-root .lux-ftr-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: rgba(251, 248, 241, 0.84);
+  max-width: 440px;
+}
+
+.xmas-root .lux-ftr-links-col h3, .xmas-root .lux-ftr-contact-col h3 {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #efd7a3;
+}
+
+.xmas-root .lux-ftr-links-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.xmas-root .lux-ftr-links-col button {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 15.5px;
+  color: rgba(251, 248, 241, 0.9);
+  text-align: left;
+  transition: color 0.18s ease;
+}
+
+.xmas-root .lux-ftr-links-col button:hover {
+  color: #efd7a3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.xmas-root .lux-ftr-org-name {
+  margin: 0 0 4px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fffdf8;
+}
+
+.xmas-root .lux-ftr-org-loc {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.58;
+  color: rgba(251, 248, 241, 0.82);
+}
+
+.xmas-root .lux-ftr-contact-links {
+  display: grid;
+  gap: 5px;
+}
+
+.xmas-root .lux-ftr-contact-links a {
+  color: #efd7a3;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.xmas-root .lux-ftr-contact-links a:hover {
+  text-decoration: underline;
+}
+
+.xmas-root .lux-ftr-bottom {
+  padding: 16px clamp(22px, 3.8vw, 40px) 20px;
+  border-top: 1px solid rgba(212, 175, 106, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: rgba(251, 248, 241, 0.76);
+}
+
+.xmas-root .lux-ftr-top-btn {
+  border: 1px solid rgba(239, 215, 163, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #efd7a3;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.18s ease;
+}
+
+.xmas-root .lux-ftr-top-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 900px) {
+  .xmas-root .lux-ftr-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 780px) {
+  .xmas-root footer.lux-ftr-outer {
+    padding: 0 14px;
+    margin: 20px auto 16px;
+  }
+  .xmas-root .lux-ftr-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
+/* ============================================================================
+ * EXECUTIVE ORGANIZER ADMIN CONSOLE (/admin) — ADHERING TO FRONTEND LUXURY UI
+ * ============================================================================ */
+.xmas-root .adm-exec-brand-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #174b3e 0%, #0c2b22 100%);
+  border: 1px solid #d4af37;
+  color: #efd7a3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.xmas-root .adm-exec-count-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(18, 61, 50, 0.12);
+  color: #092b23;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.xmas-root .adm-exec-public-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(180, 146, 84, 0.45);
+  background: rgba(255, 253, 248, 0.9);
+  color: #123d32;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.xmas-root .adm-exec-public-link:hover {
+  background: #ffffff;
+  border-color: #d4af37;
+}
+
+/* Executive Sign-In Card */
+.xmas-root .adm-exec-login-wrap {
+  max-width: 520px;
+  margin: 26px auto 20px;
+}
+
+.xmas-root .adm-exec-login-card {
+  border-radius: 24px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(180, 146, 84, 0.42);
+  box-shadow: 0 20px 48px rgba(12, 38, 29, 0.12);
+}
+
+.xmas-root .adm-exec-login-banner {
+  padding: 28px 30px 24px;
+  background:
+    radial-gradient(
+      circle at 88% 15%,
+      rgba(212, 175, 106, 0.24),
+      transparent 48%
+    ),
+    linear-gradient(135deg, #0c261d 0%, #12382a 60%, #4f121e 100%);
+  border-bottom: 1.5px solid #d4af37;
+  color: #fbf8f1;
+}
+
+.xmas-root .adm-exec-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #efd7a3;
+}
+
+.xmas-root .adm-exec-login-banner h1 {
+  margin: 8px 0 8px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(26px, 3vw, 32px);
+  color: #fffdf8;
+}
+
+.xmas-root .adm-exec-login-banner p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(251, 248, 241, 0.88);
+}
+
+.xmas-root .adm-exec-login-body {
+  padding: 26px 30px 28px;
+}
+
+.xmas-root .adm-exec-pass-row {
+  display: flex;
+  gap: 8px;
+}
+
+.xmas-root .adm-exec-pass-toggle {
+  border: 1px solid #d9d0be;
+  background: #ffffff;
+  color: #123d32;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.xmas-root .adm-exec-login-note {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #5b6b63;
+  text-align: center;
+}
+
+/* Authenticated Workspace */
+.xmas-root .adm-exec-workspace {
+  display: grid;
+  gap: 22px;
+}
+
+.xmas-root .adm-exec-command-hero {
+  border-radius: 24px;
+  padding: clamp(22px, 3.4vw, 32px);
+  background:
+    radial-gradient(
+      circle at 88% 16%,
+      rgba(212, 175, 106, 0.22),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 8% 92%,
+      rgba(110, 29, 44, 0.48),
+      transparent 52%
+    ),
+    linear-gradient(135deg, #0c261d 0%, #12382a 58%, #174030 100%);
+  border: 1px solid rgba(212, 175, 106, 0.46);
+  box-shadow: 0 18px 40px rgba(12, 38, 29, 0.16);
+  color: #fbf8f1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-command-copy {
+  max-width: 650px;
+}
+
+.xmas-root .adm-exec-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.xmas-root .adm-exec-live-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.xmas-root .adm-exec-live-badge.is-open {
+  background: rgba(23, 128, 88, 0.28);
+  border: 1px solid rgba(138, 232, 189, 0.5);
+  color: #c6f7df;
+}
+
+.xmas-root .adm-exec-live-badge.is-paused {
+  background: rgba(139, 38, 59, 0.42);
+  border: 1px solid rgba(245, 180, 193, 0.5);
+  color: #ffdbe2;
+}
+
+.xmas-root .adm-exec-live-badge.is-locked {
+  background: rgba(212, 175, 55, 0.22);
+  border: 1px solid rgba(239, 215, 163, 0.6);
+  color: #f6e3ad;
+}
+
+.xmas-root .adm-exec-command-copy h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(24px, 3vw, 32px);
+  color: #fffdf8;
+}
+
+.xmas-root .adm-exec-command-copy p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(251, 248, 241, 0.88);
+}
+
+.xmas-root .adm-exec-command-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-btn-gold {
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 11px;
+  border: 1px solid #f7e3b3;
+  background: linear-gradient(180deg, #f3da9e 0%, #d4af6a 100%);
+  color: #0c261d;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.xmas-root .adm-exec-btn-glass {
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(239, 215, 163, 0.45);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fffdf8;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-btn-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.17);
+}
+
+/* 6 Standardized Executive KPI Cards */
+.xmas-root .adm-exec-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.xmas-root .adm-exec-kpi-card {
+  background: #ffffff;
+  border: 1px solid rgba(180, 146, 84, 0.3);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 8px 22px rgba(18, 56, 42, 0.05);
+  display: grid;
+  gap: 8px;
+}
+
+.xmas-root .adm-exec-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #52635b;
+}
+
+.xmas-root .adm-exec-kpi-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.xmas-root .adm-exec-kpi-pill.emerald {
+  background: #e7f5ee;
+  color: #11573f;
+}
+
+.xmas-root .adm-exec-kpi-pill.gold {
+  background: #fbf1d8;
+  color: #845e14;
+}
+
+.xmas-root .adm-exec-kpi-pill.burgundy {
+  background: #fae8ec;
+  color: #7d1e31;
+}
+
+.xmas-root .adm-exec-kpi-num {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #0c261d;
+}
+
+.xmas-root .adm-exec-kpi-num small {
+  font-size: 16px;
+  font-weight: 600;
+  color: #6b7c74;
+}
+
+.xmas-root .adm-exec-kpi-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #52635b;
+}
+
+.xmas-root .adm-exec-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: #efe8d8;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.xmas-root .adm-exec-meter > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #123d32, #d4af37);
+  transition: width 0.4s ease;
+}
+
+/* Panels & Two-Column Workspace */
+.xmas-root .adm-exec-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.xmas-root .adm-exec-panel {
+  background: #ffffff;
+  border: 1px solid rgba(180, 146, 84, 0.32);
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 28px);
+  box-shadow: 0 10px 28px rgba(18, 56, 42, 0.06);
+  display: grid;
+  gap: 18px;
+}
+
+.xmas-root .adm-exec-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-section-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.9px;
+  text-transform: uppercase;
+  color: #6e1d2c;
+  margin-bottom: 4px;
+}
+
+.xmas-root .adm-exec-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(21px, 2.3vw, 25px);
+  color: #0c261d;
+}
+
+/* Checklist & Draw Controls */
+.xmas-root .adm-exec-checklist {
+  display: grid;
+  gap: 12px;
+}
+
+.xmas-root .adm-exec-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.24);
+}
+
+.xmas-root .adm-exec-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.xmas-root .adm-exec-dot.ok {
+  background: #176c4e;
+  box-shadow: 0 0 0 4px rgba(23, 108, 78, 0.16);
+}
+
+.xmas-root .adm-exec-dot.warn {
+  background: #c4871d;
+  box-shadow: 0 0 0 4px rgba(196, 135, 29, 0.18);
+}
+
+.xmas-root .adm-exec-check-item strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0c261d;
+  margin-bottom: 2px;
+}
+
+.xmas-root .adm-exec-check-item p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #52635b;
+}
+
+.xmas-root .adm-exec-draw-cta-box {
+  display: grid;
+  gap: 12px;
+}
+
+.xmas-root .adm-exec-sub-actions, .xmas-root .adm-exec-toolbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-btn-emerald {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 11px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #174b3e 0%, #0d3228 100%);
+  color: #faf5e9;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 11px;
+  border: 1px solid rgba(180, 146, 84, 0.48);
+  background: #fbf8f1;
+  color: #123d32;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-btn-outline:hover:not(:disabled) {
+  background: #f4ecdb;
+}
+
+.xmas-root .adm-exec-btn-danger-outline {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 38, 59, 0.45);
+  background: #fff8f9;
+  color: #8b263b;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.xmas-root .adm-exec-btn-danger {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 11px;
+  border: 1px solid #6e1627;
+  background: #8b263b;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-locked-box {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fbf6e8;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-locked-box strong {
+  display: block;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 16.5px;
+  color: #0c261d;
+  margin-bottom: 3px;
+}
+
+.xmas-root .adm-exec-locked-box p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #4b5c54;
+}
+
+.xmas-root .adm-exec-text-btn {
+  border: none;
+  background: transparent;
+  color: #6e1d2c;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 4px 0;
+}
+
+/* Recent Roster & Standardized Directory Table */
+.xmas-root .adm-exec-recent-list {
+  display: grid;
+  gap: 10px;
+}
+
+.xmas-root .adm-exec-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.22);
+}
+
+.xmas-root .adm-exec-member-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.xmas-root .adm-exec-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #123d32, #092b23);
+  border: 1px solid #d4af37;
+  color: #efd7a3;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.xmas-root .adm-exec-member-cell strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0c261d;
+  line-height: 1.25;
+}
+
+.xmas-root .adm-exec-member-cell span {
+  display: block;
+  font-size: 12.5px;
+  color: #5b6b63;
+}
+
+.xmas-root .adm-exec-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-search {
+  max-width: 380px;
+  flex: 1 1 260px;
+}
+
+.xmas-root .adm-exec-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-filter-pill {
+  border: 1px solid rgba(180, 146, 84, 0.35);
+  background: #fbf8f1;
+  color: #3d5249;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-filter-pill.is-active {
+  background: #123d32;
+  border-color: #d4af37;
+  color: #faf5e9;
+}
+
+.xmas-root .adm-exec-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(180, 146, 84, 0.28);
+  border-radius: 16px;
+}
+
+.xmas-root .adm-exec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.xmas-root .adm-exec-table thead th {
+  background: #f8f3e6;
+  color: #12382a;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(180, 146, 84, 0.28);
+  white-space: nowrap;
+}
+
+.xmas-root .adm-exec-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #efe9dc;
+  vertical-align: middle;
+  color: #1c2d25;
+}
+
+.xmas-root .adm-exec-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.xmas-root .adm-exec-table tbody tr:hover {
+  background: #fdfbf6;
+}
+
+.xmas-root .adm-exec-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+
+.xmas-root .adm-exec-readiness-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .adm-exec-mini-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.xmas-root .adm-exec-mini-chip.yes {
+  background: #e8f5ee;
+  color: #135a41;
+}
+
+.xmas-root .adm-exec-mini-chip.no {
+  background: #f3efe6;
+  color: #69756e;
+}
+
+.xmas-root .adm-exec-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.xmas-root .adm-exec-status-badge.revealed {
+  background: #e4f4eb;
+  color: #11583f;
+  border: 1px solid rgba(17, 88, 63, 0.22);
+}
+
+.xmas-root .adm-exec-status-badge.registered {
+  background: #fbf2da;
+  color: #845e13;
+  border: 1px solid rgba(180, 134, 34, 0.26);
+}
+
+.xmas-root .adm-exec-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.xmas-root .adm-exec-row-btn {
+  border: 1px solid rgba(180, 146, 84, 0.42);
+  background: #fbf8f1;
+  color: #123d32;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.xmas-root .adm-exec-row-btn:hover {
+  background: #f2e8d4;
+}
+
+.xmas-root .adm-exec-row-btn.danger {
+  border-color: rgba(139, 38, 59, 0.35);
+  color: #8b263b;
+  background: #fff9fa;
+}
+
+.xmas-root .adm-exec-row-btn.danger:hover {
+  background: #8b263b;
+  color: #ffffff;
+}
+
+.xmas-root .adm-exec-empty, .xmas-root .adm-exec-empty-cell {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: #5b6b63;
+  font-size: 14.5px;
+}
+
+.xmas-root .adm-exec-privacy-footnote {
+  margin: 0;
+  font-size: 13px;
+  color: #5b6b63;
+}
+
+/* Import Preview & Settings Live Preview */
+.xmas-root .adm-exec-preview-box {
+  display: grid;
+  gap: 10px;
+}
+
+.xmas-root .adm-exec-preview-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: #12382a;
+}
+
+.xmas-root .adm-exec-switch-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.32);
+  cursor: pointer;
+}
+
+.xmas-root .adm-exec-switch-card input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #123d32;
+}
+
+.xmas-root .adm-exec-switch-card strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0c261d;
+}
+
+.xmas-root .adm-exec-switch-card span {
+  display: block;
+  font-size: 13px;
+  color: #52635b;
+}
+
+.xmas-root .adm-exec-live-preview {
+  border-radius: 18px;
+  padding: 22px 24px;
+  background: linear-gradient(135deg, #0c261d 0%, #12382a 60%, #1b4d3a 100%);
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  color: #fbf8f1;
+}
+
+.xmas-root .adm-exec-preview-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #efd7a3;
+  margin-bottom: 8px;
+}
+
+.xmas-root .adm-exec-live-preview h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 22px;
+  color: #fffdf8;
+}
+
+.xmas-root .adm-exec-live-preview p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(251, 248, 241, 0.9);
+}
+
+.xmas-root .adm-exec-note-preview {
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.28);
+}
+
+.xmas-root .adm-exec-note-preview strong {
+  display: block;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #6e1d2c;
+  margin-bottom: 4px;
+}
+
+.xmas-root .adm-exec-note-preview p {
+  margin: 0;
+  font-size: 14px;
+  color: #3d5249;
+}
+
+/* Standardized Luxury Modals */
+.xmas-root .adm-exec-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(9, 28, 21, 0.62);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.xmas-root .adm-exec-modal {
+  width: 100%;
+  max-width: 580px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 24px 60px rgba(6, 22, 16, 0.35);
+  padding: 24px 26px;
+  display: grid;
+  gap: 16px;
+}
+
+.xmas-root .adm-exec-modal.is-compact {
+  max-width: 460px;
+}
+
+.xmas-root .adm-exec-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.xmas-root .adm-exec-modal-head h3 {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 22px;
+  color: #0c261d;
+}
+
+.xmas-root .adm-exec-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #e3dac7;
+  background: #fbf8f1;
+  color: #123d32;
+  font-weight: 800;
+}
+
+.xmas-root .adm-exec-modal-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #4b5c54;
+}
+
+.xmas-root .adm-exec-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+@media (max-width: 980px) {
+  .xmas-root .adm-exec-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xmas-root .adm-exec-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .xmas-root .adm-exec-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .xmas-root .adm-exec-login-banner, .xmas-root .adm-exec-login-body, .xmas-root .adm-exec-modal {
+    padding: 20px 18px;
+  }
+  .xmas-root .adm-exec-command-actions {
+    width: 100%;
+  }
+  .xmas-root .adm-exec-command-actions button {
+    flex: 1 1 auto;
+  }
+  .xmas-root .adm-exec-brand-tag {
+    display: none;
+  }
+}
+
+
+/* ============================================================================
+ * DOUBLE PASSWORD CONFIRMATION, HUMAN MATH VERIFICATION & /register PAGE
+ * ============================================================================ */
+.xmas-root .ss-reg-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.xmas-root .ss-reg-label-row label {
+  margin-bottom: 0 !important;
+}
+
+.xmas-root .ss-reg-peek-btn {
+  border: 1px solid rgba(180, 146, 84, 0.42);
+  background: #ffffff;
+  color: #123d32;
+  border-radius: 7px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.xmas-root .ss-reg-match-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.xmas-root .ss-reg-match-pill.ok {
+  background: #e5f5ec;
+  color: #115a40;
+}
+
+.xmas-root .ss-reg-match-pill.err {
+  background: #fce8ec;
+  color: #8b263b;
+}
+
+/* Clean Compact Single-Row Captcha Card */
+.xmas-root .ss-reg-captcha-card {
+  border-radius: 14px;
+  padding: 13px 16px;
+  background: linear-gradient(180deg, #fdf9ef 0%, #f5ecda 100%);
+  border: 1px solid rgba(212, 175, 55, 0.52);
+}
+
+.xmas-root .ss-reg-captcha-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .ss-reg-captcha-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #12382a;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.xmas-root .ss-reg-captcha-label .req {
+  color: #8b263b;
+  margin-left: 2px;
+}
+
+.xmas-root .ss-reg-captcha-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  justify-content: flex-end;
+}
+
+.xmas-root .ss-reg-refresh-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(180, 146, 84, 0.52);
+  background: #ffffff;
+  color: #123d32;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.xmas-root .ss-reg-refresh-btn:hover:not(:disabled) {
+  background: #faf4e6;
+}
+
+.xmas-root .ss-reg-math-pill {
+  padding: 8px 14px;
+  min-height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #123d32 0%, #092b23 100%);
+  border: 1px solid #d4af37;
+  color: #f6e3ad;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(9, 43, 35, 0.16);
+}
+
+.xmas-root .ss-reg-math-input {
+  max-width: 118px;
+  min-height: 42px !important;
+  padding: 8px 11px !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .xmas-root .ss-reg-captcha-controls {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .xmas-root .ss-reg-math-input {
+    flex: 1 1 90px;
+    max-width: none;
+  }
+}
+
+.xmas-root .ss-reg-closed-box {
+  padding: 20px;
+  border-radius: 16px;
+  background: #fbf8f1;
+  border: 1px solid rgba(180, 146, 84, 0.35);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.xmas-root .ss-reg-closed-box strong {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 19px;
+  color: #0c261d;
+}
+
+.xmas-root .ss-reg-closed-box p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #4b5c54;
+}
+
+/* Dedicated /register Page */
+.xmas-root .ss-direct-reg-banner {
+  border-radius: 24px;
+  padding: clamp(22px, 3.6vw, 34px);
+  background:
+    radial-gradient(
+      circle at 86% 18%,
+      rgba(212, 175, 106, 0.22),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 12% 88%,
+      rgba(110, 29, 44, 0.5),
+      transparent 52%
+    ),
+    linear-gradient(135deg, #0c261d 0%, #12382a 58%, #173e30 100%);
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  box-shadow: 0 18px 42px rgba(12, 38, 29, 0.16);
+  color: #fbf8f1;
+}
+
+.xmas-root .ss-direct-reg-banner-copy {
+  max-width: 720px;
+}
+
+.xmas-root .ss-direct-reg-banner-copy h1 {
+  margin: 8px 0 8px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.18;
+  color: #fffdf8;
+}
+
+.xmas-root .ss-direct-reg-banner-copy p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: rgba(251, 248, 241, 0.9);
+}
+
+.xmas-root .ss-reg-already-row {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(180, 146, 84, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #4b5c54;
+}
+
+.xmas-root .ss-reg-already-row a {
+  color: #123d32;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #d4af37;
+  text-underline-offset: 3px;
+}
+
+.xmas-root .ss-reg-success-panel {
+  padding: 12px 4px;
+  display: grid;
+  gap: 12px;
+}
+
+.xmas-root .ss-reg-success-badge {
+  display: inline-block;
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e6f5ed;
+  border: 1px solid rgba(18, 88, 63, 0.25);
+  color: #11583f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.xmas-root .ss-reg-success-panel h2 {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 28px;
+  color: #0c261d;
+}
+
+.xmas-root .ss-reg-success-panel p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #4b5c54;
+}
+
+.xmas-root .ss-reg-success-actions {
+  margin-top: 8px;
+}
+
+
+/* ============================================================================
+ * HUMANIZED EDITORIAL DESIGN SYSTEM, OPTICAL ALIGNMENT & MOBILE OPTIMIZATION
+ * - Plus Jakarta Sans (--font-sans) for all UI controls, forms, nav & body
+ * - Playfair Display (--font-playfair) exclusively for editorial headings
+ * - Unboxed single-axis forms & baseline-aligned mobile 3D controls
+ * ============================================================================ */
+
+/* 1. Strict Typography Hierarchy */
+.xmas-root .lux-hdr-pill, .xmas-root .lux-hdr-cta, .xmas-root .lux-hdr-signout, .xmas-root .lux-mob-top-pill, .xmas-root .lux-mob-3d-label, .xmas-root .lux-hdr-mobile-link, .xmas-root .ss-home-btn-gold, .xmas-root .ss-home-btn-glass, .xmas-root .ss-home-auth-tab, .xmas-root .ss-home-submit-btn, .xmas-root .ss-home-callout-link, .xmas-root .ss-reg-math-pill, .xmas-root .adm-exec-public-link, .xmas-root .adm-exec-btn-gold, .xmas-root .adm-exec-btn-emerald, .xmas-root .adm-exec-btn-glass, .xmas-root .adm-exec-btn-outline, .xmas-root .lux-ftr-links-col button, .xmas-root .lux-ftr-years, .xmas-root .lux-ftr-top-btn {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif !important;
+  letter-spacing: -0.01em;
+}
+
+.xmas-root .ss-about-hero-copy h1, .xmas-root .ss-about-section-header h2, .xmas-root .ss-about-joy-story h2, .xmas-root .ss-about-quote-panel blockquote, .xmas-root .ss-about-step-body h3, .xmas-root .ss-about-organiser-header h3, .xmas-root .ss-about-timeline-card h3, .xmas-root .ss-about-closing h2 {
+  font-family: var(--font-playfair), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.xmas-root .ss-about-gift-tile figcaption, .xmas-root .ss-about-supporting-banner, .xmas-root .ss-about-hero-subtitle, .xmas-root .ss-home-subtitle, .xmas-root .lux-ftr-tagline {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+}
+
+.xmas-root .ss-home-subtitle, .xmas-root .ss-about-hero-subtitle {
+  font-weight: 500;
+  font-size: clamp(16.5px, 1.85vw, 19.5px);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.xmas-root .ss-home-eyebrow, .xmas-root .ss-about-eyebrow {
+  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* 2. Unified Static 2026 Brand Pill (Consistent Secret Santa 2026 Identity) */
+.xmas-root .lux-year-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: #0b3026;
+  border: 1px solid #d6b570;
+  box-shadow: 0 2px 6px rgba(9, 43, 35, 0.14);
+  animation: none;
+}
+
+.xmas-root .lux-year-digits {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: clamp(14.5px, 1.45vw, 16.5px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: #f8e7bb;
+  text-shadow: none;
+}
+
+/* 3. Unboxed Single-Axis Forms (Zero Double-Box Clutter) */
+.xmas-root .ss-clean-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.xmas-root .ss-home-form-head {
+  margin-bottom: 2px;
+}
+
+.xmas-root .ss-home-form-head h2 {
+  font-size: clamp(22px, 2.4vw, 27px);
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.xmas-root .ss-home-form-head p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #55665e;
+}
+
+.xmas-root .ss-home-field {
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xmas-root .ss-home-field:focus-within {
+  background: transparent;
+}
+
+.xmas-root .ss-home-field label {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: #182c23;
+  margin: 0;
+}
+
+.xmas-root .opt-tag {
+  font-weight: 400;
+  font-size: 12.5px;
+  color: #6a7a72;
+}
+
+.xmas-root .ss-reg-label-row {
+  margin-bottom: 0;
+}
+
+.xmas-root .ss-home-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #d8d0c1;
+  background: #faf8f3;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #13241c;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.xmas-root .ss-home-input::placeholder {
+  color: #8a968f;
+}
+
+.xmas-root .ss-home-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #123d32;
+  box-shadow: 0 0 0 3.5px rgba(18, 61, 50, 0.11);
+}
+
+.xmas-root textarea.ss-home-input {
+  resize: vertical;
+  min-height: 76px;
+}
+
+/* Accessible Inline Password Show/Hide Control (>= 36px Target) */
+.xmas-root .ss-pass-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.xmas-root .ss-has-pass-toggle {
+  padding-right: 74px !important;
+}
+
+.xmas-root .ss-pass-toggle-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 36px;
+  min-width: 58px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #d4cab7;
+  background: #ffffff;
+  color: #0b3026;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.xmas-root .ss-pass-toggle-btn:hover {
+  background: #f3ede0;
+  border-color: #b59d6d;
+}
+
+.xmas-root .ss-inline-field-err {
+  display: block;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #8b263b;
+}
+
+/* Delivery Address Inline Privacy Explanation */
+.xmas-root .ss-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4efe4;
+  border: 1px solid rgba(180, 146, 84, 0.32);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #2c4238;
+}
+
+.xmas-root .ss-privacy-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #0b3026;
+}
+
+/* Forgot Password Link & Verified Recovery Panel */
+.xmas-root .ss-forgot-link-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+  margin: -4px -8px -4px 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #741f37;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(116, 31, 55, 0.45);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.xmas-root .ss-forgot-link-btn:hover {
+  background: rgba(116, 31, 55, 0.06);
+  color: #551427;
+}
+
+.xmas-root .ss-recovery-box {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fbf7ed;
+  border: 1px solid rgba(198, 158, 78, 0.48);
+  font-family: var(--font-sans), sans-serif;
+  display: grid;
+  gap: 5px;
+}
+
+.xmas-root .ss-recovery-box strong {
+  font-size: 13.5px;
+  color: #0b3026;
+}
+
+.xmas-root .ss-recovery-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.52;
+  color: #3d5047;
+}
+
+.xmas-root .ss-recovery-contacts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.xmas-root .ss-recovery-contacts a {
+  color: #0b3026;
+  text-decoration: underline;
+  text-decoration-color: #d6b570;
+  text-underline-offset: 3px;
+}
+
+/* Dashboard Sound & Motion Controls (Silent Default) */
+.xmas-root .ss-dash-pref-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .ss-dash-pref-btn {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 201, 139, 0.45);
+  background: rgba(255, 255, 255, 0.11);
+  color: #fbf8f1;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xmas-root .ss-dash-pref-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Cinematic Reveal Immediate Skip Button */
+.xmas-root .cinematic-skip-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 215, 163, 0.48);
+  background: rgba(12, 38, 29, 0.65);
+  color: #f8e7bb;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xmas-root .cinematic-skip-btn:hover {
+  background: rgba(12, 38, 29, 0.88);
+  border-color: #efd7a3;
+}
+
+/* Accessible Keyboard Focus Visibility (WCAG 2.2 AA) */
+.xmas-root button:focus-visible, .xmas-root a:focus-visible, .xmas-root [role='tab']:focus-visible {
+  outline: 2.5px solid #d6b570;
+  outline-offset: 2px;
+}
+
+.xmas-root .ss-auth-card button:focus-visible, .xmas-root .ss-home-auth-card button:focus-visible, .xmas-root .ss-home-auth-card a:focus-visible {
+  outline: 2.5px solid #0b3026;
+  outline-offset: 2px;
+}
+
+/* Global Reduced-Motion Accessibility Enforcement */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-root *, .xmas-root *::before, .xmas-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .xmas-root .ss-about-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Single-Row Pixel-Aligned Captcha Control */
+.xmas-root .ss-reg-captcha-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.xmas-root .ss-reg-math-pill {
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background: #123d32;
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  color: #fff6d6;
+  font-size: 15.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+
+.xmas-root .ss-reg-math-input {
+  max-width: none !important;
+  height: 46px;
+  min-height: 46px !important;
+  text-align: left !important;
+  font-weight: 600;
+}
+
+.xmas-root .ss-reg-refresh-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  border: 1.5px solid #d8d0c1;
+  background: #faf8f3;
+  color: #123d32;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.xmas-root .ss-reg-refresh-btn:hover:not(:disabled) {
+  background: #f2ece0;
+  border-color: #bfa97a;
+}
+
+.xmas-root .ss-home-submit-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.xmas-root .ss-home-auth-tabs {
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+
+.xmas-root .ss-home-auth-tab {
+  min-height: 42px;
+  font-size: 14.5px;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.xmas-root .ss-home-auth-tab.is-active {
+  font-weight: 700;
+}
+
+/* 4. Header & Home Proportions Cleanup */
+.xmas-root .lux-hdr-card {
+  border-radius: 18px;
+  border-color: rgba(196, 162, 87, 0.45);
+  box-shadow: 0 8px 24px rgba(12, 38, 29, 0.07);
+}
+
+.xmas-root .lux-hdr-inner {
+  height: 74px;
+  padding: 0 20px;
+}
+
+.xmas-root .lux-hdr-pill {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 14px;
+  min-height: 36px;
+}
+
+.xmas-root .lux-hdr-cta {
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 16px 8px 13px;
+  border-radius: 10px;
+}
+
+.xmas-root .ss-home-hero, .xmas-root .ss-about-hero, .xmas-root .ss-home-auth-card, .xmas-root .ss-home-journey-card, .xmas-root .lux-ftr-card {
+  border-radius: 22px;
+}
+
+.xmas-root .ss-home-hero-actions {
+  margin-bottom: 0;
+}
+
+/* 5. Mobile-First Precision & Baseline-Aligned 3D Bottom Bar */
+@media (max-width: 960px) {
+  .xmas-root .lux-hdr-outer, .xmas-root main, .xmas-root footer.lux-ftr-outer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .xmas-root .lux-hdr-inner {
+    height: 62px;
+    padding: 0 14px;
+  }
+
+  .xmas-root .lux-hdr-gift-stage {
+    width: 38px;
+    height: 38px;
+  }
+
+  .xmas-root .lux-hdr-emerald-gift {
+    width: 36px;
+    height: 36px;
+  }
+
+  .xmas-root .lux-hdr-brand {
+    gap: 8px;
+  }
+
+  .xmas-root .lux-hdr-brand-title {
+    font-size: clamp(17.5px, 4.6vw, 21px);
+    gap: 7px;
+  }
+
+  .xmas-root .lux-year-badge {
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+
+  .xmas-root .lux-year-digits {
+    font-size: 13.5px;
+  }
+
+  .xmas-root .lux-mob-top-pill {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+
+  /* Aligned Tactile 3D Mobile Bottom Bar */
+  .xmas-root .lux-mob-3d-dock {
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    max-width: 480px;
+    padding: 6px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(196, 162, 87, 0.55);
+    box-shadow:
+      0 3px 0 #cbb37d,
+      0 12px 28px rgba(9, 43, 35, 0.2),
+      inset 0 1px 0 #ffffff;
+  }
+
+  .xmas-root .lux-mob-3d-track {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .xmas-root .lux-mob-3d-tab {
+    padding: 2px 0;
+    gap: 4px;
+  }
+
+  .xmas-root .lux-mob-3d-cap, .xmas-root .lux-mob-3d-jewel-cap {
+    width: 42px;
+    height: 34px;
+    margin-top: 0;
+    border-radius: 11px;
+  }
+
+  .xmas-root .lux-mob-3d-cap svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .xmas-root .lux-mob-3d-jewel-cap img {
+    width: 21px;
+    height: 21px;
+  }
+
+  .xmas-root .lux-mob-3d-tab.is-active .lux-mob-3d-cap {
+    transform: translateY(-2px);
+  }
+
+  .xmas-root .lux-mob-3d-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-root main {
+    padding-top: 14px;
+  }
+
+  .xmas-root .form-two-col {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+
+  .xmas-root .ss-home-wrapper, .xmas-root .ss-about-invitation {
+    gap: 20px;
+  }
+
+  .xmas-root .ss-home-hero, .xmas-root .ss-about-hero, .xmas-root .ss-home-auth-card, .xmas-root .ss-home-journey-card, .xmas-root .ss-about-joy, .xmas-root .ss-about-gallery-wrap, .xmas-root .ss-about-organiser-profile, .xmas-root .ss-about-appreciation-panel, .xmas-root .ss-about-closing, .xmas-root .ss-direct-reg-banner, .xmas-root .lux-ftr-card {
+    border-radius: 18px;
+  }
+
+  .xmas-root .ss-home-hero, .xmas-root .ss-about-hero, .xmas-root .ss-home-auth-card, .xmas-root .ss-direct-reg-banner {
+    padding: 20px 18px;
+  }
+
+  .xmas-root .ss-home-hero-copy h1, .xmas-root .ss-about-hero-copy h1 {
+    font-size: clamp(27px, 7.6vw, 33px);
+    line-height: 1.16;
+  }
+
+  .xmas-root .ss-home-desc, .xmas-root .ss-about-hero-body p, .xmas-root .ss-about-joy-story p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .xmas-root .ss-home-journey-body, .xmas-root .ss-home-highlight-body {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .xmas-root .lux-hdr-inner {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .xmas-root .lux-hdr-gift-stage {
+    width: 32px;
+    height: 32px;
+  }
+  .xmas-root .lux-hdr-emerald-gift {
+    width: 30px;
+    height: 30px;
+  }
+  .xmas-root .lux-hdr-brand {
+    gap: 6px;
+  }
+  .xmas-root .lux-hdr-brand-title {
+    font-size: 15.5px;
+    gap: 5px;
+  }
+  .xmas-root .lux-year-badge {
+    padding: 2px 6px;
+  }
+  .xmas-root .lux-year-digits {
+    font-size: 12px;
+  }
+  .xmas-root .lux-mob-top-pill {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .xmas-root .lux-mob-top-pill-icon {
+    display: none;
+  }
+  .xmas-root .lux-mob-3d-cap, .xmas-root .lux-mob-3d-jewel-cap {
+    width: 38px;
+    height: 32px;
+  }
+  .xmas-root .ss-reg-math-pill {
+    padding: 0 12px;
+    font-size: 14.5px;
   }
 }
 
@@ -2680,7 +7460,7 @@
   overflow-x: hidden;
   background-color: var(--snow);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -3660,4 +8440,79 @@
   max-width: 620px;
   margin: 0 auto 16px !important;
   font-size: 15px;
+}
+
+
+
+/* ============================================================================
+ * MODAL SCROLLABILITY & LUXURY THEME POLISH OVERRIDES
+ * ============================================================================ */
+.xmas-root {
+  background-color: var(--snow, #f7f4ec);
+  color: var(--ink, #14261f);
+  font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.xmas-root .cinematic-backdrop {
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xmas-root .grand-reveal-modal,
+.xmas-root .greeting-studio-modal,
+.xmas-root .modal-card-light {
+  flex-shrink: 0;
+  margin: auto 0;
+}
+
+/* Warm champagne & evergreen harmony for custom dashboard cards */
+.xmas-root .dash-welcome-bar {
+  background: linear-gradient(135deg, #102f26 0%, #164436 55%, #3d1220 100%);
+  border: 1px solid rgba(214, 168, 79, 0.35);
+}
+
+.xmas-root .gift-upload-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  border: 1.5px solid #e6dfd0;
+}
+
+.xmas-root .puzzle-mystery-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  border: 1.5px solid #dfcfa8;
+}
+
+.xmas-root .promo-banner-strip {
+  background: linear-gradient(125deg, #ffffff 0%, #f9f2e1 100%);
+  border: 1.5px solid #e2cc94;
+}
+
+.xmas-root .lux-hdr-outer {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  padding-top: 10px;
+}
+
+.xmas-root .lux-hdr-card {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.xmas-root .lux-ftr-outer {
+  max-width: 1200px;
+  margin: 34px auto 24px;
+  padding: 0 24px;
+}
+
+@media (max-width: 560px) {
+  .xmas-root .lux-ftr-outer {
+    padding: 0 12px;
+    margin-top: 22px;
+  }
+  .xmas-root .lux-hdr-outer {
+    padding: 8px 10px 0;
+  }
 }

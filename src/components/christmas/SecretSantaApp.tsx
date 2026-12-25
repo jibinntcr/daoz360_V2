@@ -10,10 +10,12 @@ import {
   type RevealedFriendDetails,
 } from '@/components/christmas/CinematicRevealOverlay';
 import { GreetingCardStudio } from '@/components/christmas/GreetingCardStudio';
-import { SecretSantaGiftLogo } from '@/components/christmas/SecretSantaGiftLogo';
 import { SocialPromoCardStudio } from '@/components/christmas/SocialPromoCardStudio';
 import { SecretSantaPuzzleCard } from '@/components/christmas/SecretSantaPuzzleCard';
 import { ScoreboardPanel } from '@/components/christmas/ScoreboardPanel';
+import { AboutSection } from '@/components/christmas/AboutSection';
+import { AnimatedYearBadge } from '@/components/christmas/AnimatedYearBadge';
+import { LuxuryFooter } from '@/components/christmas/LuxuryFooter';
 import { playFestiveSound } from '@/lib/christmas/festiveAudio';
 
 interface ChristmasPlayer {
@@ -99,296 +101,55 @@ function getFirstName(name: string): string {
   );
 }
 
-const GIFT_INSPIRATION_IDEAS = [
-  '📚 Books and premium journals',
-  '☕ Personalised coffee mugs',
-  '✒️ Premium pens and stationery',
-  '🪴 Indoor plants and desk greenery',
-  '🍫 Chocolates and festive treats',
-  '🗂️ Desk accessories',
-  '🎁 Personalised keepsakes',
-  '🧺 Elegant gift hampers',
-  '🕯️ Home décor accessories',
-  '🎀 Thoughtfully wrapped surprise gifts',
-];
-
-function AboutSection({
-  isLoggedIn,
-  onNavigateStart,
-}: {
-  isLoggedIn: boolean;
-  onNavigateStart: () => void;
-}) {
-  return (
-    <div className="about-container">
-      {/* 1. Hero Story — Third Consecutive Year */}
-      <section className="about-story-card">
-        <span className="small-title">Celebrating Our Third Consecutive Year</span>
-        <h1>More Than Just a Gift</h1>
-        <p style={{ fontWeight: 600, color: 'var(--midnight)', fontSize: 17 }}>
-          A Celebration of Friendship, Thoughtfulness and Togetherness
-        </p>
-        <p>
-          Secret Santa 2026 brings colleagues together beyond everyday meetings and busy
-          schedules—one thoughtful gift, one unexpected surprise, and another memory to cherish.
-        </p>
-        <p>
-          Now in its third consecutive year, our year-end gift exchange connects friends and
-          colleagues across different cities through simple, meaningful gestures of appreciation.
-        </p>
-
-        {/* 2. The Joy of Giving */}
-        <div className="section-divider" style={{ marginTop: 22, paddingTop: 20 }}>
-          <span className="small-title">The Joy of Giving</span>
-          <h2 style={{ marginTop: 6 }}>Someone, Somewhere, Is Thinking of You</h2>
-          <p>
-            Every participant becomes someone&apos;s Secret Santa while having a Secret Santa of
-            their own—from the excitement of discovering your matched colleague to choosing a gift
-            tailored to their preferences.
-          </p>
-          <p>
-            It is never about expensive gifts or grand gestures. Choose something thoughtful,
-            respect your friend&apos;s hints, and enjoy the happiness of making someone feel
-            remembered.
-          </p>
-        </div>
-
-        <div className="tradition-highlight">
-          <strong>
-            &ldquo;Sometimes, the most beautiful gift is simply knowing that someone thought about
-            you.&rdquo;
-          </strong>
-        </div>
-      </section>
-
-      {/* 3. How the Celebration Works — 4 Steps */}
-      <section className="card">
-        <span className="small-title">How the Celebration Works</span>
-        <h2>Four Simple Steps to a Memorable Surprise</h2>
-        <div className="about-four-steps-grid" style={{ marginTop: 16 }}>
-          <div className="about-step-card">
-            <span className="about-step-num">01</span>
-            <h3>Join the Celebration</h3>
-            <p>
-              Register in under a minute and share your gift preferences and private delivery
-              address.
-            </p>
-          </div>
-
-          <div className="about-step-card">
-            <span className="about-step-num">02</span>
-            <h3>Discover Your Secret Friend</h3>
-            <p>
-              Uncover who you will be surprising this season through our confidential one-to-one
-              match.
-            </p>
-          </div>
-
-          <div className="about-step-card">
-            <span className="about-step-num">03</span>
-            <h3>Choose Something Thoughtful</h3>
-            <p>
-              Choose something meaningful guided by your friend&apos;s interests and gift
-              preferences.
-            </p>
-          </div>
-
-          <div className="about-step-card">
-            <span className="about-step-num">04</span>
-            <h3>Enjoy the Surprise</h3>
-            <p>
-              Send your thoughtful gift, await your own surprise, and share a warm festive memory.
-            </p>
-          </div>
-        </div>
-        <p
-          style={{
-            marginTop: 16,
-            marginBottom: 0,
-            fontStyle: 'italic',
-            color: 'var(--midnight)',
-            fontWeight: 600,
-          }}
-        >
-          The secret makes it exciting. The thought makes it meaningful. The smile makes it
-          worthwhile.
-        </p>
-      </section>
-
-      {/* 4. Gift Inspiration */}
-      <section className="card">
-        <span className="small-title">Gift Inspiration</span>
-        <h2>Little Gifts. Beautiful Memories.</h2>
-        <p>
-          Wondering what to gift your secret friend? Here are a few ideas to inspire you. Sometimes,
-          the simplest gifts leave the most lasting impressions.
-        </p>
-        <div className="gift-ideas-grid">
-          {GIFT_INSPIRATION_IDEAS.map((idea) => (
-            <div key={idea} className="gift-idea-chip">
-              {idea}
-            </div>
-          ))}
-        </div>
-        <p style={{ marginTop: 14, marginBottom: 0, fontSize: 14 }}>
-          These are just a few ideas. Feel free to surprise your secret friend with something
-          uniquely thoughtful.
-        </p>
-      </section>
-
-      {/* 5. Meet the Organiser & Note of Appreciation */}
-      <section className="card">
-        <span className="small-title">Meet the Organiser</span>
-        <h2>Bringing Us Together</h2>
-        <div className="organiser-grid" style={{ marginTop: 14 }}>
-          <div className="organiser-profile-box">
-            <span className="status-pill gold" style={{ marginBottom: 10, display: 'inline-block' }}>
-              Organiser — Secret Santa 2026
-            </span>
-            <h3 style={{ margin: '0 0 4px', fontSize: 21, color: 'var(--midnight)' }}>
-              Dr. Y V K Ravikumar
-            </h3>
-            <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--evergreen)', fontWeight: 600 }}>
-              Associate Professor (Off Campus) · Department of Computer Science &amp; Information
-              Systems, BITS Pilani
-            </p>
-            <div className="organiser-detail-list">
-              <div>
-                <strong>Office Address:</strong> Off Campus Center C2, Spaces and More Building,
-                Road Number 36, Jubilee Hills, Hyderabad – 500033
-              </div>
-              <div>
-                <strong>Email:</strong>{' '}
-                <a
-                  href="mailto:yvk.ravikumar@pilani.bits-pilani.ac.in"
-                  style={{ color: 'var(--crimson)', fontWeight: 600, textDecoration: 'none' }}
-                >
-                  yvk.ravikumar@pilani.bits-pilani.ac.in
-                </a>
-              </div>
-              <div>
-                <strong>Contact Number:</strong>{' '}
-                <a
-                  href="tel:+919490233116"
-                  style={{ color: 'var(--midnight)', fontWeight: 600, textDecoration: 'none' }}
-                >
-                  +91 94902 33116
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="organiser-appreciation-box">
-            <span className="small-title">Note of Appreciation</span>
-            <p style={{ marginTop: 8 }}>
-              Behind every memorable celebration is someone who takes the initiative to bring people
-              together.
-            </p>
-            <p>
-              A special note of appreciation to <strong>Dr. Y V K Ravikumar</strong> for organising
-              Secret Santa for its third consecutive year and creating another opportunity for
-              colleagues to connect, share happiness and celebrate friendship beyond their everyday
-              professional lives.
-            </p>
-            <p style={{ marginBottom: 0, fontStyle: 'italic', color: 'var(--midnight)' }}>
-              It&apos;s thoughtful initiatives like these that turn colleagues into friends and
-              simple occasions into lasting memories.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Three Years of Shared Smiles + Closing CTA */}
-      <section className="card">
-        <span className="small-title">Celebrating Three Wonderful Years</span>
-        <h2>Three Years of Shared Smiles</h2>
-        <div className="about-steps-grid" style={{ marginTop: 14 }}>
-          <div className="about-step-card">
-            <span className="about-step-num" style={{ width: 'auto', padding: '0 12px' }}>
-              2024
-            </span>
-            <h3>2024 — The Beginning</h3>
-            <p>A simple idea to bring people together through the joy of giving.</p>
-          </div>
-          <div className="about-step-card">
-            <span className="about-step-num" style={{ width: 'auto', padding: '0 12px' }}>
-              2025
-            </span>
-            <h3>2025 — Growing Closer Together</h3>
-            <p>Another season of friendship, thoughtful surprises and shared happiness.</p>
-          </div>
-          <div className="about-step-card" style={{ borderColor: 'var(--gold)', background: '#fffdf7' }}>
-            <span
-              className="about-step-num"
-              style={{
-                width: 'auto',
-                padding: '0 12px',
-                background: 'var(--midnight)',
-                color: 'var(--gold-bright)',
-              }}
-            >
-              2026
-            </span>
-            <h3>2026 — Creating More Beautiful Memories</h3>
-            <p>
-              Our third consecutive year of coming together, celebrating friendship and ending the
-              year with a smile.
-            </p>
-          </div>
-        </div>
-
-        <div className="about-closing-cta">
-          <h3>Let&apos;s Make Someone Smile This Year</h3>
-          <p>
-            Another year is coming to an end, and what better way to celebrate it than by bringing a
-            little happiness into someone else&apos;s life? One Secret Friend. One Thoughtful Gift.
-            Countless Smiles.
-          </p>
-          <button type="button" onClick={onNavigateStart} className="primary">
-            {isLoggedIn ? 'Go to My Dashboard →' : 'Join the Celebration →'}
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
 function InvitationSideCard() {
   return (
-    <aside className="card side">
-      <div className="side-icon">🎁</div>
-      <h2>One friend. One surprise.</h2>
-      <p>
-        Wonderful people, festive mini-games, and one confidential Christmas Friend gift exchange.
-      </p>
-      <div className="side-note">
-        <span className="symbol">🎄</span>
-        <div>
-          <strong>6 Festive Mini-Games</strong>
-          <p>
-            Spin the Magic Wheel, open a Mystery Gift Box, shake a Snow Globe, or skip straight to
-            your surprise reveal.
-          </p>
-        </div>
+    <aside className="ss-home-journey-card">
+      <div className="ss-home-journey-media">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/about/confidential-envelope.webp"
+          alt="Deep burgundy envelope sealed with a metallic champagne-gold wax stamp"
+          loading="lazy"
+        />
+        <span className="ss-home-journey-badge">Confidential Gift Exchange</span>
       </div>
-      <div className="side-note">
-        <span className="symbol">🔒</span>
-        <div>
-          <strong>Private &amp; One Chance Only</strong>
-          <p>
-            Only your assigned Christmas Friend is ever revealed to your account, with guaranteed
-            zero self-matches.
-          </p>
-        </div>
-      </div>
-      <div className="side-note">
-        <span className="symbol">💌</span>
-        <div>
-          <strong>Keepsake Greeting Card</strong>
-          <p>
-            Create and download a personalized anonymous festive greeting card for your match right
-            from your dashboard.
-          </p>
+      <div className="ss-home-journey-body">
+        <h3>One Secret Friend. One Thoughtful Surprise.</h3>
+        <p className="ss-home-journey-lead">
+          A warm, private gift exchange connecting colleagues across cities.
+        </p>
+
+        <div className="ss-home-journey-steps">
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">01</span>
+            <div>
+              <strong>Across India</strong>
+              <p>
+                Match one-to-one with a colleague from another city and brighten their season with a
+                thoughtful gift.
+              </p>
+            </div>
+          </div>
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">02</span>
+            <div>
+              <strong>Private &amp; Reliable</strong>
+              <p>
+                Your delivery address and gift hints are visible exclusively to your assigned Secret
+                Santa.
+              </p>
+            </div>
+          </div>
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">03</span>
+            <div>
+              <strong>Quick 1-Minute Signup</strong>
+              <p>
+                Share your essentials first—upload a photo, play festive games, and share your social
+                card anytime after signing in.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
@@ -1130,261 +891,324 @@ export function SecretSantaApp({
         </div>
       ) : null}
 
-      {/* STICKY 3D NAVBAR */}
-      <div className="topbar-wrap">
-        <header>
-          <button
-            type="button"
-            onClick={navigateHome}
-            className="brand"
-            style={{ border: 'none', background: 'none', padding: 0 }}
-            aria-label="Go to Secret Santa 2026 Home"
-          >
-            <SecretSantaGiftLogo />
-            <div className="wordmark-row">
-              <span className="wordmark">Secret Santa</span>
-              <span className="year-pill">2026</span>
-            </div>
-          </button>
-
-          {/* Desktop 3D Menu Dock */}
-          <nav className="nav-3d-dock" aria-label="Christmas navigation">
-            {!user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setPublicPage('home')}
-                  className={`nav-3d-item ${publicPage === 'home' ? 'active' : ''}`}
-                >
-                  Home
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPublicPage('about')}
-                  className={`nav-3d-item ${publicPage === 'about' ? 'active' : ''}`}
-                >
-                  About
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setView('overview')}
-                  className={`nav-3d-item ${view === 'overview' ? 'active' : ''}`}
-                >
-                  Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('games')}
-                  className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
-                >
-                  🎁 Games
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('promo')}
-                  className={`nav-3d-item ${view === 'promo' ? 'active' : ''}`}
-                >
-                  🎨 Share Card
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('scoreboard')}
-                  className={`nav-3d-item ${view === 'scoreboard' ? 'active' : ''}`}
-                >
-                  🏆 Score ({user.score})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('about')}
-                  className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
-                >
-                  About
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChangePwError(null);
-                    setChangePwOpen(true);
-                  }}
-                  className="nav-3d-item"
-                >
-                  🔑 Password
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="nav-3d-item logout-3d"
-                >
-                  Sign out
-                </button>
-              </>
-            )}
-          </nav>
-
-          {/* Right Controls */}
-          <div className="header-right">
+      {/* LUXURY FLOATING CHAMPAGNE & EVERGREEN NAVBAR */}
+      <div className="lux-hdr-outer">
+        <div className="lux-hdr-card">
+          <header className="lux-hdr-inner">
             <button
               type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                if (next) playFestiveSound('bell', true);
-              }}
-              className="header-btn sound-toggle-btn"
-              title={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
-              aria-label={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
+              onClick={navigateHome}
+              className="lux-hdr-brand"
+              style={{ border: 'none', background: 'none', padding: 0 }}
+              aria-label="Go to Secret Santa 2026 Home"
             >
-              <span>{soundEnabled ? '🔊' : '🔇'}</span>
-              <span className="sound-toggle-label">
-                {soundEnabled ? 'Chimes On' : 'Sound Off'}
+              <span className="lux-hdr-gift-stage" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/header/emerald-gift-3d.webp"
+                  alt=""
+                  className="lux-hdr-emerald-gift"
+                />
+                <span className="lux-hdr-gift-shadow" />
+              </span>
+              <span className="lux-hdr-brand-title">
+                <span className="lux-hdr-brand-name">Secret Santa</span>
+                <AnimatedYearBadge />
               </span>
             </button>
 
-            {user ? (
-              <button
-                type="button"
-                onClick={openProfileModal}
-                className="user-chip"
-                title="Update Profile & Photo"
-              >
-                {user.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.photoUrl}
-                    alt={user.name}
-                    className="user-chip-avatar"
-                  />
-                ) : (
-                  <span className="user-chip-avatar">{getInitials(user.name)}</span>
-                )}
-                <span>{getFirstName(user.name)}</span>
-              </button>
-            ) : null}
+            {/* Desktop Luxury Pill Navigation */}
+            <nav className="nav-3d-dock lux-hdr-pill-dock" aria-label="Secret Santa navigation">
+              {!user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('home');
+                      setAuthTab('register');
+                    }}
+                    className={`lux-hdr-pill ${publicPage === 'home' && authTab === 'register' ? 'is-active' : ''}`}
+                  >
+                    Home
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPublicPage('about')}
+                    className={`lux-hdr-pill ${publicPage === 'about' ? 'is-active' : ''}`}
+                  >
+                    About
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('home');
+                      setAuthTab('login');
+                      setTimeout(() => {
+                        document.getElementById('celebration-auth-card')?.scrollIntoView({ behavior: 'smooth' });
+                      }, 80);
+                    }}
+                    className={`lux-hdr-pill ${publicPage === 'home' && authTab === 'login' ? 'is-active' : ''}`}
+                  >
+                    Member Login
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setView('overview')}
+                    className={`lux-hdr-pill ${view === 'overview' ? 'is-active' : ''}`}
+                  >
+                    Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView('games')}
+                    className={`lux-hdr-pill ${view === 'games' ? 'is-active' : ''}`}
+                  >
+                    🎁 Games
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView('promo')}
+                    className={`lux-hdr-pill ${view === 'promo' ? 'is-active' : ''}`}
+                  >
+                    🎨 Share Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView('scoreboard')}
+                    className={`lux-hdr-pill ${view === 'scoreboard' ? 'is-active' : ''}`}
+                  >
+                    🏆 Score ({user.score})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView('about')}
+                    className={`lux-hdr-pill ${view === 'about' ? 'is-active' : ''}`}
+                  >
+                    About
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangePwError(null);
+                      setChangePwOpen(true);
+                    }}
+                    className="lux-hdr-pill"
+                  >
+                    🔑 Password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="lux-hdr-pill"
+                    style={{ color: 'var(--crimson)' }}
+                  >
+                    Sign out
+                  </button>
+                </>
+              )}
+            </nav>
 
-            <button
-              type="button"
-              className="mobile-3d-toggle"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? '✕ Close' : '☰ Menu'}
-            </button>
-          </div>
-        </header>
-
-        {/* Mobile 3D Drawer */}
-        {mobileMenuOpen ? (
-          <div className="mobile-3d-drawer open">
-            {!user ? (
-              <>
+            {/* Right Controls */}
+            <div className="header-right">
+              {!user ? (
                 <button
                   type="button"
                   onClick={() => {
                     setPublicPage('home');
-                    setMobileMenuOpen(false);
+                    setAuthTab('register');
+                    setTimeout(() => {
+                      document.getElementById('celebration-auth-card')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 80);
                   }}
-                  className={`nav-3d-item ${publicPage === 'home' ? 'active' : ''}`}
+                  className="lux-hdr-cta nav-3d-dock"
+                  style={{ padding: '9px 16px' }}
                 >
-                  Home
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/header/gold-gift-3d.webp"
+                    alt=""
+                    aria-hidden="true"
+                    className="ss-home-btn-icon"
+                  />
+                  <span>Join the Celebration</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('about');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${publicPage === 'about' ? 'active' : ''}`}
-                >
-                  About
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('overview');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'overview' ? 'active' : ''}`}
-                >
-                  Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('games');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
-                >
-                  🎁 Festive Games
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('promo');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'promo' ? 'active' : ''}`}
-                >
-                  🎨 Share Promo Card
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('scoreboard');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'scoreboard' ? 'active' : ''}`}
-                >
-                  🏆 Scoreboard ({user.score} pts)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('about');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
-                >
-                  About
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    openProfileModal();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="nav-3d-item"
-                >
-                  👤 Update Profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChangePwError(null);
-                    setChangePwOpen(true);
-                    setMobileMenuOpen(false);
-                  }}
-                  className="nav-3d-item"
-                >
-                  🔑 Change Password
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="nav-3d-item logout-3d"
-                >
-                  Sign out
-                </button>
-              </>
-            )}
-          </div>
-        ) : null}
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !soundEnabled;
+                      setSoundEnabled(next);
+                      if (next) playFestiveSound('bell', true);
+                    }}
+                    className="header-btn sound-toggle-btn"
+                    title={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
+                    aria-label={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
+                  >
+                    <span>{soundEnabled ? '🔊' : '🔇'}</span>
+                    <span className="sound-toggle-label">
+                      {soundEnabled ? 'Chimes On' : 'Sound Off'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={openProfileModal}
+                    className="user-chip"
+                    title="Update Profile & Photo"
+                  >
+                    {user.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.photoUrl}
+                        alt={user.name}
+                        className="user-chip-avatar"
+                      />
+                    ) : (
+                      <span className="user-chip-avatar">{getInitials(user.name)}</span>
+                    )}
+                    <span>{getFirstName(user.name)}</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                className="mobile-3d-toggle"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? '✕ Close' : '☰ Menu'}
+              </button>
+            </div>
+          </header>
+
+          {/* Mobile 3D Drawer */}
+          {mobileMenuOpen ? (
+            <div className="mobile-3d-drawer open">
+              {!user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('home');
+                      setAuthTab('login');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${publicPage === 'home' && authTab === 'login' ? 'active' : ''}`}
+                  >
+                    Member Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('home');
+                      setAuthTab('register');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${publicPage === 'home' && authTab === 'register' ? 'active' : ''}`}
+                  >
+                    🎁 Join the Celebration
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('about');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${publicPage === 'about' ? 'active' : ''}`}
+                  >
+                    About
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('overview');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${view === 'overview' ? 'active' : ''}`}
+                  >
+                    Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('games');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
+                  >
+                    🎁 Festive Games
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('promo');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${view === 'promo' ? 'active' : ''}`}
+                  >
+                    🎨 Share Promo Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('scoreboard');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${view === 'scoreboard' ? 'active' : ''}`}
+                  >
+                    🏆 Scoreboard ({user.score} pts)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('about');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
+                  >
+                    About
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openProfileModal();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="nav-3d-item"
+                  >
+                    👤 Update Profile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangePwError(null);
+                      setChangePwOpen(true);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="nav-3d-item"
+                  >
+                    🔑 Change Password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="nav-3d-item logout-3d"
+                  >
+                    Sign out
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* MAIN CONTENT */}
@@ -1399,57 +1223,112 @@ export function SecretSantaApp({
           /* ================= LOGGED-OUT VIEW ================= */
           publicPage === 'about' ? (
             <AboutSection
-              isLoggedIn={false}
-              onNavigateStart={() => {
+              reducedMotion={reducedMotion}
+              onJoinCelebration={() => {
                 setPublicPage('home');
                 setAuthTab('register');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onBackToHome={() => {
+                setPublicPage('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
           ) : (
-            <>
-              {/* Midnight Winter Hero */}
-              <section className="hero">
-                <div className="hero-content">
-                  <div className="eyebrow">SECRET SANTA 2026 · CHRISTMAS EXCHANGE</div>
-                  <h1>Unwrap a Little Holiday Magic.</h1>
-                  <p>
-                    Register in seconds, enjoy a light-hearted festive game once the Organizer
-                    unlocks play, and discover your secret Christmas Friend.
-                  </p>
-                  <div className="hero-meta">
-                    <span>🎁 6 Festive Mini-Games</span>
-                    <span>🔒 Confidential 1-to-1 Match</span>
-                    <span>💌 Keepsake Greeting Cards</span>
+            <div className="ss-home-wrapper">
+              {/* 1. LUXURY EDITORIAL HOME HERO */}
+              <section className="ss-home-hero">
+                <div className="ss-home-hero-glow" aria-hidden="true" />
+                <div className="ss-home-hero-grid">
+                  <div className="ss-home-hero-copy">
+                    <div className="ss-home-eyebrow-row">
+                      <span className="ss-home-gold-rule" aria-hidden="true" />
+                      <span className="ss-home-eyebrow">Colleague Gift Exchange</span>
+                    </div>
+
+                    <h1>Secret Santa 2026</h1>
+                    <p className="ss-home-subtitle">
+                      Different Cities. Wonderful People. One Festive Surprise.
+                    </p>
+                    <p className="ss-home-desc">
+                      This festive season, let a thoughtful surprise bring us a little closer.
+                      Discover the joy of giving and create another memorable moment with your
+                      colleagues.
+                    </p>
+
+                    <div className="ss-home-hero-actions">
+                      <button
+                        type="button"
+                        className="ss-home-btn-gold"
+                        onClick={() => {
+                          setAuthTab('register');
+                          setAuthError(null);
+                          document
+                            .getElementById('celebration-auth-card')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/header/gold-gift-3d.webp"
+                          alt=""
+                          aria-hidden="true"
+                          className="ss-home-btn-icon"
+                        />
+                        <span>Join the Celebration</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="ss-home-btn-glass"
+                        onClick={() => {
+                          setAuthTab('login');
+                          setAuthError(null);
+                          document
+                            .getElementById('celebration-auth-card')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                      >
+                        Member Login
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div className="hero-art" aria-hidden="true">
-                  <span className="spark a">✦</span>
-                  <span className="spark b">✧</span>
-                  <span className="snow one">❄</span>
-                  <div className="present p1">
-                    <div className="bow">⋈</div>
-                    <div className="band" />
-                  </div>
-                  <div className="present p2">
-                    <div className="bow">⋈</div>
-                    <div className="band" />
-                  </div>
-                  <div className="present p3">
-                    <div className="bow">⋈</div>
-                    <div className="band" />
+
+                  <div className="ss-home-hero-visual">
+                    <div className="ss-home-hero-frame">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/about/hero-gifts.webp"
+                        alt="Festive presents wrapped in deep emerald, rich burgundy, and warm ivory with champagne-gold satin bows"
+                        loading="eager"
+                      />
+                      <div className="ss-home-hero-caption">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/header/emerald-gift-3d.webp"
+                          alt=""
+                          aria-hidden="true"
+                          className="ss-home-caption-gift"
+                        />
+                        <div>
+                          <strong>Registration Open for 2026</strong>
+                          <span>Confidential 1-to-1 gift exchange across India</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </section>
 
-              {/* Auth + Invitation Side Card Grid */}
-              <div className="grid">
-                <section className="card">
-                  <div className="auth-tabs" role="tablist">
+              {/* 2. REGISTRATION / MEMBER LOGIN & CELEBRATION JOURNEY */}
+              <div className="ss-home-workspace">
+                <section id="celebration-auth-card" className="ss-home-auth-card">
+                  <div className="ss-home-auth-tabs" role="tablist">
                     <button
                       type="button"
                       role="tab"
                       aria-selected={authTab === 'register'}
-                      className={`auth-tab ${authTab === 'register' ? 'active' : ''}`}
+                      className={`ss-home-auth-tab ${authTab === 'register' ? 'is-active' : ''}`}
                       onClick={() => {
                         setAuthTab('register');
                         setAuthError(null);
@@ -1461,7 +1340,7 @@ export function SecretSantaApp({
                       type="button"
                       role="tab"
                       aria-selected={authTab === 'login'}
-                      className={`auth-tab ${authTab === 'login' ? 'active' : ''}`}
+                      className={`ss-home-auth-tab ${authTab === 'login' ? 'is-active' : ''}`}
                       onClick={() => {
                         setAuthTab('login');
                         setAuthError(null);
@@ -1478,84 +1357,85 @@ export function SecretSantaApp({
                   ) : null}
 
                   {authTab === 'register' ? (
-                    <form onSubmit={handleRegister} className="form-stack">
-                      <span className="small-title">Participant Registration</span>
-                      <h2>Join Secret Santa 2026</h2>
-                      <p style={{ color: 'var(--muted)', marginBottom: 4 }}>
-                        Enter your name, phone number, and a password to join the Christmas Friend
-                        exchange.
-                      </p>
+                    <form onSubmit={handleRegister} className="ss-clean-form">
+                      <div className="ss-home-form-head">
+                        <h2>Join the Celebration</h2>
+                        <p>
+                          Create your Secret Santa 2026 account. Email ID, phone number, and
+                          delivery address are required so your Secret Santa can reach you.
+                        </p>
+                      </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-reg-name">
-                          FULL NAME <span className="req">*</span>
+                          Full name <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-name"
                           type="text"
                           required
                           autoComplete="name"
-                          placeholder="e.g. Alex Joseph"
+                          placeholder="Dr. / Prof. Full Name"
                           value={regForm.name}
                           onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-reg-email">
-                          EMAIL ADDRESS <span className="req">*</span>
+                          Official email address <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-email"
                           type="email"
                           required
                           autoComplete="email"
-                          placeholder="e.g. alex@example.com"
+                          placeholder="name@organization.org"
                           value={regForm.email}
                           onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-reg-phone">
-                          PHONE NUMBER <span className="req">*</span>
+                          Phone number <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-phone"
                           type="tel"
                           required
                           autoComplete="tel"
-                          placeholder="e.g. 9876543210"
+                          placeholder="e.g. +91 9876543210"
                           value={regForm.phone}
                           onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-reg-address">
-                          DELIVERY ADDRESS <span className="req">*</span>
+                          Delivery address (for gift) <span className="req">*</span>
                         </label>
-                        <input
+                        <textarea
                           id="xmas-reg-address"
-                          type="text"
+                          rows={2}
                           required
                           minLength={5}
                           autoComplete="street-address"
-                          placeholder="Full postal delivery address for your Secret Santa gift"
+                          placeholder="Street address, building, city, state, and PIN code"
                           value={regForm.deliveryAddress}
                           onChange={(e) =>
                             setRegForm({ ...regForm, deliveryAddress: e.target.value })
                           }
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-reg-password">
-                          PASSWORD <span className="req">*</span>
+                          Password <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-password"
@@ -1563,47 +1443,49 @@ export function SecretSantaApp({
                           required
                           minLength={4}
                           autoComplete="new-password"
-                          placeholder="Create a password (min 4 chars)"
+                          placeholder="Create a password (min 4 characters)"
                           value={regForm.password}
                           onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <button type="submit" disabled={authBusy} className="primary full">
-                        {authBusy ? 'Creating Account...' : '🎁 Register & Enter Secret Santa'}
+                      <button type="submit" disabled={authBusy} className="ss-home-submit-btn">
+                        {authBusy ? 'Creating Account...' : 'Complete Registration'}
                       </button>
                     </form>
                   ) : (
-                    <form onSubmit={handleLogin} className="form-stack">
-                      <span className="small-title">Returning Participant</span>
-                      <h2>Sign In to Your Account</h2>
-                      <p style={{ color: 'var(--muted)', marginBottom: 4 }}>
-                        Sign in using your registered <strong>email address</strong> or{' '}
-                        <strong>phone number</strong> and password.
-                      </p>
+                    <form onSubmit={handleLogin} className="ss-clean-form">
+                      <div className="ss-home-form-head">
+                        <h2>Welcome Back</h2>
+                        <p>
+                          Your festive surprise awaits. Sign in with your registered{' '}
+                          <strong>email address</strong> or <strong>phone number</strong> and
+                          password.
+                        </p>
+                      </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-login-phone">
-                          EMAIL OR PHONE NUMBER <span className="req">*</span>
+                          Email address or phone number <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-login-phone"
                           type="text"
                           required
                           autoComplete="username"
-                          placeholder="Your registered email or phone number"
+                          placeholder="name@organization.org or phone number"
                           value={loginForm.identifier}
                           onChange={(e) =>
                             setLoginForm({ ...loginForm, identifier: e.target.value })
                           }
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="xmas-login-password">
-                          PASSWORD <span className="req">*</span>
+                          Password <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-login-password"
@@ -1613,26 +1495,116 @@ export function SecretSantaApp({
                           placeholder="Enter your password"
                           value={loginForm.password}
                           onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                          className="field-input"
+                          className="ss-home-input"
                         />
                       </div>
 
-                      <button type="submit" disabled={authBusy} className="primary full">
+                      <button type="submit" disabled={authBusy} className="ss-home-submit-btn">
                         {authBusy ? 'Signing In...' : 'Sign In →'}
                       </button>
                     </form>
                   )}
                 </section>
 
-                <InvitationSideCard />
+                <div className="ss-home-side-stack">
+                  <InvitationSideCard />
+
+                  <div className="ss-home-story-callout">
+                    <div>
+                      <span className="ss-home-callout-kicker">INSIDE THE EXCHANGE</span>
+                      <strong>How it works &amp; gift ideas</strong>
+                      <p>
+                        Browse thoughtful gift inspiration, see the four simple steps, and meet the
+                        organiser bringing us together.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPublicPage('about');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="ss-home-callout-link"
+                    >
+                      Visit About Page →
+                    </button>
+                  </div>
+                </div>
               </div>
-            </>
+
+              {/* 3. EDITORIAL VISUAL HIGHLIGHTS STRIP */}
+              <section className="ss-home-highlights" aria-label="Celebration highlights">
+                <article className="ss-home-highlight-card">
+                  <div className="ss-home-highlight-photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/about/invitation-card.webp"
+                      alt="Warm ivory gold-bordered invitation card beside a champagne satin ribbon"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="ss-home-highlight-body">
+                    <h3>Effortless &amp; Inclusive</h3>
+                    <p>
+                      Designed for colleagues across cities—register in moments and personalise your
+                      gift hints at your own pace.
+                    </p>
+                  </div>
+                </article>
+
+                <article className="ss-home-highlight-card">
+                  <div className="ss-home-highlight-photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/about/gift-hampers.webp"
+                      alt="Woven festive hamper with emerald tea tins, shortbread biscuits, honey jar"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="ss-home-highlight-body">
+                    <h3>Thoughtful Gift Inspiration</h3>
+                    <p>
+                      From books, mugs and desk greenery to artisanal treats, it is the thought
+                      behind the gesture that makes it memorable.
+                    </p>
+                  </div>
+                </article>
+
+                <article className="ss-home-highlight-card">
+                  <div className="ss-home-highlight-photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/about/magical-reveal-box.webp"
+                      alt="Opened emerald gift box emitting warm golden light and soft sparkles"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="ss-home-highlight-body">
+                    <h3>Memorable Gift Reveal</h3>
+                    <p>
+                      Enjoy light-hearted festive activities or skip straight to the gift reveal and
+                      keepsake greeting card studio.
+                    </p>
+                  </div>
+                </article>
+              </section>
+            </div>
           )
         ) : (
           /* ================= LOGGED-IN PLAYER WORKSPACE ================= */
           <>
             {view === 'about' ? (
-              <AboutSection isLoggedIn onNavigateStart={() => setView('overview')} />
+              <AboutSection
+                reducedMotion={reducedMotion}
+                onJoinCelebration={() => {
+                  setView('overview');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToHome={() => {
+                  setView('overview');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
             ) : view === 'promo' ? (
               <SocialPromoCardStudio
                 userName={user.name}
@@ -2286,12 +2258,43 @@ export function SecretSantaApp({
         )}
       </main>
 
-      {/* Clean Footer */}
-      <footer>
-        <div>
-          <strong>Secret Santa 2026</strong> · Festive Community Gift Exchange
-        </div>
-      </footer>
+      {/* Luxury Evergreen & Gold Footer */}
+      <LuxuryFooter
+        isLoggedIn={Boolean(user)}
+        onNavigateHome={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateAbout={() => {
+          if (user) setView('about');
+          else setPublicPage('about');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateJoin={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          setTimeout(() => {
+            document.getElementById('celebration-auth-card')?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }}
+        onNavigateLogin={() => {
+          setPublicPage('home');
+          setAuthTab('login');
+          setTimeout(() => {
+            document.getElementById('celebration-auth-card')?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }}
+        onNavigateDashboard={() => {
+          setView('overview');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateGames={() => {
+          setView('games');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateProfile={() => openProfileModal()}
+      />
 
       {/* Humorous Loading Modal */}
       <HumorousLoadingModal open={humorousLoading} reducedMotion={reducedMotion} />

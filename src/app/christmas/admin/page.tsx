@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { SecretSantaGiftLogo } from '@/components/christmas/SecretSantaGiftLogo';
+import { AnimatedYearBadge } from '@/components/christmas/AnimatedYearBadge';
 
 interface AnalyticsData {
   total_registered: number;
@@ -455,32 +455,43 @@ export default function ChristmasAdminPage() {
 
   return (
     <>
-      {/* Sticky Midnight Winter 3D Admin Topbar */}
-      <div className="topbar-wrap">
-        <header>
-          <Link href="/secret-santa-2026" className="brand" aria-label="Go to Secret Santa 2026 Home">
-            <SecretSantaGiftLogo />
-            <div className="wordmark-row">
-              <span className="wordmark">Secret Santa</span>
-              <span className="year-pill">2026 Admin</span>
-            </div>
-          </Link>
-
-          <div className="admin-top-nav">
-            <Link href="/secret-santa-2026" className="nav-3d-item" style={{ textDecoration: 'none' }}>
-              ← Public Page
+      {/* Luxury Floating Champagne & Evergreen Admin Header */}
+      <div className="lux-hdr-outer">
+        <div className="lux-hdr-card">
+          <header className="lux-hdr-inner">
+            <Link href="/secret-santa-2026" className="lux-hdr-brand" aria-label="Go to Secret Santa 2026 Home">
+              <span className="lux-hdr-gift-stage" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/header/emerald-gift-3d.webp"
+                  alt=""
+                  className="lux-hdr-emerald-gift"
+                />
+                <span className="lux-hdr-gift-shadow" />
+              </span>
+              <span className="lux-hdr-brand-title">
+                <span className="lux-hdr-brand-name">Secret Santa</span>
+                <AnimatedYearBadge />
+              </span>
             </Link>
-            {isAuthed ? (
-              <button
-                type="button"
-                onClick={handleAdminLogout}
-                className="nav-3d-item logout-3d"
-              >
-                Sign out
-              </button>
-            ) : null}
-          </div>
-        </header>
+
+            <div className="admin-top-nav">
+              <Link href="/secret-santa-2026" className="lux-hdr-pill" style={{ textDecoration: 'none' }}>
+                ← Public Page
+              </Link>
+              {isAuthed ? (
+                <button
+                  type="button"
+                  onClick={handleAdminLogout}
+                  className="lux-hdr-pill"
+                  style={{ color: 'var(--crimson)' }}
+                >
+                  Sign out
+                </button>
+              ) : null}
+            </div>
+          </header>
+        </div>
       </div>
 
       <main>
