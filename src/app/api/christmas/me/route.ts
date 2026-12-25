@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
       state: user.state || '',
       department: user.department || '',
       wishlist: user.wishlist || '',
+      photoUrl: user.photoUrl || '',
       isAdmin: user.isAdmin,
       isActive: user.isActive !== false,
       hasPlayed: user.hasPlayed,

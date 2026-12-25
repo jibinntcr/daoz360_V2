@@ -8,6 +8,7 @@ export interface ChristmasUserRecord {
   state?: string;
   department?: string;
   wishlist?: string;
+  photoUrl?: string | null;
   passwordHash: string;
   isAdmin: boolean;
   isActive?: boolean;
@@ -44,6 +45,7 @@ export interface ChristmasLogRecord {
     | 'register'
     | 'login'
     | 'change_password'
+    | 'update_profile'
     | 'start_game'
     | 'select_friend'
     | 'upload_gift_photo'

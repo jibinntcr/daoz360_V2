@@ -22,6 +22,7 @@ export interface ChristmasActivityMeta {
 export const CHRISTMAS_ACTIVITY_CATALOG: ReadonlyArray<ChristmasActivityMeta> = [
   { key: 'login_welcome', label: 'Joined Secret Santa 2026 Session', points: 10, icon: '🎄', category: 'account' },
   { key: 'change_password', label: 'Secured Account Password', points: 15, icon: '🔑', category: 'account' },
+  { key: 'update_profile', label: 'Updated Profile & Photo', points: 15, icon: '👤', category: 'account' },
   { key: 'play_game_wheel', label: 'Spun The Magic Wheel', points: 20, icon: '🎡', category: 'game' },
   { key: 'play_game_mystery_box', label: 'Opened Mystery Gift Box', points: 20, icon: '🎁', category: 'game' },
   { key: 'play_game_gift_dash', label: "Completed Santa's Gift Dash", points: 20, icon: '🛷', category: 'game' },
@@ -86,6 +87,7 @@ export function serializeChristmasFriend(user: ChristmasUserRecord) {
     state: user.state || '',
     department: user.department || '',
     wishlist: user.wishlist || '',
+    photoUrl: user.photoUrl || '',
   };
 }
 

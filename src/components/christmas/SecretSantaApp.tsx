@@ -26,6 +26,7 @@ interface ChristmasPlayer {
   state: string;
   department: string;
   wishlist: string;
+  photoUrl: string;
   isAdmin: boolean;
   isActive: boolean;
   hasPlayed: boolean;
@@ -98,6 +99,19 @@ function getFirstName(name: string): string {
   );
 }
 
+const GIFT_INSPIRATION_IDEAS = [
+  '📚 Books and premium journals',
+  '☕ Personalised coffee mugs',
+  '✒️ Premium pens and stationery',
+  '🪴 Indoor plants and desk greenery',
+  '🍫 Chocolates and festive treats',
+  '🗂️ Desk accessories',
+  '🎁 Personalised keepsakes',
+  '🧺 Elegant gift hampers',
+  '🕯️ Home décor accessories',
+  '🎀 Thoughtfully wrapped surprise gifts',
+];
+
 function AboutSection({
   isLoggedIn,
   onNavigateStart,
@@ -107,60 +121,234 @@ function AboutSection({
 }) {
   return (
     <div className="about-container">
+      {/* 1. Hero Story — Third Consecutive Year */}
       <section className="about-story-card">
-        <span className="small-title">About the Celebration</span>
-        <h1>Bringing Friends Together for One Festive Surprise</h1>
-        <p>
-          Secret Santa 2026 is a festive community gift exchange built around friendship,
-          gratitude, and the simple joy of surprising someone special this Christmas season.
+        <span className="small-title">Celebrating Our Third Consecutive Year</span>
+        <h1>More Than Just a Gift</h1>
+        <p style={{ fontWeight: 600, color: 'var(--midnight)', fontSize: 17 }}>
+          A Celebration of Friendship, Thoughtfulness and Togetherness
         </p>
         <p>
-          Register once with your name and phone number, wait for the Organizer to unlock the
-          round, and enjoy a quick 10-second festive activity—or unwrap your match directly—to
-          discover your assigned Christmas Friend.
+          Secret Santa 2026 brings colleagues together beyond everyday meetings and busy
+          schedules—one thoughtful gift, one unexpected surprise, and another memory to cherish.
+        </p>
+        <p>
+          Now in its third consecutive year, our year-end gift exchange connects friends and
+          colleagues across different cities through simple, meaningful gestures of appreciation.
         </p>
 
-        <div className="tradition-highlight">
-          <strong>Fair, Confidential &amp; One Chance Only:</strong> Every active participant is
-          matched one-to-one with zero self-matches. Once revealed, your match stays safely saved
-          to your account across any device.
+        {/* 2. The Joy of Giving */}
+        <div className="section-divider" style={{ marginTop: 22, paddingTop: 20 }}>
+          <span className="small-title">The Joy of Giving</span>
+          <h2 style={{ marginTop: 6 }}>Someone, Somewhere, Is Thinking of You</h2>
+          <p>
+            Every participant becomes someone&apos;s Secret Santa while having a Secret Santa of
+            their own—from the excitement of discovering your matched colleague to choosing a gift
+            tailored to their preferences.
+          </p>
+          <p>
+            It is never about expensive gifts or grand gestures. Choose something thoughtful,
+            respect your friend&apos;s hints, and enjoy the happiness of making someone feel
+            remembered.
+          </p>
         </div>
 
-        <div style={{ marginTop: 22 }}>
-          <button type="button" onClick={onNavigateStart} className="primary">
-            {isLoggedIn ? 'Go to My Dashboard →' : 'Join Secret Santa 2026 →'}
-          </button>
+        <div className="tradition-highlight">
+          <strong>
+            &ldquo;Sometimes, the most beautiful gift is simply knowing that someone thought about
+            you.&rdquo;
+          </strong>
         </div>
       </section>
 
-      <div className="about-steps-grid">
-        <div className="about-step-card">
-          <span className="about-step-num">01</span>
-          <h3>Quick Registration</h3>
-          <p>
-            Sign up in seconds with your full name, phone number, and password so your secret
-            pairing stays private to you.
-          </p>
+      {/* 3. How the Celebration Works — 4 Steps */}
+      <section className="card">
+        <span className="small-title">How the Celebration Works</span>
+        <h2>Four Simple Steps to a Memorable Surprise</h2>
+        <div className="about-four-steps-grid" style={{ marginTop: 16 }}>
+          <div className="about-step-card">
+            <span className="about-step-num">01</span>
+            <h3>Join the Celebration</h3>
+            <p>
+              Register in under a minute and share your gift preferences and private delivery
+              address.
+            </p>
+          </div>
+
+          <div className="about-step-card">
+            <span className="about-step-num">02</span>
+            <h3>Discover Your Secret Friend</h3>
+            <p>
+              Uncover who you will be surprising this season through our confidential one-to-one
+              match.
+            </p>
+          </div>
+
+          <div className="about-step-card">
+            <span className="about-step-num">03</span>
+            <h3>Choose Something Thoughtful</h3>
+            <p>
+              Choose something meaningful guided by your friend&apos;s interests and gift
+              preferences.
+            </p>
+          </div>
+
+          <div className="about-step-card">
+            <span className="about-step-num">04</span>
+            <h3>Enjoy the Surprise</h3>
+            <p>
+              Send your thoughtful gift, await your own surprise, and share a warm festive memory.
+            </p>
+          </div>
+        </div>
+        <p
+          style={{
+            marginTop: 16,
+            marginBottom: 0,
+            fontStyle: 'italic',
+            color: 'var(--midnight)',
+            fontWeight: 600,
+          }}
+        >
+          The secret makes it exciting. The thought makes it meaningful. The smile makes it
+          worthwhile.
+        </p>
+      </section>
+
+      {/* 4. Gift Inspiration */}
+      <section className="card">
+        <span className="small-title">Gift Inspiration</span>
+        <h2>Little Gifts. Beautiful Memories.</h2>
+        <p>
+          Wondering what to gift your secret friend? Here are a few ideas to inspire you. Sometimes,
+          the simplest gifts leave the most lasting impressions.
+        </p>
+        <div className="gift-ideas-grid">
+          {GIFT_INSPIRATION_IDEAS.map((idea) => (
+            <div key={idea} className="gift-idea-chip">
+              {idea}
+            </div>
+          ))}
+        </div>
+        <p style={{ marginTop: 14, marginBottom: 0, fontSize: 14 }}>
+          These are just a few ideas. Feel free to surprise your secret friend with something
+          uniquely thoughtful.
+        </p>
+      </section>
+
+      {/* 5. Meet the Organiser & Note of Appreciation */}
+      <section className="card">
+        <span className="small-title">Meet the Organiser</span>
+        <h2>Bringing Us Together</h2>
+        <div className="organiser-grid" style={{ marginTop: 14 }}>
+          <div className="organiser-profile-box">
+            <span className="status-pill gold" style={{ marginBottom: 10, display: 'inline-block' }}>
+              Organiser — Secret Santa 2026
+            </span>
+            <h3 style={{ margin: '0 0 4px', fontSize: 21, color: 'var(--midnight)' }}>
+              Dr. Y V K Ravikumar
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--evergreen)', fontWeight: 600 }}>
+              Associate Professor (Off Campus) · Department of Computer Science &amp; Information
+              Systems, BITS Pilani
+            </p>
+            <div className="organiser-detail-list">
+              <div>
+                <strong>Office Address:</strong> Off Campus Center C2, Spaces and More Building,
+                Road Number 36, Jubilee Hills, Hyderabad – 500033
+              </div>
+              <div>
+                <strong>Email:</strong>{' '}
+                <a
+                  href="mailto:yvk.ravikumar@pilani.bits-pilani.ac.in"
+                  style={{ color: 'var(--crimson)', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  yvk.ravikumar@pilani.bits-pilani.ac.in
+                </a>
+              </div>
+              <div>
+                <strong>Contact Number:</strong>{' '}
+                <a
+                  href="tel:+919490233116"
+                  style={{ color: 'var(--midnight)', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  +91 94902 33116
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="organiser-appreciation-box">
+            <span className="small-title">Note of Appreciation</span>
+            <p style={{ marginTop: 8 }}>
+              Behind every memorable celebration is someone who takes the initiative to bring people
+              together.
+            </p>
+            <p>
+              A special note of appreciation to <strong>Dr. Y V K Ravikumar</strong> for organising
+              Secret Santa for its third consecutive year and creating another opportunity for
+              colleagues to connect, share happiness and celebrate friendship beyond their everyday
+              professional lives.
+            </p>
+            <p style={{ marginBottom: 0, fontStyle: 'italic', color: 'var(--midnight)' }}>
+              It&apos;s thoughtful initiatives like these that turn colleagues into friends and
+              simple occasions into lasting memories.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Three Years of Shared Smiles + Closing CTA */}
+      <section className="card">
+        <span className="small-title">Celebrating Three Wonderful Years</span>
+        <h2>Three Years of Shared Smiles</h2>
+        <div className="about-steps-grid" style={{ marginTop: 14 }}>
+          <div className="about-step-card">
+            <span className="about-step-num" style={{ width: 'auto', padding: '0 12px' }}>
+              2024
+            </span>
+            <h3>2024 — The Beginning</h3>
+            <p>A simple idea to bring people together through the joy of giving.</p>
+          </div>
+          <div className="about-step-card">
+            <span className="about-step-num" style={{ width: 'auto', padding: '0 12px' }}>
+              2025
+            </span>
+            <h3>2025 — Growing Closer Together</h3>
+            <p>Another season of friendship, thoughtful surprises and shared happiness.</p>
+          </div>
+          <div className="about-step-card" style={{ borderColor: 'var(--gold)', background: '#fffdf7' }}>
+            <span
+              className="about-step-num"
+              style={{
+                width: 'auto',
+                padding: '0 12px',
+                background: 'var(--midnight)',
+                color: 'var(--gold-bright)',
+              }}
+            >
+              2026
+            </span>
+            <h3>2026 — Creating More Beautiful Memories</h3>
+            <p>
+              Our third consecutive year of coming together, celebrating friendship and ending the
+              year with a smile.
+            </p>
+          </div>
         </div>
 
-        <div className="about-step-card">
-          <span className="about-step-num">02</span>
-          <h3>Organizer Unlocks Play</h3>
+        <div className="about-closing-cta">
+          <h3>Let&apos;s Make Someone Smile This Year</h3>
           <p>
-            Once an even group of active participants is ready, the Organizer clicks{' '}
-            <strong>START PLAY</strong> from the Admin Console.
+            Another year is coming to an end, and what better way to celebrate it than by bringing a
+            little happiness into someone else&apos;s life? One Secret Friend. One Thoughtful Gift.
+            Countless Smiles.
           </p>
+          <button type="button" onClick={onNavigateStart} className="primary">
+            {isLoggedIn ? 'Go to My Dashboard →' : 'Join the Celebration →'}
+          </button>
         </div>
-
-        <div className="about-step-card">
-          <span className="about-step-num">03</span>
-          <h3>Play, Unwrap &amp; Celebrate</h3>
-          <p>
-            Play any of 6 festive mini-games—or skip straight to the reveal—to unwrap your
-            Christmas Friend and create a downloadable greeting card.
-          </p>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
@@ -265,6 +453,22 @@ export function SecretSantaApp({
   const [changePwBusy, setChangePwBusy] = useState(false);
   const [changePwError, setChangePwError] = useState<string | null>(null);
 
+  // Update Profile Modal State (with Profile Photo)
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    deliveryAddress: '',
+    city: '',
+    state: '',
+    department: '',
+    wishlist: '',
+    photoUrl: '',
+  });
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const profilePhotoInputRef = useRef<HTMLInputElement | null>(null);
+
   // Modals: Humorous Loading, Cinematic Reveal & Greeting Card Studio
   const [humorousLoading, setHumorousLoading] = useState(false);
   const [revealedFriend, setRevealedFriend] = useState<RevealedFriendDetails | null>(null);
@@ -328,6 +532,7 @@ export function SecretSantaApp({
           state: data.user.state || '',
           department: data.user.department || '',
           wishlist: data.user.wishlist || '',
+          photoUrl: data.user.photoUrl || '',
           isAdmin: false,
           isActive: data.user.isActive !== false,
           hasPlayed: Boolean(data.user.hasPlayed),
@@ -629,6 +834,99 @@ export function SecretSantaApp({
     },
     [recordActivity]
   );
+
+  const openProfileModal = () => {
+    if (!user) return;
+    setProfileForm({
+      name: user.name || '',
+      phone: user.phone || '',
+      deliveryAddress: user.deliveryAddress || '',
+      city: user.city || '',
+      state: user.state || '',
+      department: user.department || '',
+      wishlist: user.wishlist || '',
+      photoUrl: user.photoUrl || '',
+    });
+    setProfileError(null);
+    setProfileOpen(true);
+  };
+
+  const handleSelectProfilePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfileError(null);
+    if (!file.type.startsWith('image/')) {
+      setProfileError('Please select a valid image file (JPG, PNG, or WebP).');
+      e.target.value = '';
+      return;
+    }
+    try {
+      const compressed = await resizeGiftPhotoToDataUrl(file, 360);
+      setProfileForm((prev) => ({ ...prev, photoUrl: compressed }));
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : 'Could not load image.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileError(null);
+    if (profileForm.name.trim().length < 2) {
+      setProfileError('Please enter your full name.');
+      return;
+    }
+    if (profileForm.deliveryAddress.trim().length < 5) {
+      setProfileError('Please enter your complete delivery address.');
+      return;
+    }
+    setProfileBusy(true);
+    try {
+      const res = await fetch('/api/christmas/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({
+          name: profileForm.name.trim(),
+          phone: profileForm.phone.trim(),
+          deliveryAddress: profileForm.deliveryAddress.trim(),
+          city: profileForm.city.trim(),
+          state: profileForm.state.trim(),
+          department: profileForm.department.trim(),
+          wishlist: profileForm.wishlist.trim(),
+          photoUrl: profileForm.photoUrl || '',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setProfileError(data.message || 'Could not update profile.');
+        return;
+      }
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              name: data.profile.name,
+              phone: data.profile.phone,
+              deliveryAddress: data.profile.deliveryAddress,
+              city: data.profile.city,
+              state: data.profile.state,
+              department: data.profile.department,
+              wishlist: data.profile.wishlist,
+              photoUrl: data.profile.photoUrl || '',
+              score: typeof data.totalScore === 'number' ? data.totalScore : prev.score,
+            }
+          : prev
+      );
+      setScoreboardRefresh((v) => v + 1);
+      setProfileOpen(false);
+      notify(data.message || '👤 Profile updated successfully!');
+    } catch {
+      setProfileError('Network error while saving profile.');
+    } finally {
+      setProfileBusy(false);
+    }
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -946,10 +1244,24 @@ export function SecretSantaApp({
             </button>
 
             {user ? (
-              <div className="user-chip">
-                <span className="user-chip-avatar">{getInitials(user.name)}</span>
+              <button
+                type="button"
+                onClick={openProfileModal}
+                className="user-chip"
+                title="Update Profile & Photo"
+              >
+                {user.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.photoUrl}
+                    alt={user.name}
+                    className="user-chip-avatar"
+                  />
+                ) : (
+                  <span className="user-chip-avatar">{getInitials(user.name)}</span>
+                )}
                 <span>{getFirstName(user.name)}</span>
-              </div>
+              </button>
             ) : null}
 
             <button
@@ -1040,6 +1352,16 @@ export function SecretSantaApp({
                   className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
                 >
                   About
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    openProfileModal();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="nav-3d-item"
+                >
+                  👤 Update Profile
                 </button>
                 <button
                   type="button"
@@ -1198,11 +1520,12 @@ export function SecretSantaApp({
 
                       <div className="field-card">
                         <label htmlFor="xmas-reg-phone">
-                          PHONE NUMBER <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(Optional)</span>
+                          PHONE NUMBER <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-phone"
                           type="tel"
+                          required
                           autoComplete="tel"
                           placeholder="e.g. 9876543210"
                           value={regForm.phone}
@@ -1213,11 +1536,13 @@ export function SecretSantaApp({
 
                       <div className="field-card">
                         <label htmlFor="xmas-reg-address">
-                          DELIVERY ADDRESS <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(Optional)</span>
+                          DELIVERY ADDRESS <span className="req">*</span>
                         </label>
                         <input
                           id="xmas-reg-address"
                           type="text"
+                          required
+                          minLength={5}
                           autoComplete="street-address"
                           placeholder="Full postal delivery address for your Secret Santa gift"
                           value={regForm.deliveryAddress}
@@ -1378,7 +1703,16 @@ export function SecretSantaApp({
               <>
                 <section className="dash-welcome-bar">
                   <div className="dash-welcome-user">
-                    <div className="dash-avatar-lg">{getInitials(user.name)}</div>
+                    {user.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.photoUrl}
+                        alt={user.name}
+                        className="dash-avatar-lg"
+                      />
+                    ) : (
+                      <div className="dash-avatar-lg">{getInitials(user.name)}</div>
+                    )}
                     <div>
                       <h1>Welcome, {user.name}!</h1>
                       <p>
@@ -1438,6 +1772,13 @@ export function SecretSantaApp({
                     )}
                     <button
                       type="button"
+                      onClick={openProfileModal}
+                      className="header-btn"
+                    >
+                      👤 Update Profile
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setView('promo')}
                       className="header-btn"
                     >
@@ -1462,16 +1803,25 @@ export function SecretSantaApp({
                       {user.phone && user.email ? `📞 ${user.phone} · ` : ''}
                       Registered as {user.name}
                     </p>
-                    <button
-                      type="button"
-                      className="link-btn"
-                      onClick={() => {
-                        setChangePwError(null);
-                        setChangePwOpen(true);
-                      }}
-                    >
-                      🔑 Change Password →
-                    </button>
+                    <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={openProfileModal}
+                      >
+                        👤 Update Profile &amp; Photo →
+                      </button>
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => {
+                          setChangePwError(null);
+                          setChangePwOpen(true);
+                        }}
+                      >
+                        🔑 Change Password →
+                      </button>
+                    </div>
                   </div>
 
                   <div className="kpi-card">
@@ -1545,7 +1895,16 @@ export function SecretSantaApp({
                     <section className="matched-friend-panel">
                       <div className="matched-friend-top">
                         <div className="matched-person">
-                          <div className="matched-avatar">{getInitials(revealedFriend.name)}</div>
+                          {revealedFriend.photoUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={revealedFriend.photoUrl}
+                              alt={revealedFriend.name}
+                              className="matched-avatar"
+                            />
+                          ) : (
+                            <div className="matched-avatar">{getInitials(revealedFriend.name)}</div>
+                          )}
                           <div>
                             <span className="small-title">Your Assigned Christmas Friend</span>
                             <h2>🎄 {revealedFriend.name}</h2>
@@ -1609,10 +1968,10 @@ export function SecretSantaApp({
                           </div>
                         ) : null}
 
-                        {revealedFriend.deliveryAddress ? (
-                          <div className="info-block">
-                            <div className="info-block-head">
-                              <span className="info-block-label">Delivery Address</span>
+                        <div className="info-block">
+                          <div className="info-block-head">
+                            <span className="info-block-label">Delivery Address</span>
+                            {revealedFriend.deliveryAddress ? (
                               <button
                                 type="button"
                                 className="mini-copy-btn"
@@ -1625,17 +1984,26 @@ export function SecretSantaApp({
                               >
                                 Copy
                               </button>
-                            </div>
-                            <div className="info-block-val">
-                              {revealedFriend.deliveryAddress}
-                              {revealedFriend.city || revealedFriend.state
-                                ? ` — ${[revealedFriend.city, revealedFriend.state]
-                                    .filter(Boolean)
-                                    .join(', ')}`
-                                : ''}
-                            </div>
+                            ) : null}
                           </div>
-                        ) : null}
+                          <div className="info-block-val">
+                            {revealedFriend.deliveryAddress ? (
+                              <>
+                                {revealedFriend.deliveryAddress}
+                                {revealedFriend.city || revealedFriend.state
+                                  ? ` — ${[revealedFriend.city, revealedFriend.state]
+                                      .filter(Boolean)
+                                      .join(', ')}`
+                                  : ''}
+                              </>
+                            ) : (
+                              <span style={{ color: 'var(--muted)', fontStyle: 'italic' }}>
+                                Delivery address not added yet — please reach out via email or ask
+                                the Organizer.
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
                         {revealedFriend.wishlist ? (
                           <div className="info-block">
@@ -1950,6 +2318,215 @@ export function SecretSantaApp({
         onClose={() => setGreetingStudioOpen(false)}
         onCardDownloaded={() => recordActivity('create_greeting_card')}
       />
+
+      {/* Update Profile Modal (with Profile Photo Upload) */}
+      {profileOpen ? (
+        <div
+          className="cinematic-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !profileBusy && setProfileOpen(false)}
+        >
+          <div
+            className="modal-card-light profile-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="heading-row" style={{ marginBottom: 8 }}>
+              <div>
+                <span className="small-title">Participant Profile · +15 Scoreboard Pts</span>
+                <h2 style={{ margin: '2px 0 0' }}>👤 Update My Profile</h2>
+              </div>
+              <button
+                type="button"
+                disabled={profileBusy}
+                onClick={() => setProfileOpen(false)}
+                className="secondary btn-sm"
+              >
+                ✕ Close
+              </button>
+            </div>
+            <p style={{ color: 'var(--muted)', fontSize: 13.5, marginBottom: 14 }}>
+              Keep your profile photo, phone number, delivery address, and gift wishlist up to date
+              so your Secret Santa can surprise you smoothly!
+            </p>
+
+            {profileError ? (
+              <div className="alert-error" role="alert">
+                {profileError}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleSaveProfile} className="form-stack">
+              {/* Profile Image Uploader */}
+              <div className="photo-uploader" style={{ marginBottom: 4 }}>
+                {profileForm.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profileForm.photoUrl}
+                    alt="Profile preview"
+                    className="photo-preview"
+                  />
+                ) : (
+                  <div className="photo-preview">{getInitials(profileForm.name || user?.name || '🎁')}</div>
+                )}
+                <div style={{ flex: 1, minWidth: 180 }}>
+                  <strong style={{ display: 'block', color: 'var(--midnight)', fontSize: 14.5 }}>
+                    Profile Photo
+                  </strong>
+                  <span className="field-note" style={{ marginBottom: 8 }}>
+                    Shown on your dashboard and to your assigned Secret Santa.
+                  </span>
+                  <input
+                    ref={profilePhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleSelectProfilePhoto}
+                    style={{ display: 'none' }}
+                    aria-label="Upload profile photo"
+                  />
+                  <div className="admin-action-row">
+                    <button
+                      type="button"
+                      disabled={profileBusy}
+                      onClick={() => profilePhotoInputRef.current?.click()}
+                      className="secondary btn-sm"
+                    >
+                      📷 {profileForm.photoUrl ? 'Change Photo' : 'Upload Photo'}
+                    </button>
+                    {profileForm.photoUrl ? (
+                      <button
+                        type="button"
+                        disabled={profileBusy}
+                        onClick={() => setProfileForm((prev) => ({ ...prev, photoUrl: '' }))}
+                        className="btn-danger-outline btn-sm"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-two-col">
+                <div className="field-card">
+                  <label htmlFor="prof-name">
+                    FULL NAME <span className="req">*</span>
+                  </label>
+                  <input
+                    id="prof-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={profileForm.name}
+                    onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                    className="field-input"
+                  />
+                </div>
+
+                <div className="field-card">
+                  <label htmlFor="prof-phone">PHONE NUMBER</label>
+                  <input
+                    id="prof-phone"
+                    type="tel"
+                    placeholder="e.g. +91 9876543210"
+                    value={profileForm.phone}
+                    onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                    className="field-input"
+                  />
+                </div>
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="prof-address">
+                  DELIVERY ADDRESS <span className="req">*</span>
+                </label>
+                <textarea
+                  id="prof-address"
+                  rows={2}
+                  required
+                  minLength={5}
+                  maxLength={400}
+                  placeholder="Full postal address with PIN code for gift delivery"
+                  value={profileForm.deliveryAddress}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, deliveryAddress: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div className="form-two-col">
+                <div className="field-card">
+                  <label htmlFor="prof-city">CITY</label>
+                  <input
+                    id="prof-city"
+                    type="text"
+                    maxLength={80}
+                    placeholder="e.g. Hyderabad"
+                    value={profileForm.city}
+                    onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
+                    className="field-input"
+                  />
+                </div>
+
+                <div className="field-card">
+                  <label htmlFor="prof-state">STATE</label>
+                  <input
+                    id="prof-state"
+                    type="text"
+                    maxLength={80}
+                    placeholder="e.g. Telangana"
+                    value={profileForm.state}
+                    onChange={(e) => setProfileForm({ ...profileForm, state: e.target.value })}
+                    className="field-input"
+                  />
+                </div>
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="prof-dept">DEPARTMENT / TEAM</label>
+                <input
+                  id="prof-dept"
+                  type="text"
+                  maxLength={120}
+                  placeholder="e.g. Computer Science"
+                  value={profileForm.department}
+                  onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })}
+                  className="field-input"
+                />
+              </div>
+
+              <div className="field-card">
+                <label htmlFor="prof-wishlist">WISHLIST / GIFT PREFERENCES</label>
+                <textarea
+                  id="prof-wishlist"
+                  rows={2}
+                  maxLength={400}
+                  placeholder="e.g. Coffee mug, mystery novels, indoor plant, dark chocolates..."
+                  value={profileForm.wishlist}
+                  onChange={(e) => setProfileForm({ ...profileForm, wishlist: e.target.value })}
+                  className="field-input"
+                />
+              </div>
+
+              <div className="admin-action-row" style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  disabled={profileBusy}
+                  onClick={() => setProfileOpen(false)}
+                  className="secondary"
+                >
+                  Cancel
+                </button>
+                <button type="submit" disabled={profileBusy} className="primary">
+                  {profileBusy ? 'Saving Profile...' : '💾 Save Profile'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
 
       {/* Change Password Modal */}
       {changePwOpen ? (

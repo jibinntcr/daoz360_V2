@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
         state: user.state || '',
         department: user.department || '',
         wishlist: user.wishlist || '',
+        photoUrl: user.photoUrl || '',
         isAdmin: user.isAdmin,
         hasPlayed: user.hasPlayed,
         friend,

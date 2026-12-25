@@ -23,9 +23,16 @@ export async function POST(req: NextRequest) {
     const deliveryAddress = String(body?.deliveryAddress || body?.address || '').trim();
     const password = String(body?.password || '');
 
-    if (!name || (!phone && !email) || !password) {
+    if (!name || !email || !phone || !password) {
       return NextResponse.json(
-        { message: 'Name, email or phone number, and password are required.' },
+        { message: 'Full name, email address, phone number, delivery address, and password are all required.' },
+        { status: 400 }
+      );
+    }
+
+    if (deliveryAddress.length < 5) {
+      return NextResponse.json(
+        { message: 'Please enter your complete delivery address (at least 5 characters).' },
         { status: 400 }
       );
     }

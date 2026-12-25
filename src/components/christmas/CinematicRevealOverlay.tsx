@@ -13,6 +13,7 @@ export interface RevealedFriendDetails {
   state?: string;
   department?: string;
   wishlist?: string;
+  photoUrl?: string;
 }
 
 function getInitials(name: string): string {
@@ -270,7 +271,16 @@ export function CinematicRevealOverlay({
             <div className="grand-eyebrow">THE MOMENT YOU&apos;VE BEEN WAITING FOR</div>
             <div className="grand-lead">Your Christmas Friend Is...</div>
 
-            <div className="grand-avatar">{getInitials(friend.name)}</div>
+            {friend.photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={friend.photoUrl}
+                alt={friend.name}
+                className="grand-avatar"
+              />
+            ) : (
+              <div className="grand-avatar">{getInitials(friend.name)}</div>
+            )}
             <h1 className="grand-friend-name">{friend.name}</h1>
             <div className="grand-friend-loc">
               {[friend.email ? `✉ ${friend.email}` : '', friend.phone ? `📞 ${friend.phone}` : '']
