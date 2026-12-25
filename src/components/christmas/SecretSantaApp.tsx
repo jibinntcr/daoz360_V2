@@ -867,13 +867,6 @@ export function SecretSantaApp({
                 >
                   About
                 </button>
-                <Link
-                  href="/secret-santa-2026/admin"
-                  className="nav-3d-item"
-                  style={{ textDecoration: 'none' }}
-                >
-                  Admin
-                </Link>
               </>
             ) : (
               <>
@@ -942,10 +935,14 @@ export function SecretSantaApp({
                 setSoundEnabled(next);
                 if (next) playFestiveSound('bell', true);
               }}
-              className="header-btn"
+              className="header-btn sound-toggle-btn"
               title={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
+              aria-label={soundEnabled ? 'Mute festive chimes' : 'Enable festive chimes'}
             >
-              {soundEnabled ? '🔊 Chimes On' : '🔇 Sound Off'}
+              <span>{soundEnabled ? '🔊' : '🔇'}</span>
+              <span className="sound-toggle-label">
+                {soundEnabled ? 'Chimes On' : 'Sound Off'}
+              </span>
             </button>
 
             {user ? (
@@ -991,14 +988,6 @@ export function SecretSantaApp({
                 >
                   About
                 </button>
-                <Link
-                  href="/secret-santa-2026/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="nav-3d-item"
-                  style={{ textDecoration: 'none', textAlign: 'center' }}
-                >
-                  Admin Console
-                </Link>
               </>
             ) : (
               <>
@@ -1306,16 +1295,6 @@ export function SecretSantaApp({
                       <button type="submit" disabled={authBusy} className="primary full">
                         {authBusy ? 'Signing In...' : 'Sign In →'}
                       </button>
-
-                      <p style={{ fontSize: 13.5, color: 'var(--muted)', textAlign: 'center', marginTop: 4 }}>
-                        Organizer?{' '}
-                        <Link
-                          href="/secret-santa-2026/admin"
-                          style={{ color: 'var(--crimson)', fontWeight: 700, textDecoration: 'none' }}
-                        >
-                          Sign in on the Admin Console →
-                        </Link>
-                      </p>
                     </form>
                   )}
                 </section>
@@ -1942,15 +1921,7 @@ export function SecretSantaApp({
       {/* Clean Footer */}
       <footer>
         <div>
-          <strong>Secret Santa 2026</strong>
-        </div>
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link
-            href="/secret-santa-2026/admin"
-            style={{ color: 'var(--midnight)', fontWeight: 700, textDecoration: 'none' }}
-          >
-            Organizer Admin Console
-          </Link>
+          <strong>Secret Santa 2026</strong> · Festive Community Gift Exchange
         </div>
       </footer>
 

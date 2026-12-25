@@ -82,6 +82,7 @@ export default function ChristmasAdminPage() {
   const [pairings, setPairings] = useState<PairingRow[]>([]);
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [search, setSearch] = useState('');
+  const [pairSearch, setPairSearch] = useState('');
   const [giftFilter, setGiftFilter] = useState<'all' | 'received' | 'not_received'>('all');
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [busyAction, setBusyAction] = useState(false);
@@ -358,22 +359,28 @@ export default function ChristmasAdminPage() {
   };
 
   const handleExportExcel = async (
-    mode: 'all' | 'paired' | 'gift_received' | 'gift_not_received' = 'all'
+    mode: 'all' | 'paired' | 'gift_received' | 'gift_not_received' = 'all',
+    searchQuery?: string
   ) => {
     setBusyAction(true);
     setBanner(null);
     try {
       let urlPath = '/api/christmas/admin/export-excel';
-      let filename = 'christmas_friends.xlsx';
+      let filename = 'secret_santa_2026_all.xlsx';
       if (mode === 'paired') {
-        urlPath = '/api/christmas/admin/export-excel?scope=paired';
-        filename = 'christmas_paired_candidates.xlsx';
+        const cleanQ = (searchQuery || '').trim();
+        urlPath = cleanQ
+          ? `/api/christmas/admin/export-excel?scope=paired&q=${encodeURIComponent(cleanQ)}`
+          : '/api/christmas/admin/export-excel?scope=paired';
+        filename = cleanQ
+          ? 'secret_santa_2026_pairings_filtered.xlsx'
+          : 'secret_santa_2026_pairings.xlsx';
       } else if (mode === 'gift_received') {
         urlPath = '/api/christmas/admin/export-excel?giftStatus=received';
-        filename = 'christmas_gifts_received.xlsx';
+        filename = 'secret_santa_2026_gifts_received.xlsx';
       } else if (mode === 'gift_not_received') {
         urlPath = '/api/christmas/admin/export-excel?giftStatus=not_received';
-        filename = 'christmas_gifts_not_received.xlsx';
+        filename = 'secret_santa_2026_gifts_not_received.xlsx';
       }
 
       const res = await fetch(urlPath, { headers: getAuthHeaders() });
@@ -406,7 +413,21 @@ export default function ChristmasAdminPage() {
     if (giftFilter === 'not_received' && u.gift_received) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
+    const filteredPairings = pairings.filter((p) => {
+    const q = pairSearch.trim().toLowerCase();
+    if (!q) return true;
     return (
+      p.hero.toLowerCase().includes(q) ||
+      (p.hero_email || '').toLowerCase().includes(q) ||
+      (p.hero_phone || '').toLowerCase().includes(q) ||
+      p.friend.toLowerCase().includes(q) ||
+      (p.friend_email || '').toLowerCase().includes(q) ||
+      (p.friend_phone || '').toLowerCase().includes(q) ||
+      (p.friend_address || '').toLowerCase().includes(q)
+    );
+  });
+
+  return (
       u.name.toLowerCase().includes(q) ||
       (u.email || '').toLowerCase().includes(q) ||
       (u.phone || '').toLowerCase().includes(q) ||
@@ -415,6 +436,20 @@ export default function ChristmasAdminPage() {
       (u.state || '').toLowerCase().includes(q) ||
       (u.friend_name || '').toLowerCase().includes(q) ||
       (u.gift_note || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredPairings = pairings.filter((p) => {
+    const q = pairSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.hero.toLowerCase().includes(q) ||
+      (p.hero_email || '').toLowerCase().includes(q) ||
+      (p.hero_phone || '').toLowerCase().includes(q) ||
+      p.friend.toLowerCase().includes(q) ||
+      (p.friend_email || '').toLowerCase().includes(q) ||
+      (p.friend_phone || '').toLowerCase().includes(q) ||
+      (p.friend_address || '').toLowerCase().includes(q)
     );
   });
 
@@ -431,9 +466,9 @@ export default function ChristmasAdminPage() {
             </div>
           </Link>
 
-          <div className="nav-3d-dock">
+          <div className="admin-top-nav">
             <Link href="/secret-santa-2026" className="nav-3d-item" style={{ textDecoration: 'none' }}>
-              ← Public Secret Santa 2026
+              ← Public Page
             </Link>
             {isAuthed ? (
               <button
@@ -698,8 +733,7 @@ export default function ChristmasAdminPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, email, phone, address..."
-                  className="field-input"
-                  style={{ maxWidth: 310 }}
+                  className="field-input admin-search-input"
                 />
               </div>
 
@@ -771,7 +805,21 @@ export default function ChristmasAdminPage() {
                     ) : (
                       filteredUsers.map((u) => {
                         const isEditing = editingId === u.id;
-                        return (
+                        const filteredPairings = pairings.filter((p) => {
+    const q = pairSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.hero.toLowerCase().includes(q) ||
+      (p.hero_email || '').toLowerCase().includes(q) ||
+      (p.hero_phone || '').toLowerCase().includes(q) ||
+      p.friend.toLowerCase().includes(q) ||
+      (p.friend_email || '').toLowerCase().includes(q) ||
+      (p.friend_phone || '').toLowerCase().includes(q) ||
+      (p.friend_address || '').toLowerCase().includes(q)
+    );
+  });
+
+  return (
                           <tr key={u.id}>
                             <td>
                               {isEditing ? (
@@ -951,18 +999,39 @@ export default function ChristmasAdminPage() {
 
             {/* Christmas Friend Pairings Table */}
             <section className="card" style={{ marginTop: 20 }}>
-              <div className="heading-row" style={{ marginBottom: 14 }}>
+              <div className="heading-row" style={{ marginBottom: 12 }}>
                 <div>
                   <span className="small-title">Confidential Matches</span>
-                  <h2>Christmas Friend Pairings ({pairings.length})</h2>
+                  <h2>
+                    Secret Santa Pairings ({filteredPairings.length}
+                    {pairSearch.trim() ? ` of ${pairings.length}` : ''})
+                  </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowLogs((v) => !v)}
-                  className="secondary btn-sm"
-                >
-                  {showLogs ? 'Hide Activity Logs' : `View Activity Logs (${logs.length})`}
-                </button>
+                <div className="admin-pairings-toolbar">
+                  <input
+                    type="search"
+                    value={pairSearch}
+                    onChange={(e) => setPairSearch(e.target.value)}
+                    placeholder="Search player, friend, email, phone..."
+                    className="field-input admin-search-input"
+                    aria-label="Search Secret Santa pairings"
+                  />
+                  <button
+                    type="button"
+                    disabled={busyAction || pairings.length === 0}
+                    onClick={() => handleExportExcel('paired', pairSearch)}
+                    className="primary btn-sm"
+                  >
+                    ⬇ {pairSearch.trim() ? 'Download Filtered Pairings' : 'Download Pairings (.xlsx)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLogs((v) => !v)}
+                    className="secondary btn-sm"
+                  >
+                    {showLogs ? 'Hide Logs' : `Activity Logs (${logs.length})`}
+                  </button>
+                </div>
               </div>
 
               <div className="table-wrap">
@@ -971,20 +1040,23 @@ export default function ChristmasAdminPage() {
                     <tr>
                       <th>Player</th>
                       <th>Player Contact</th>
-                      <th>→ Assigned Christmas Friend</th>
+                      <th>→ Assigned Friend</th>
                       <th>Friend Contact</th>
+                      <th>Friend Address</th>
                       <th>Paired At</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {pairings.length === 0 ? (
+                    {filteredPairings.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)', padding: 20 }}>
-                          No pairings completed yet.
+                        <td colSpan={6} style={{ textAlign: 'center', color: 'var(--muted)', padding: 20 }}>
+                          {pairings.length === 0
+                            ? 'No pairings completed yet.'
+                            : 'No pairings match your search filter.'}
                         </td>
                       </tr>
                     ) : (
-                      pairings.map((p, idx) => (
+                      filteredPairings.map((p, idx) => (
                         <tr key={idx}>
                           <td>
                             <strong>{p.hero}</strong>
@@ -994,6 +1066,17 @@ export default function ChristmasAdminPage() {
                             <strong style={{ color: 'var(--crimson)' }}>🎄 {p.friend}</strong>
                           </td>
                           <td>{p.friend_email || p.friend_phone || '—'}</td>
+                          <td style={{ maxWidth: 220, whiteSpace: 'normal', fontSize: 12.5 }}>
+                            {p.friend_address ? (
+                              <span title={p.friend_address}>
+                                {p.friend_address.length > 52
+                                  ? `${p.friend_address.slice(0, 52)}…`
+                                  : p.friend_address}
+                              </span>
+                            ) : (
+                              <span style={{ color: 'var(--muted)' }}>—</span>
+                            )}
+                          </td>
                           <td style={{ color: 'var(--muted)', fontSize: 13 }}>
                             {p.paired_at ? new Date(p.paired_at).toLocaleString() : '—'}
                           </td>
@@ -1010,8 +1093,8 @@ export default function ChristmasAdminPage() {
               <section className="card" style={{ marginTop: 20 }}>
                 <span className="small-title">Audit Trail</span>
                 <h2 style={{ marginBottom: 12 }}>Recent Activity Logs ({logs.length})</h2>
-                <div style={{ overflowX: 'auto' }}>
-                  <table className="roster-table">
+                <div className="table-wrap">
+                  <table>
                     <thead>
                       <tr>
                         <th>Time</th>

@@ -3303,3 +3303,256 @@
 .xmas-root .leaderboard-me-row {
   background: #fffbeb;
 }
+
+/* ============================================================================
+ * STRICT MOBILE RESPONSIVENESS & ZERO-OVERFLOW GUARANTEES
+ * ============================================================================ */
+.xmas-root main,
+.xmas-root section,
+.xmas-root aside,
+.xmas-root .card,
+.xmas-root .kpi-card,
+.xmas-root .matched-friend-panel,
+.xmas-root .table-wrap,
+.xmas-root .dash-welcome-user,
+.xmas-root .scoreboard-stack,
+.xmas-root .scoreboard-two-col,
+.xmas-root .promo-studio-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.xmas-root .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xmas-root .sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xmas-root .admin-top-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xmas-root .admin-search-input {
+  width: 280px;
+  max-width: 100%;
+}
+
+.xmas-root .admin-pairings-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Switch desktop 3D nav dock to mobile 3D drawer at <= 1040px so logged-in 7-button nav never crowds or overflows */
+@media (max-width: 1040px) {
+  .xmas-root .nav-3d-dock {
+    display: none !important;
+  }
+  .xmas-root .mobile-3d-toggle {
+    display: inline-flex !important;
+  }
+  .xmas-root .mobile-3d-drawer.open {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px 18px;
+    background: linear-gradient(180deg, #f8fafd 0%, #edf2f8 100%);
+    border-top: 1px solid #dce4ef;
+    box-shadow: 0 14px 28px rgba(15, 41, 64, 0.12);
+  }
+  .xmas-root .mobile-3d-drawer .nav-3d-item {
+    width: 100%;
+    min-height: 46px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    padding: 11px 16px;
+  }
+}
+
+@media (max-width: 780px) {
+  .xmas-root header {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .xmas-root .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+  .xmas-root .wordmark-row {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .xmas-root .header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .xmas-root .sound-toggle-label {
+    display: none;
+  }
+  .xmas-root .sound-toggle-btn {
+    padding: 8px 10px;
+    min-width: 40px;
+    justify-content: center;
+  }
+  .xmas-root .admin-top-nav {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .xmas-root .admin-top-nav .nav-3d-item {
+    padding: 7px 11px;
+    font-size: 12.5px;
+    min-height: 36px;
+  }
+  .xmas-root .admin-search-input {
+    width: 100%;
+  }
+  .xmas-root .admin-pairings-toolbar {
+    width: 100%;
+  }
+  .xmas-root .admin-pairings-toolbar button {
+    flex: 1 1 auto;
+  }
+  .xmas-root .gift-filter-bar {
+    gap: 6px;
+  }
+  .xmas-root .gift-filter-bar .gold-outline-btn {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .xmas-root main {
+    padding: 14px 12px 18px;
+  }
+  .xmas-root header {
+    padding: 9px 12px;
+  }
+  .xmas-root .gift-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .xmas-root .gift-logo svg {
+    width: 21px;
+    height: 21px;
+  }
+  .xmas-root .wordmark {
+    font-size: 16.5px;
+  }
+  .xmas-root .year-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .xmas-root .mobile-3d-toggle {
+    padding: 7px 11px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .xmas-root .dash-welcome-user {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .xmas-root .dash-avatar-lg {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+  .xmas-root .dash-welcome-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .xmas-root .dash-welcome-actions button {
+    width: 100%;
+  }
+  .xmas-root .heading-row {
+    align-items: flex-start;
+  }
+  .xmas-root .heading-row h2 {
+    font-size: 19px;
+  }
+  .xmas-root .kpi-value {
+    font-size: 17.5px;
+  }
+  .xmas-root .matched-person {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .xmas-root .matched-friend-top button {
+    width: 100%;
+  }
+  .xmas-root .puzzle-guess-form {
+    flex-direction: column;
+  }
+  .xmas-root .puzzle-guess-form .field-input,
+  .xmas-root .puzzle-guess-form button {
+    width: 100%;
+    min-width: 0;
+  }
+  .xmas-root .promo-preview-col {
+    padding: 12px;
+  }
+  .xmas-root .promo-live-card {
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .xmas-root .promo-live-inner {
+    padding: 12px 10px;
+    gap: 7px;
+  }
+  .xmas-root .promo-live-pill {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+  .xmas-root .promo-live-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
+  }
+  .xmas-root .promo-live-name {
+    font-size: 18px;
+  }
+  .xmas-root .promo-live-quote {
+    font-size: 12px;
+  }
+  .xmas-root .promo-studio-card .admin-action-row button {
+    width: 100%;
+    flex: 1 1 100% !important;
+  }
+  .xmas-root .promo-banner-strip .gold-cta-btn {
+    width: 100%;
+  }
+  .xmas-root .scoreboard-rank-pill {
+    width: 100%;
+  }
+  .xmas-root .activity-check-row {
+    flex-wrap: wrap;
+  }
+  .xmas-root .gift-filter-pill {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+  .xmas-root .admin-top-nav .nav-3d-item {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+  .xmas-root .modal-card-light {
+    padding: 18px 15px;
+  }
+}

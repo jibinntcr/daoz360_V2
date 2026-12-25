@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
 
   const scope = req.nextUrl.searchParams.get('scope') || 'all';
   const giftStatus = req.nextUrl.searchParams.get('giftStatus') || 'all';
+  const queryFilter = (req.nextUrl.searchParams.get('q') || '').trim().toLowerCase();
 
   const [players, logs] = await Promise.all([
     listAllChristmasPlayers(),
@@ -38,6 +39,20 @@ export async function GET(req: NextRequest) {
     if (!u.hasPlayed || !u.selectedFriendId) continue;
     const friend = byId.get(u.selectedFriendId);
     if (!friend) continue;
+    if (queryFilter) {
+      const hay = [
+        u.name,
+        u.email || '',
+        u.phone || '',
+        friend.name,
+        friend.email || '',
+        friend.phone || '',
+        friend.deliveryAddress || '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!hay.includes(queryFilter)) continue;
+    }
     const isMutual = friend.selectedFriendId === u._id ? 'Mutual' : 'Secret';
     pairingRows.push([
       pairNum++,
