@@ -42,6 +42,11 @@ export function PublicSiteShell({
                 )}
                 <li><Link href="/#product" className="nav-link">Product</Link></li>
                 <li>
+                  <Link href="/professors-toolkit" className="nav-link">
+                    Professors ToolKit
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={omnipostUrl}
                     className="nav-link nav-link-omnipost"
@@ -92,6 +97,11 @@ export function PublicSiteShell({
                   <Link href="/" className={`mobile-nav-link ${!isLegalPage ? 'is-active' : ''}`}>Home</Link>
                 </li>
                 <li><Link href="/#product" className="mobile-nav-link">Product</Link></li>
+                <li>
+                  <Link href="/professors-toolkit" className="mobile-nav-link">
+                    Professors ToolKit
+                  </Link>
+                </li>
                 <li>
                   <a
                     href={omnipostUrl}
@@ -163,6 +173,7 @@ export function PublicSiteShell({
                 <ul className="footer-links-list">
                   <li><Link href="/" className="footer-link">Home</Link></li>
                   <li><Link href="/#product" className="footer-link">Product</Link></li>
+                  <li><Link href="/professors-toolkit" className="footer-link">Professors ToolKit</Link></li>
                   <li><a href={omnipostUrl} className="footer-link">Sign In</a></li>
                   <li><Link href="/#how-it-works" className="footer-link">How It Works</Link></li>
                   <li><Link href="/#solutions" className="footer-link">Solutions</Link></li>

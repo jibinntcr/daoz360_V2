@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: '/contact/index.html', destination: '/contact', permanent: true },
       { source: '/social/login', destination: '/login', permanent: false },
       { source: '/social/register', destination: '/register', permanent: false },
+      { source: '/professor-toolkit', destination: '/professors-toolkit', permanent: true },
+      { source: '/professors-toolkit/', destination: '/professors-toolkit', permanent: true },
     ];
   },
   async rewrites() {
