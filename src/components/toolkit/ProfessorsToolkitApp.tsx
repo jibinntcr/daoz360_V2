@@ -123,7 +123,7 @@ export function ProfessorsToolkitApp() {
       setOpenCategories((prev) => ({ ...prev, [cat]: true }));
     }
     setMobileOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();

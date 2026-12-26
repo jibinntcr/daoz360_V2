@@ -772,6 +772,7 @@ export function ProtectPdfTool({ onNotify }: ToolProps) {
           <label className="ptk-label">Open Password (Required)</label>
           <input
             type="password"
+            autoComplete="new-password"
             className="ptk-input"
             value={userPassword}
             onChange={(e) => setUserPassword(e.target.value)}
@@ -782,6 +783,7 @@ export function ProtectPdfTool({ onNotify }: ToolProps) {
           <label className="ptk-label">Owner / Permissions Password (Optional)</label>
           <input
             type="password"
+            autoComplete="new-password"
             className="ptk-input"
             value={ownerPassword}
             onChange={(e) => setOwnerPassword(e.target.value)}
@@ -853,6 +855,7 @@ export function UnlockPdfTool({ onNotify }: ToolProps) {
         <label className="ptk-label">Document Password</label>
         <input
           type="password"
+          autoComplete="new-password"
           className="ptk-input"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
