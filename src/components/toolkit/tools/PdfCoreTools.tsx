@@ -127,7 +127,7 @@ export function MergePdfsTool({ onNotify }: ToolProps) {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <button type="button" className="ptk-btn-primary" onClick={handleMerge} disabled={busy || files.length < 2}>
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-          <span>{busy ? 'Merging in Python...' : 'Merge & Download PDF'}</span>
+          <span>{busy ? 'Merging PDFs...' : 'Merge & Download PDF'}</span>
         </button>
       </div>
     </div>
@@ -415,7 +415,7 @@ export function RotateReorderPdfTool({ onNotify }: ToolProps) {
       <DropZone
         accept=".pdf,application/pdf"
         label={file ? `${file.name} (${tiles.length} pages)` : 'Upload a PDF to rotate, reorder, or remove pages'}
-        hint="Visual thumbnails are rendered by the Python PyMuPDF engine."
+        hint="Preview page thumbnails, rotate, reorder, or remove pages before saving."
         onFiles={handleFile}
       />
 

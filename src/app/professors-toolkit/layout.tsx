@@ -4,7 +4,7 @@ import './toolkit.css';
 
 const TITLE = 'Professors ToolKit — DAOZ360 Academic Utilities Platform';
 const DESCRIPTION =
-  '38 fast, practical, non-AI academic tools for lecturers and professors: Document Surgeon (PDF/Word/OCR), Academic Utilities, Classroom Tools, and File Converters powered by Python & React.';
+  '38 fast, practical academic tools for lecturers and professors: Document Surgeon, Academic Utilities, Classroom Tools, and File Converters.';
 
 export const viewport: Viewport = {
   width: 'device-width',

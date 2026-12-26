@@ -350,8 +350,8 @@ export function ProfessorsToolkitApp() {
             <ArrowLeft size={14} />
             <span>Back to daoz360.ai</span>
           </Link>
-          <span className="ptk-py-pill" title="Python FastAPI + React">
-            {backendOnline === 'online' ? 'Python API Live' : backendOnline === 'checking' ? 'Connecting...' : 'Local React Mode'}
+          <span className="ptk-py-pill" title="Toolkit status">
+            {backendOnline === 'online' ? 'All Tools Ready' : backendOnline === 'checking' ? 'Connecting...' : 'Offline Mode'}
           </span>
         </div>
       </aside>
@@ -387,7 +387,7 @@ export function ProfessorsToolkitApp() {
 
           <div className="ptk-topbar-right">
             <span className="ptk-badge ptk-hide-mobile">
-              <Sparkles size={13} /> Zero AI Cost &bull; Python + React
+              <Sparkles size={13} /> 38 Academic Tools &bull; Fast &amp; Private
             </span>
             {activeTool && (
               <button type="button" className="ptk-btn-secondary" style={{ padding: '7px 14px', fontSize: '0.8rem' }} onClick={() => selectTool('overview')}>
@@ -411,7 +411,7 @@ export function ProfessorsToolkitApp() {
                 </span>
                 <h1>Professors ToolKit</h1>
                 <p>
-                  38 fast, reliable, privacy-first tools built for daily teaching, grading, PDF surgery, and classroom organization — powered by Python FastAPI &amp; React with zero external AI API costs.
+                  38 fast, reliable, privacy-first tools built for daily teaching, grading, document handling, and classroom organization.
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
                   <button type="button" className="ptk-btn-primary" onClick={() => selectTool('merge-pdfs')}>
@@ -470,20 +470,6 @@ export function ProfessorsToolkitApp() {
                             </div>
                             <div style={{ fontSize: '0.82rem', color: '#52525B', lineHeight: 1.5 }}>
                               {tool.shortDesc}
-                            </div>
-                            <div style={{ marginTop: 'auto', paddingTop: 4 }}>
-                              <span
-                                style={{
-                                  fontSize: '0.7rem',
-                                  fontWeight: 700,
-                                  color: '#B93D00',
-                                  background: '#FFF4EB',
-                                  padding: '3px 9px',
-                                  borderRadius: 9999,
-                                }}
-                              >
-                                {tool.engine}
-                              </span>
                             </div>
                           </button>
                         ))}

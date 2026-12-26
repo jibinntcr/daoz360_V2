@@ -59,7 +59,7 @@ export function WordToPdfTool({ onNotify }: ToolProps) {
       <DropZone
         accept=".docx,.md,.txt,.html,.htm"
         label={file ? `${file.name} (${formatBytes(file.size)})` : 'Upload .docx, .md, .html, or .txt document'}
-        hint="Preserves headings, bold/italic styles, lists, and tables via Python python-docx + ReportLab."
+        hint="Preserves headings, bold/italic styles, lists, and tables cleanly."
         onFiles={(f) => setFile(f[0] || null)}
       />
 
@@ -389,7 +389,7 @@ export function OcrTraditionalTool({ onNotify }: ToolProps) {
       <DropZone
         accept="image/png,image/jpeg,image/webp,.pdf,application/pdf"
         label={file ? `${file.name} (${formatBytes(file.size)})` : 'Upload a scanned image (PNG/JPG/WebP) or scanned PDF'}
-        hint="Runs traditional local optical character recognition in Python (RapidOCR ONNX) — zero AI API calls."
+        hint="Extracts editable text from scanned pages, handouts, and photos."
         onFiles={(f) => {
           setFile(f[0] || null);
           setResult(null);
@@ -502,7 +502,7 @@ export function ExtractPdfTextTool({ onNotify }: ToolProps) {
 
       {busy && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#52525B' }}>
-          <Loader2 size={16} className="animate-spin" /> Extracting text via Python PyMuPDF...
+          <Loader2 size={16} className="animate-spin" /> Extracting text from PDF...
         </div>
       )}
       {error && <div className="ptk-alert-error">{error}</div>}

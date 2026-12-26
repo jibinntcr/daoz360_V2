@@ -859,7 +859,7 @@ export function QrCodeGeneratorTool({ onNotify }: ToolProps) {
           <div style={{ textAlign: 'center', color: '#52525B' }}>
             <QrCode size={52} color="#FF5A00" style={{ margin: '0 auto 10px' }} />
             <div style={{ fontWeight: 700 }}>Click &ldquo;Generate Preview&rdquo;</div>
-            <div style={{ fontSize: '0.82rem', marginTop: 4 }}>Rendered cleanly by the Python QR engine.</div>
+            <div style={{ fontSize: '0.82rem', marginTop: 4 }}>Download crisp PNG or scalable SVG QR codes for slides and handouts.</div>
           </div>
         )}
       </div>

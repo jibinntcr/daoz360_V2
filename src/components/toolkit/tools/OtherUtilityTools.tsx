@@ -60,7 +60,7 @@ export function ImageCompressorTool({ onNotify }: ToolProps) {
         accept="image/png,image/jpeg,image/webp,image/bmp"
         multiple
         label={files.length ? `${files.length} image(s) selected (${formatBytes(files.reduce((s, f) => s + f.size, 0))})` : 'Upload 1 or more images to resize & compress'}
-        hint="Uses Python Pillow Lanczos resampling for sharp lecture slides & handouts."
+        hint="High-quality resizing and compression for sharp lecture slides & handouts."
         onFiles={(incoming) => {
           setFiles(incoming);
           setStats(null);

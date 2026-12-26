@@ -67,7 +67,7 @@ export const CATEGORIES: CategoryDefinition[] = [
   {
     id: 'document-surgeon',
     name: 'Document Surgeon',
-    tagline: 'PDF, Word, OCR & batch document processing powered by Python.',
+    tagline: 'PDF, Word, OCR & batch document processing tools.',
   },
   {
     id: 'academic-utilities',
@@ -187,7 +187,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'ocr-traditional',
     name: 'OCR (traditional)',
-    shortDesc: 'Extract text from scanned images or PDFs locally with zero AI APIs.',
+    shortDesc: 'Extract editable text from scanned images or PDF documents.',
     category: 'document-surgeon',
     engine: 'Python',
     keywords: ['ocr', 'scan', 'recognize', 'optical', 'text'],
@@ -369,7 +369,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'image-compressor',
     name: 'Image compressor / resizer',
-    shortDesc: 'Resize and compress PNG/JPG/WebP images in Python with exact size savings.',
+    shortDesc: 'Resize and compress PNG, JPG, or WebP images with exact size savings.',
     category: 'other-utilities',
     engine: 'Python',
     keywords: ['image', 'compress', 'resize', 'webp', 'jpeg'],

@@ -101,19 +101,6 @@ export function ToolHeader({ tool }: { tool: ToolDefinition }) {
     <div className="ptk-tool-header">
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <span className="ptk-badge">{cat?.name || tool.category}</span>
-        <span
-          style={{
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            color: '#52525B',
-            background: '#FFFFFF',
-            border: '1px solid #E7E7E5',
-            borderRadius: 9999,
-            padding: '4px 11px',
-          }}
-        >
-          Engine: {tool.engine} &bull; Zero AI API
-        </span>
       </div>
       <h1 className="ptk-tool-title">{tool.name}</h1>
       <p className="ptk-tool-desc">{tool.shortDesc}</p>
