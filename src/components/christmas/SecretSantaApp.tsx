@@ -37,6 +37,10 @@ interface ChristmasPlayer {
   giftPhotoUrl: string | null;
   giftNote: string;
   giftReceivedAt: string | null;
+  giftSent: boolean;
+  giftSentPhotoUrl: string | null;
+  giftSentNote: string;
+  giftSentAt: string | null;
   score: number;
   puzzleSolved: boolean;
 }
@@ -246,6 +250,15 @@ export function SecretSantaApp({
   const [giftLightboxOpen, setGiftLightboxOpen] = useState(false);
   const giftFileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Sent Christmas Gift Photo Upload State
+  const [sentGiftDraftUrl, setSentGiftDraftUrl] = useState<string | null>(null);
+  const [sentGiftNoteInput, setSentGiftNoteInput] = useState('');
+  const [sentGiftEditing, setSentGiftEditing] = useState(false);
+  const [sentGiftBusy, setSentGiftBusy] = useState(false);
+  const [sentGiftError, setSentGiftError] = useState<string | null>(null);
+  const [sentGiftLightboxOpen, setSentGiftLightboxOpen] = useState(false);
+  const sentGiftFileInputRef = useRef<HTMLInputElement | null>(null);
+
   // Toast
   const [toastText, setToastText] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -302,11 +315,16 @@ export function SecretSantaApp({
           giftPhotoUrl: data.user.giftPhotoUrl || null,
           giftNote: data.user.giftNote || '',
           giftReceivedAt: data.user.giftReceivedAt || null,
+          giftSent: Boolean(data.user.giftSent),
+          giftSentPhotoUrl: data.user.giftSentPhotoUrl || null,
+          giftSentNote: data.user.giftSentNote || '',
+          giftSentAt: data.user.giftSentAt || null,
           score: typeof data.user.score === 'number' ? data.user.score : 0,
           puzzleSolved: Boolean(data.user.puzzleSolved),
         };
         setUser(loadedUser);
         setGiftNoteInput((prev) => (prev ? prev : loadedUser.giftNote));
+        setSentGiftNoteInput((prev) => (prev ? prev : loadedUser.giftSentNote));
         setGameStarted(Boolean(data.gameStarted));
         setPuzzleEnabled(Boolean(data.puzzleEnabled));
         if (loadedUser.hasPlayed && loadedUser.friend) {
@@ -857,6 +875,114 @@ export function SecretSantaApp({
       setGiftError('Network error while removing gift photo.');
     } finally {
       setGiftBusy(false);
+    }
+  };
+
+  const handleSelectSentGiftFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSentGiftError(null);
+    if (!file.type.startsWith('image/')) {
+      setSentGiftError('Please select a valid image file (JPG, PNG, or WebP).');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setSentGiftError('Image file is too large (max 15 MB).');
+      e.target.value = '';
+      return;
+    }
+    try {
+      const compressed = await resizeGiftPhotoToDataUrl(file);
+      setSentGiftDraftUrl(compressed);
+      setSentGiftEditing(true);
+    } catch (err) {
+      setSentGiftError(err instanceof Error ? err.message : 'Could not load image.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveSentGiftPhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const photoToSave = sentGiftDraftUrl || user?.giftSentPhotoUrl;
+    if (!photoToSave) {
+      setSentGiftError('Please choose a photo of the Christmas gift you are sending first.');
+      return;
+    }
+    setSentGiftBusy(true);
+    setSentGiftError(null);
+    try {
+      const res = await fetch('/api/christmas/sent-gift', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({
+          photoDataUrl: photoToSave,
+          note: sentGiftNoteInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSentGiftError(data.message || 'Could not upload sent gift photo.');
+        return;
+      }
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              giftSent: true,
+              giftSentPhotoUrl: data.sentGift.giftSentPhotoUrl,
+              giftSentNote: data.sentGift.giftSentNote || '',
+              giftSentAt: data.sentGift.giftSentAt,
+              score: typeof data.totalScore === 'number' ? data.totalScore : prev.score,
+            }
+          : prev
+      );
+      setScoreboardRefresh((v) => v + 1);
+      setSentGiftDraftUrl(null);
+      setSentGiftEditing(false);
+      setSentGiftNoteInput(data.sentGift.giftSentNote || '');
+      playFestiveSound('bell', soundEnabled);
+      notify('📦 Sent gift photo uploaded! Marked as Gift Sent.');
+    } catch {
+      setSentGiftError('Network error while uploading photo. Please try again.');
+    } finally {
+      setSentGiftBusy(false);
+    }
+  };
+
+  const handleRemoveSentGiftPhoto = async () => {
+    setSentGiftBusy(true);
+    setSentGiftError(null);
+    try {
+      const res = await fetch('/api/christmas/sent-gift', {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSentGiftError(data.message || 'Could not remove sent gift photo.');
+        return;
+      }
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              giftSent: false,
+              giftSentPhotoUrl: null,
+              giftSentNote: '',
+              giftSentAt: null,
+            }
+          : prev
+      );
+      setSentGiftDraftUrl(null);
+      setSentGiftNoteInput('');
+      setSentGiftEditing(false);
+      notify('Sent gift photo removed.');
+    } catch {
+      setSentGiftError('Network error while removing sent gift photo.');
+    } finally {
+      setSentGiftBusy(false);
     }
   };
 
@@ -2050,6 +2176,171 @@ export function SecretSantaApp({
                     </section>
                   )}
 
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <aside className="card gift-upload-card">
+                    <div className="heading-row" style={{ marginBottom: 6 }}>
+                      <span className="small-title">Sending Gift Proof</span>
+                      <span className={`status-pill ${user.giftSent ? 'green' : 'gold'}`}>
+                        {user.giftSent ? '📦 Gift Sent ✓' : '⏳ Pending Dispatch'}
+                      </span>
+                    </div>
+                    <h2 style={{ marginTop: 2 }}>My Sent Christmas Gift</h2>
+                    <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 14 }}>
+                      {user.giftSent && !sentGiftEditing
+                        ? 'Awesome! Your sent gift photo is saved and tracked for the Organizer report.'
+                        : user.friend
+                          ? `Sending your gift to ${user.friend.name}? Upload a photo of your packed gift, courier parcel, or dispatch slip below!`
+                          : 'Sending your Secret Santa gift? Upload a photo of the wrapped present or courier dispatch receipt below!'}
+                    </p>
+
+                    {sentGiftError ? (
+                      <div className="alert-error" role="alert">
+                        {sentGiftError}
+                      </div>
+                    ) : null}
+
+                    <input
+                      ref={sentGiftFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSelectSentGiftFile}
+                      style={{ display: 'none' }}
+                      aria-label="Upload sent Christmas gift photo"
+                    />
+
+                    {user.giftSent && user.giftSentPhotoUrl && !sentGiftEditing ? (
+                      <div className="gift-saved-view">
+                        <button
+                          type="button"
+                          className="gift-photo-frame"
+                          onClick={() => setSentGiftLightboxOpen(true)}
+                          title="Click to view full-size sent gift photo"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={user.giftSentPhotoUrl}
+                            alt="Christmas gift sent"
+                            className="gift-photo-img"
+                          />
+                          <span className="gift-zoom-tag">🔍 View Full Photo</span>
+                        </button>
+
+                        {user.giftSentNote ? (
+                          <div className="gift-note-box">
+                            <strong>Dispatch / Note:</strong> {user.giftSentNote}
+                          </div>
+                        ) : null}
+
+                        {user.giftSentAt ? (
+                          <div className="gift-timestamp">
+                            Uploaded on {new Date(user.giftSentAt).toLocaleString()}
+                          </div>
+                        ) : null}
+
+                        <div className="admin-action-row" style={{ marginTop: 12 }}>
+                          <button
+                            type="button"
+                            disabled={sentGiftBusy}
+                            onClick={() => {
+                              setSentGiftNoteInput(user.giftSentNote || '');
+                              setSentGiftDraftUrl(null);
+                              setSentGiftEditing(true);
+                            }}
+                            className="secondary btn-sm"
+                          >
+                            🔄 Change Photo / Note
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sentGiftBusy}
+                            onClick={handleRemoveSentGiftPhoto}
+                            className="btn-danger-outline btn-sm"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSaveSentGiftPhoto} className="form-stack">
+                        {sentGiftDraftUrl || user.giftSentPhotoUrl ? (
+                          <div className="gift-photo-frame static">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={sentGiftDraftUrl || user.giftSentPhotoUrl || ''}
+                              alt="Selected sent Christmas gift preview"
+                              className="gift-photo-img"
+                            />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => sentGiftFileInputRef.current?.click()}
+                            className="gift-dropzone"
+                          >
+                            <span className="gift-drop-icon">📦</span>
+                            <strong>Tap to Upload Sent Gift Photo</strong>
+                            <span>Packed gift, parcel, or courier receipt · Auto-compressed</span>
+                          </button>
+                        )}
+
+                        {sentGiftDraftUrl || user.giftSentPhotoUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => sentGiftFileInputRef.current?.click()}
+                            className="secondary full"
+                            disabled={sentGiftBusy}
+                          >
+                            📷 Choose Different Photo
+                          </button>
+                        ) : null}
+
+                        <div className="field-card" style={{ padding: '10px 12px' }}>
+                          <label htmlFor="xmas-sent-gift-note">
+                            COURIER / DISPATCH NOTE <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(Optional)</span>
+                          </label>
+                          <input
+                            id="xmas-sent-gift-note"
+                            type="text"
+                            maxLength={240}
+                            placeholder="e.g. Shipped via DTDC / BlueDart, Tracking #..."
+                            value={sentGiftNoteInput}
+                            onChange={(e) => setSentGiftNoteInput(e.target.value)}
+                            className="field-input"
+                          />
+                        </div>
+
+                        <div className="admin-action-row">
+                          <button
+                            type="submit"
+                            disabled={sentGiftBusy || (!sentGiftDraftUrl && !user.giftSentPhotoUrl)}
+                            className="primary"
+                            style={{ flex: 1 }}
+                          >
+                            {sentGiftBusy
+                              ? 'Uploading Sent Gift Photo...'
+                              : user.giftSent
+                                ? '💾 Save Changes'
+                                : '📦 Upload & Confirm Gift Sent'}
+                          </button>
+                          {sentGiftEditing && user.giftSent ? (
+                            <button
+                              type="button"
+                              disabled={sentGiftBusy}
+                              onClick={() => {
+                                setSentGiftEditing(false);
+                                setSentGiftDraftUrl(null);
+                                setSentGiftError(null);
+                              }}
+                              className="secondary"
+                            >
+                              Cancel
+                            </button>
+                          ) : null}
+                        </div>
+                      </form>
+                    )}
+                  </aside>
+
                   <aside className="card gift-upload-card">
                     <div className="heading-row" style={{ marginBottom: 6 }}>
                       <span className="small-title">Celebration Gift Proof</span>
@@ -2211,6 +2502,7 @@ export function SecretSantaApp({
                       </form>
                     )}
                   </aside>
+                  </div>
                 </div>
 
                 {/* Admin-Controlled "Guess Your Secret Santa" Mystery Puzzle Window */}
@@ -2661,6 +2953,46 @@ export function SecretSantaApp({
             {user.giftNote ? (
               <div className="gift-note-box" style={{ marginTop: 12 }}>
                 <strong>Note:</strong> {user.giftNote}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Full-size Sent Gift Photo Lightbox */}
+      {sentGiftLightboxOpen && user?.giftSentPhotoUrl ? (
+        <div
+          className="cinematic-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSentGiftLightboxOpen(false)}
+        >
+          <div
+            className="modal-card-light gift-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="heading-row" style={{ marginBottom: 12 }}>
+              <div>
+                <span className="small-title">My Sent Christmas Gift</span>
+                <h2 style={{ margin: '2px 0 0' }}>📦 {user.name}</h2>
+              </div>
+              <button
+                type="button"
+                className="secondary btn-sm"
+                onClick={() => setSentGiftLightboxOpen(false)}
+              >
+                ✕ Close
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={user.giftSentPhotoUrl}
+              alt="Christmas gift sent full view"
+              className="gift-modal-img"
+            />
+            {user.giftSentNote ? (
+              <div className="gift-note-box" style={{ marginTop: 12 }}>
+                <strong>Dispatch / Note:</strong> {user.giftSentNote}
               </div>
             ) : null}
           </div>

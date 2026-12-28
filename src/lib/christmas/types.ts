@@ -20,6 +20,10 @@ export interface ChristmasUserRecord {
   giftPhotoUrl?: string | null;
   giftNote?: string | null;
   giftReceivedAt?: Date | null;
+  giftSent?: boolean;
+  giftSentPhotoUrl?: string | null;
+  giftSentNote?: string | null;
+  giftSentAt?: Date | null;
   score?: number;
   activityPoints?: Record<string, number>;
   puzzleSolved?: boolean;
@@ -50,6 +54,8 @@ export interface ChristmasLogRecord {
     | 'select_friend'
     | 'upload_gift_photo'
     | 'remove_gift_photo'
+    | 'upload_sent_gift_photo'
+    | 'remove_sent_gift_photo'
     | 'activity_score'
     | 'puzzle_guess'
     | 'admin_start_play'

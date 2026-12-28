@@ -15,6 +15,8 @@ interface AnalyticsData {
   pairings_count: number;
   gift_received: number;
   gift_not_received: number;
+  gift_sent?: number;
+  gift_not_sent?: number;
   game_started: boolean;
   puzzle_enabled?: boolean;
   started_at: string | null;
@@ -41,6 +43,10 @@ interface AdminUserRow {
   gift_photo_url: string | null;
   gift_note: string;
   gift_received_at: string | null;
+  gift_sent?: boolean;
+  gift_sent_photo_url?: string | null;
+  gift_sent_note?: string;
+  gift_sent_at?: string | null;
   score?: number;
   puzzle_solved?: boolean;
   created_at: string;
@@ -83,7 +89,7 @@ export default function ChristmasAdminPage() {
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [search, setSearch] = useState('');
   const [pairSearch, setPairSearch] = useState('');
-  const [giftFilter, setGiftFilter] = useState<'all' | 'received' | 'not_received'>('all');
+  const [giftFilter, setGiftFilter] = useState<'all' | 'received' | 'not_received' | 'sent' | 'not_sent'>('all');
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [busyAction, setBusyAction] = useState(false);
 
@@ -98,7 +104,10 @@ export default function ChristmasAdminPage() {
   const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
   const [resetPasswordVal, setResetPasswordVal] = useState('123456');
   const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
-  const [photoPreviewUser, setPhotoPreviewUser] = useState<AdminUserRow | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<{
+    user: AdminUserRow;
+    kind: 'received' | 'sent';
+  } | null>(null);
   const [showLogs, setShowLogs] = useState(false);
 
   // Toast
@@ -359,7 +368,7 @@ export default function ChristmasAdminPage() {
   };
 
   const handleExportExcel = async (
-    mode: 'all' | 'paired' | 'gift_received' | 'gift_not_received' = 'all',
+    mode: 'all' | 'paired' | 'gift_received' | 'gift_not_received' | 'gift_sent' | 'gift_not_sent' = 'all',
     searchQuery?: string
   ) => {
     setBusyAction(true);
@@ -381,6 +390,12 @@ export default function ChristmasAdminPage() {
       } else if (mode === 'gift_not_received') {
         urlPath = '/api/christmas/admin/export-excel?giftStatus=not_received';
         filename = 'secret_santa_2026_gifts_not_received.xlsx';
+      } else if (mode === 'gift_sent') {
+        urlPath = '/api/christmas/admin/export-excel?giftStatus=sent';
+        filename = 'secret_santa_2026_gifts_sent.xlsx';
+      } else if (mode === 'gift_not_sent') {
+        urlPath = '/api/christmas/admin/export-excel?giftStatus=not_sent';
+        filename = 'secret_santa_2026_gifts_not_sent.xlsx';
       }
 
       const res = await fetch(urlPath, { headers: getAuthHeaders() });
@@ -407,10 +422,14 @@ export default function ChristmasAdminPage() {
 
   const giftReceivedCount = users.filter((u) => u.gift_received).length;
   const giftNotReceivedCount = users.length - giftReceivedCount;
+  const giftSentCount = users.filter((u) => Boolean(u.gift_sent)).length;
+  const giftNotSentCount = users.length - giftSentCount;
 
   const filteredUsers = users.filter((u) => {
     if (giftFilter === 'received' && !u.gift_received) return false;
     if (giftFilter === 'not_received' && u.gift_received) return false;
+    if (giftFilter === 'sent' && !u.gift_sent) return false;
+    if (giftFilter === 'not_sent' && u.gift_sent) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
     const filteredPairings = pairings.filter((p) => {
@@ -680,10 +699,10 @@ export default function ChristmasAdminPage() {
                 </div>
                 <div className="kpi-value">
                   {analytics?.gift_received ?? giftReceivedCount} Received ·{' '}
-                  {analytics?.gift_not_received ?? giftNotReceivedCount} Not Yet
+                  {analytics?.gift_sent ?? giftSentCount} Sent
                 </div>
                 <p className="kpi-sub">
-                  Tracked automatically when users upload their gift photo
+                  {analytics?.gift_not_received ?? giftNotReceivedCount} pending receipt · {analytics?.gift_not_sent ?? giftNotSentCount} pending dispatch
                 </p>
               </div>
 
@@ -773,6 +792,20 @@ export default function ChristmasAdminPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setGiftFilter('sent')}
+                  className={`gift-filter-pill ${giftFilter === 'sent' ? 'active green' : ''}`}
+                >
+                  📦 Gift Sent ({giftSentCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiftFilter('not_sent')}
+                  className={`gift-filter-pill ${giftFilter === 'not_sent' ? 'active crimson' : ''}`}
+                >
+                  ⏳ Not Sent Yet ({giftNotSentCount})
+                </button>
+                <button
+                  type="button"
                   disabled={busyAction}
                   onClick={() =>
                     handleExportExcel(
@@ -780,7 +813,11 @@ export default function ChristmasAdminPage() {
                         ? 'gift_received'
                         : giftFilter === 'not_received'
                           ? 'gift_not_received'
-                          : 'all'
+                          : giftFilter === 'sent'
+                            ? 'gift_sent'
+                            : giftFilter === 'not_sent'
+                              ? 'gift_not_sent'
+                              : 'all'
                     )
                   }
                   className="gold-outline-btn btn-sm"
@@ -913,22 +950,40 @@ export default function ChristmasAdminPage() {
                               )}
                             </td>
                             <td>
-                              {u.gift_received ? (
-                                <div className="admin-action-row" style={{ gap: 6 }}>
-                                  <span className="status-pill green">🎁 Received</span>
-                                  {u.gift_photo_url ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => setPhotoPreviewUser(u)}
-                                      className="secondary btn-sm"
-                                    >
-                                      📷 View Photo
-                                    </button>
-                                  ) : null}
-                                </div>
-                              ) : (
-                                <span className="status-pill red">⏳ Not Received</span>
-                              )}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                {u.gift_sent ? (
+                                  <div className="admin-action-row" style={{ gap: 6 }}>
+                                    <span className="status-pill green">📦 Sent</span>
+                                    {u.gift_sent_photo_url ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPhotoPreview({ user: u, kind: 'sent' })}
+                                        className="secondary btn-sm"
+                                      >
+                                        📷 Sent Photo
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                ) : (
+                                  <span className="status-pill slate">⏳ Not Sent</span>
+                                )}
+                                {u.gift_received ? (
+                                  <div className="admin-action-row" style={{ gap: 6 }}>
+                                    <span className="status-pill green">🎁 Received</span>
+                                    {u.gift_photo_url ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPhotoPreview({ user: u, kind: 'received' })}
+                                        className="secondary btn-sm"
+                                      >
+                                        📷 Recv Photo
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                ) : (
+                                  <span className="status-pill red">⏳ Not Received</span>
+                                )}
+                              </div>
                             </td>
                             <td>
                               <strong style={{ color: 'var(--midnight)' }}>
@@ -1219,13 +1274,16 @@ export default function ChristmasAdminPage() {
         </div>
       ) : null}
 
-      {/* Gift Photo Preview Modal */}
-      {photoPreviewUser && photoPreviewUser.gift_photo_url ? (
+      {/* Gift Photo Preview Modal (Received or Sent) */}
+      {photoPreview &&
+      (photoPreview.kind === 'sent'
+        ? photoPreview.user.gift_sent_photo_url
+        : photoPreview.user.gift_photo_url) ? (
         <div
           className="cinematic-backdrop"
           role="dialog"
           aria-modal="true"
-          onClick={() => setPhotoPreviewUser(null)}
+          onClick={() => setPhotoPreview(null)}
         >
           <div
             className="modal-card-light gift-modal-card"
@@ -1233,17 +1291,21 @@ export default function ChristmasAdminPage() {
           >
             <div className="heading-row" style={{ marginBottom: 12 }}>
               <div>
-                <span className="small-title">Christmas Gift Received Proof</span>
+                <span className="small-title">
+                  {photoPreview.kind === 'sent'
+                    ? 'Christmas Gift Sent / Dispatch Proof'
+                    : 'Christmas Gift Received Proof'}
+                </span>
                 <h2 style={{ margin: '2px 0 0' }}>
-                  🎁 {photoPreviewUser.name}{' '}
+                  {photoPreview.kind === 'sent' ? '📦' : '🎁'} {photoPreview.user.name}{' '}
                   <span style={{ fontSize: 14, color: 'var(--muted)', fontWeight: 500 }}>
-                    ({photoPreviewUser.phone})
+                    ({photoPreview.user.phone || photoPreview.user.email})
                   </span>
                 </h2>
               </div>
               <button
                 type="button"
-                onClick={() => setPhotoPreviewUser(null)}
+                onClick={() => setPhotoPreview(null)}
                 className="secondary btn-sm"
               >
                 ✕ Close
@@ -1251,18 +1313,36 @@ export default function ChristmasAdminPage() {
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={photoPreviewUser.gift_photo_url}
-              alt={`Christmas gift received by ${photoPreviewUser.name}`}
+              src={
+                (photoPreview.kind === 'sent'
+                  ? photoPreview.user.gift_sent_photo_url
+                  : photoPreview.user.gift_photo_url) || ''
+              }
+              alt={`Christmas gift ${photoPreview.kind} by ${photoPreview.user.name}`}
               className="gift-modal-img"
             />
-            {photoPreviewUser.gift_note ? (
+            {(photoPreview.kind === 'sent'
+              ? photoPreview.user.gift_sent_note
+              : photoPreview.user.gift_note) ? (
               <div className="gift-note-box" style={{ marginTop: 12 }}>
-                <strong>Participant Note:</strong> {photoPreviewUser.gift_note}
+                <strong>
+                  {photoPreview.kind === 'sent' ? 'Dispatch / Courier Note:' : 'Participant Note:'}
+                </strong>{' '}
+                {photoPreview.kind === 'sent'
+                  ? photoPreview.user.gift_sent_note
+                  : photoPreview.user.gift_note}
               </div>
             ) : null}
-            {photoPreviewUser.gift_received_at ? (
+            {(photoPreview.kind === 'sent'
+              ? photoPreview.user.gift_sent_at
+              : photoPreview.user.gift_received_at) ? (
               <div className="gift-timestamp" style={{ marginTop: 8 }}>
-                Uploaded on {new Date(photoPreviewUser.gift_received_at).toLocaleString()}
+                Uploaded on{' '}
+                {new Date(
+                  (photoPreview.kind === 'sent'
+                    ? photoPreview.user.gift_sent_at
+                    : photoPreview.user.gift_received_at) || ''
+                ).toLocaleString()}
               </div>
             ) : null}
           </div>

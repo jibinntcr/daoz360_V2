@@ -59,6 +59,7 @@ export async function GET(req: NextRequest) {
       u.name,
       u.email || '',
       u.phone || '',
+      u.giftSent ? 'Yes' : 'No',
       u.giftReceived ? 'Yes' : 'No',
       friend.name,
       friend.email || '',
@@ -79,6 +80,7 @@ export async function GET(req: NextRequest) {
           'Participant Name',
           'Participant Email',
           'Participant Phone',
+          'Participant Sent Gift',
           'Participant Got Gift',
           'Christmas Friend Name',
           'Friend Email',
@@ -128,6 +130,9 @@ export async function GET(req: NextRequest) {
         friend?.name || '',
         friend?.email || '',
         friend?.phone || '',
+        u.giftSent ? 'Yes' : 'No',
+        formatDate(u.giftSentAt),
+        u.giftSentNote || '',
         u.giftReceived ? 'Yes' : 'No',
         formatDate(u.giftReceivedAt),
         u.giftNote || '',
@@ -149,18 +154,39 @@ export async function GET(req: NextRequest) {
     'Christmas Friend',
     'Friend Email',
     'Friend Phone',
+    'Gift Sent',
+    'Sent Uploaded At (UTC)',
+    'Sent Gift Note',
     'Gift Received',
     'Gift Uploaded At (UTC)',
     'Gift Note',
   ];
 
-  if (giftStatus === 'received' || giftStatus === 'not_received') {
-    const wantReceived = giftStatus === 'received';
-    const filtered = sortedPlayers.filter((u) => Boolean(u.giftReceived) === wantReceived);
-    const sheetName = wantReceived ? 'Gift Received' : 'Gift Not Received';
-    const filename = wantReceived
-      ? 'christmas_gifts_received.xlsx'
-      : 'christmas_gifts_not_received.xlsx';
+  if (
+    giftStatus === 'received' ||
+    giftStatus === 'not_received' ||
+    giftStatus === 'sent' ||
+    giftStatus === 'not_sent'
+  ) {
+    const isSentScope = giftStatus === 'sent' || giftStatus === 'not_sent';
+    const wantFlag = giftStatus === 'received' || giftStatus === 'sent';
+    const filtered = sortedPlayers.filter((u) =>
+      isSentScope ? Boolean(u.giftSent) === wantFlag : Boolean(u.giftReceived) === wantFlag
+    );
+    const sheetName = isSentScope
+      ? wantFlag
+        ? 'Gift Sent'
+        : 'Gift Not Sent'
+      : wantFlag
+        ? 'Gift Received'
+        : 'Gift Not Received';
+    const filename = isSentScope
+      ? wantFlag
+        ? 'christmas_gifts_sent.xlsx'
+        : 'christmas_gifts_not_sent.xlsx'
+      : wantFlag
+        ? 'christmas_gifts_received.xlsx'
+        : 'christmas_gifts_not_received.xlsx';
 
     const filteredWorkbook = buildXlsxWorkbook([
       {
@@ -206,6 +232,9 @@ export async function GET(req: NextRequest) {
       friend?.email || '',
       friend?.phone || '',
       friend?.deliveryAddress || '',
+      u.giftSent ? 'Yes' : 'No',
+      formatDate(u.giftSentAt),
+      u.giftSentNote || '',
       u.giftReceived ? 'Yes' : 'No',
       formatDate(u.giftReceivedAt),
       u.giftNote || '',
@@ -243,6 +272,9 @@ export async function GET(req: NextRequest) {
         'Friend Email',
         'Friend Phone',
         'Friend Address',
+        'Gift Sent',
+        'Sent Uploaded At (UTC)',
+        'Sent Gift Note',
         'Gift Received',
         'Gift Uploaded At (UTC)',
         'Gift Note',
@@ -264,6 +296,7 @@ export async function GET(req: NextRequest) {
         'Participant',
         'Participant Email',
         'Participant Phone',
+        'Participant Sent Gift',
         'Participant Got Gift',
         'Christmas Friend',
         'Friend Email',

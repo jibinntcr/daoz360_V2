@@ -33,6 +33,7 @@ export const CHRISTMAS_ACTIVITY_CATALOG: ReadonlyArray<ChristmasActivityMeta> = 
   { key: 'create_promo_card', label: 'Created Social Media Share Card', points: 25, icon: '🎨', category: 'card' },
   { key: 'create_greeting_card', label: 'Designed Festive Greeting Card', points: 20, icon: '💌', category: 'card' },
   { key: 'upload_gift_photo', label: 'Uploaded Received Gift Photo', points: 35, icon: '📸', category: 'celebration' },
+  { key: 'upload_sent_gift_photo', label: 'Uploaded Sent Gift Photo', points: 35, icon: '📦', category: 'celebration' },
   { key: 'solve_santa_puzzle', label: 'Cracked Secret Santa Mystery Puzzle', points: 50, icon: '🧩', category: 'celebration' },
 ];
 
