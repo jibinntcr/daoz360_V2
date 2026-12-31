@@ -63,11 +63,17 @@ function buildWorksheetXml(sheet: XlsxSheetInput): string {
     })
     .join('');
 
+  const lastCol = columnIndexToLetter(Math.max(0, sheet.headers.length - 1));
+  const lastRow = Math.max(1, allRows.length);
+  const autoFilterXml =
+    sheet.headers.length > 0 ? `<autoFilter ref="A1:${lastCol}${lastRow}"/>` : '';
+
   return (
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
     `<cols>${colsXml}</cols>` +
     `<sheetData>${rowsXml}</sheetData>` +
+    `${autoFilterXml}` +
     `</worksheet>`
   );
 }

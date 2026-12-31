@@ -99,6 +99,8 @@ export default function ChristmasAdminPage() {
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editAddress, setEditAddress] = useState('');
+  const [editGiftReceived, setEditGiftReceived] = useState(false);
+  const [togglingGiftId, setTogglingGiftId] = useState<string | null>(null);
 
   // Modal states
   const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
@@ -276,6 +278,7 @@ export default function ChristmasAdminPage() {
           email: editEmail,
           phone: editPhone,
           deliveryAddress: editAddress,
+          giftReceived: editGiftReceived,
         }),
       });
       const data = await res.json();
@@ -291,6 +294,44 @@ export default function ChristmasAdminPage() {
       setBanner({ type: 'error', text: 'Network error updating user.' });
     }
     setBusyAction(false);
+  };
+
+  const handleToggleGiftReceived = async (u: AdminUserRow, nextReceived: boolean) => {
+    setTogglingGiftId(u.id);
+    setBanner(null);
+    // Optimistically update row so checkbox feels instant
+    setUsers((prev) =>
+      prev.map((row) =>
+        row.id === u.id
+          ? {
+              ...row,
+              gift_received: nextReceived,
+              gift_received_at: nextReceived
+                ? row.gift_received_at || new Date().toISOString()
+                : null,
+            }
+          : row
+      )
+    );
+    try {
+      const res = await fetch(`/api/christmas/admin/users/${u.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ giftReceived: nextReceived }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBanner({ type: 'error', text: data.message || 'Failed to update gift status.' });
+        await loadAll();
+      } else {
+        notify(data.message || (nextReceived ? 'Marked as Gift Received.' : 'Marked as Not Received.'));
+        await loadAll();
+      }
+    } catch {
+      setBanner({ type: 'error', text: 'Network error updating gift status.' });
+      await loadAll();
+    }
+    setTogglingGiftId(null);
   };
 
   const handleToggleUserActive = async (u: AdminUserRow) => {
@@ -951,6 +992,60 @@ export default function ChristmasAdminPage() {
                             </td>
                             <td>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                <label
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 8,
+                                    cursor: togglingGiftId === u.id ? 'wait' : 'pointer',
+                                    fontSize: 13,
+                                    fontWeight: 600,
+                                    userSelect: 'none',
+                                  }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isEditing ? editGiftReceived : Boolean(u.gift_received)}
+                                    disabled={togglingGiftId === u.id || (busyAction && !isEditing)}
+                                    aria-label={`Gift received for ${u.name}`}
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      if (isEditing) {
+                                        setEditGiftReceived(checked);
+                                      } else {
+                                        void handleToggleGiftReceived(u, checked);
+                                      }
+                                    }}
+                                    style={{
+                                      width: 17,
+                                      height: 17,
+                                      accentColor: '#166534',
+                                      cursor: 'pointer',
+                                    }}
+                                  />
+                                  <span
+                                    className={`status-pill ${
+                                      (isEditing ? editGiftReceived : u.gift_received)
+                                        ? 'green'
+                                        : 'red'
+                                    }`}
+                                  >
+                                    {(isEditing ? editGiftReceived : u.gift_received)
+                                      ? '🎁 Received'
+                                      : '⏳ Not Received'}
+                                  </span>
+                                </label>
+                                {u.gift_photo_url ? (
+                                  <div className="admin-action-row" style={{ gap: 6 }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPhotoPreview({ user: u, kind: 'received' })}
+                                      className="secondary btn-sm"
+                                    >
+                                      📷 Recv Photo
+                                    </button>
+                                  </div>
+                                ) : null}
                                 {u.gift_sent ? (
                                   <div className="admin-action-row" style={{ gap: 6 }}>
                                     <span className="status-pill green">📦 Sent</span>
@@ -966,22 +1061,6 @@ export default function ChristmasAdminPage() {
                                   </div>
                                 ) : (
                                   <span className="status-pill slate">⏳ Not Sent</span>
-                                )}
-                                {u.gift_received ? (
-                                  <div className="admin-action-row" style={{ gap: 6 }}>
-                                    <span className="status-pill green">🎁 Received</span>
-                                    {u.gift_photo_url ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => setPhotoPreview({ user: u, kind: 'received' })}
-                                        className="secondary btn-sm"
-                                      >
-                                        📷 Recv Photo
-                                      </button>
-                                    ) : null}
-                                  </div>
-                                ) : (
-                                  <span className="status-pill red">⏳ Not Received</span>
                                 )}
                               </div>
                             </td>
@@ -1020,6 +1099,7 @@ export default function ChristmasAdminPage() {
                                         setEditEmail(u.email || '');
                                         setEditPhone(u.phone || '');
                                         setEditAddress(u.delivery_address || '');
+                                        setEditGiftReceived(Boolean(u.gift_received));
                                       }}
                                       className="secondary btn-sm"
                                     >

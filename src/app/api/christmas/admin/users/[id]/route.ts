@@ -91,6 +91,18 @@ export async function PUT(
     }
   }
 
+  if (typeof body?.giftReceived === 'boolean') {
+    updates.giftReceived = body.giftReceived;
+    updates.giftReceivedAt = body.giftReceived
+      ? user.giftReceivedAt || new Date()
+      : null;
+  }
+
+  if (typeof body?.giftSent === 'boolean') {
+    updates.giftSent = body.giftSent;
+    updates.giftSentAt = body.giftSent ? user.giftSentAt || new Date() : null;
+  }
+
   const db = await getDb();
 
   if (typeof body?.isActive === 'boolean') {
@@ -115,6 +127,31 @@ export async function PUT(
   }
 
   await db.collection('christmas_users').updateOne({ _id: user._id }, { $set: updates });
+
+  if (
+    typeof body?.giftReceived === 'boolean' &&
+    body.name === undefined &&
+    body.phone === undefined &&
+    body.email === undefined &&
+    body.deliveryAddress === undefined &&
+    body.isActive === undefined
+  ) {
+    await logChristmasAction({
+      userId: auth.admin._id,
+      userName: auth.admin.name,
+      action: 'admin_edit_user',
+      details: `${body.giftReceived ? 'Marked' : 'Unmarked'} "${user.name}" as Gift Received`,
+    });
+    return NextResponse.json({
+      message: body.giftReceived
+        ? `Marked "${user.name}" as Gift Received.`
+        : `Marked "${user.name}" as Gift Not Received.`,
+      gift_received: body.giftReceived,
+      gift_received_at: updates.giftReceivedAt
+        ? new Date(updates.giftReceivedAt as Date).toISOString()
+        : null,
+    });
+  }
 
   if (typeof body?.isActive === 'boolean' && body.name === undefined && body.phone === undefined) {
     await logChristmasAction({
